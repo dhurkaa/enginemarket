@@ -1,71 +1,104 @@
-import type { Page, Route } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
 
-export const ENGINE = {
-  /** VW CAYC 1.6 TDI: the keyboard test reserves it */
-  cayc: "/engines/cayc-volkswagen-1-6-tdi-cr-em-0007",
-  /** VW CFFB 2.0 TDI: the progress / double-click test reserves it */
-  cffb: "/engines/cffb-volkswagen-2-0-tdi-cr-em-0006",
-  /** Audi CDNC: another buyer reserves it while the page is open */
-  cdnc: "/engines/cdnc-audi-2-0-tfsi-em-0009",
-  /** BMW B58B30B: the failure test and the phone bar test (never reserved for real) */
-  b58: "/engines/b58b30b-bmw-3-0-b58-twinpower-turbo-em-0001",
-};
+/** The featured BMW B58B30B from the seed inventory: ten photographs, white backdrop, cut-outs built. */
+export const B58 = { id: "em-0001", path: "/engines/b58b30b-bmw-em-0001", label: "BMW B58B30B", code: "B58B30B" };
 
-export const VALID = {
+/** Every page in the main navigation, with its headline and the nav item it lights up. */
+export const PAGES = [
+  { path: "/engines", nav: "Engines", h1: "Our engine inventory." },
+  { path: "/sourcing", nav: "Sourcing", h1: "Can’t find the engine you need?" },
+  { path: "/workshops", nav: "Workshops", h1: "Trade accounts for workshops." },
+  { path: "/standards", nav: "Standards", h1: "Engine grading and inspection." },
+  { path: "/delivery", nav: "Delivery", h1: "Delivery across Europe." },
+  { path: "/about", nav: "About", h1: "A European partner in engine supply." },
+  { path: "/contact", nav: "Contact", h1: "Contact us." },
+] as const;
+
+export const ALL_PATHS = ["/", ...PAGES.map((p) => p.path), B58.path, "/legal/privacy"];
+
+/** The lead reference shown after a send: Q- and eight hex digits. */
+export const REF = /Q-[0-9A-F]{8}/;
+
+/**
+ * The API allows six enquiries per address in ten minutes. Each test sends from its own address (the
+ * server keeps a client's X-Forwarded-For), so one test never uses up another's allowance, even against a
+ * reused server that still remembers an earlier run.
+ */
+const run = 20 + Math.floor(Math.random() * 200);
+let ipSeq = 0;
+export function freshIp() {
+  ipSeq += 1;
+  return `10.${run}.${Math.floor(ipSeq / 250)}.${(ipSeq % 250) + 1}`;
+}
+export const ownAddress = (page: Page) => page.setExtraHTTPHeaders({ "x-forwarded-for": freshIp() });
+
+/** A new email per call, so the 15-minute duplicate check never folds two tests into one lead. */
+export const person = (tag: string) => ({
   name: "Jana Novak",
-  email: "jana@garage.example",
+  email: `jana.${tag}.${Date.now()}@garage.example`,
   phone: "+421 900 123 456",
-  country: "SK",
-  vin: "WVWZZZ1KZ9W123456",
-};
+});
 
-export async function fillReservation(page: Page, v = VALID) {
-  const dlg = page.getByTestId("reserve-dialog");
-  await dlg.getByLabel("Your name").fill(v.name);
-  await dlg.getByLabel("Email").fill(v.email);
-  await dlg.getByLabel("Phone").fill(v.phone);
-  await dlg.getByLabel("Delivery country").selectOption(v.country);
-  await dlg.getByLabel("VIN of your car").fill(v.vin);
+/** The form treats a send within 2.5 s of opening as automated. People take longer; so do these tests. */
+export async function actLikeAPerson(openedAt: number) {
+  const wait = 2700 - (Date.now() - openedAt);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 }
 
-/** A stock page of `total` made-up engines, for the paging test (the placeholder stock has 15). */
-export function fakeStock(total: number, page: number) {
-  const pageSize = 25;
-  const from = (page - 1) * pageSize;
-  const count = Math.max(0, Math.min(pageSize, total - from));
-  const items = Array.from({ length: count }, (_, i) => {
-    const n = from + i + 1;
-    const id = `em-${String(9000 + n).padStart(4, "0")}`;
-    return {
-      id,
-      slug: `test${n}-volkswagen-2-0-tdi-${id}`,
-      code: `TEST${n}`,
-      aliases: [],
-      make: "Volkswagen",
-      family: "2.0 TDI",
-      fuel: "diesel",
-      displacementCc: 1968,
-      powerKw: 103,
-      mileageKm: 100000 + n,
-      grade: "A",
-      priceEur: 2000 + n,
-      compressionBar: [29, 29, 29, 29],
-      specCompressionBar: { min: 25, nominal: 30 },
-      checks: [],
-      donor: { make: "VW", model: "Golf", year: 2012, vinLast6: "000000" },
-      mileageProof: "",
-      included: [],
-      fits: [{ make: "Volkswagen", model: "Golf VI", years: "2009–2013" }],
-      photos: [],
-      status: "available",
-      reservedUntil: null,
-    };
-  });
-  return { items, total, page, pageSize, pages: Math.ceil(total / pageSize) };
+export async function fillEnquiry(page: Page, p: ReturnType<typeof person>, message = "Looking for this engine with delivery to Bratislava.") {
+  const form = page.getByTestId("lead-form-contact");
+  await form.getByLabel("Your name").fill(p.name);
+  await form.getByLabel("Email address").fill(p.email);
+  await form.getByLabel("Phone number").fill(p.phone);
+  await form.getByLabel("Your message").fill(message);
+  await form.getByRole("checkbox", { name: /I agree that EngineMarket stores these details/ }).check();
 }
 
-export const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The form’s own message line (Next.js also renders a role=alert route announcer). */
+export const formAlert = (page: Page) => page.locator(".form-status");
 
-export async function fulfillJson(route: Route, body: unknown, status = 200) {
-  await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+export const sendButton = (page: Page) => page.getByTestId("lead-form-contact").getByRole("button", { name: /Send enquiry|Sending/ });
+
+/** Body of the next POST to /api/leads. */
+export async function nextLeadPost(page: Page, act: () => Promise<void>): Promise<Record<string, unknown>> {
+  const [req] = await Promise.all([page.waitForRequest((r: Request) => r.url().endsWith("/api/leads") && r.method() === "POST"), act()]);
+  return req.postDataJSON() as Record<string, unknown>;
 }
+
+/** The catalogue cards on the page, as { maker, code, kind }. */
+export async function cards(page: Page) {
+  await page.waitForLoadState("domcontentloaded");
+  const items = page.locator("ul.cards > li");
+  const n = await items.count();
+  const out: { maker: string; code: string; kind: string }[] = [];
+  for (let i = 0; i < n; i++) {
+    const c = items.nth(i);
+    out.push({
+      maker: (await c.locator(".card__maker").textContent())?.trim() ?? "",
+      code: (await c.locator(".card__code").textContent())?.trim() ?? "",
+      kind: (await c.locator(".card__kind").textContent())?.trim() ?? "",
+    });
+  }
+  return out;
+}
+
+export const resultCount = (page: Page) => page.getByRole("status").filter({ hasText: /\d+ results?/ });
+
+export async function expectNoSidewaysScroll(page: Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+/** A valid contact lead for the API, as the form sends it (startedAt in the past, so it reads as a person). */
+export const leadBody = (tag: string, extra: Record<string, unknown> = {}) => ({
+  kind: "contact",
+  topic: "general",
+  name: "Jana Novak",
+  email: `jana.${tag}.${Date.now()}@garage.example`,
+  phone: "",
+  message: "Do you have this engine in stock?",
+  consent: true,
+  website: "",
+  startedAt: Date.now() - 60_000,
+  ...extra,
+});

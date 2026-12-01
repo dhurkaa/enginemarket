@@ -1,11 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { queryStock } from "@/lib/stock";
-import { parseStockQuery } from "@/lib/query";
+import { queryPublicStock } from "@/lib/inventory/repo";
+import { parseStockQuery } from "@/lib/inventory/query";
+import { serverError } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-/** GET /api/stock?q=&make=&model=&year=&fuel=&grade=A,B&priceMin=&priceMax=&kmMax=&sort=&page= */
+/** GET /api/stock?q=&make=&fuel=&kind=&availability=&sort=&page= — published listings only. */
 export async function GET(req: NextRequest) {
-  const page = await queryStock(parseStockQuery(req.nextUrl.searchParams));
-  return NextResponse.json(page, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const page = await queryPublicStock(parseStockQuery(req.nextUrl.searchParams));
+    return NextResponse.json(page, { headers: { "Cache-Control": "no-store" } });
+  } catch (err) {
+    return serverError(err);
+  }
 }

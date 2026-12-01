@@ -1,0 +1,1377 @@
+{
+ "files": {
+  "256930/07.07.39 (1)": {
+   "sha256": "debeb765ba3181137f27734370b425039e8e09def883d3857500c191dba1709c",
+   "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 79380
+  },
+  "256930/07.07.39 (2)": {
+   "sha256": "46966236c5c104e68c0509e45e25574f95d1a7c053e692e0d082de31981713a6",
+   "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39 (2).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 92417
+  },
+  "256930/07.07.39 (3)": {
+   "sha256": "8777ef045fd83f9be801ba445a848b4e4a8768cf6aa355f18b5d334312b3a55d",
+   "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39 (3).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 65779
+  },
+  "256930/07.07.39 (4)": {
+   "sha256": "a9028787e603651498bcb64670f3c8a73ec4d15cd228dd2283df14d8899730b2",
+   "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39 (4).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 131130
+  },
+  "256930/07.07.39": {
+   "sha256": "a89ca3b88b2f1f99d2ddcce25f9f5f59fb917c45f84eb88f20382585a5b6bacf",
+   "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39.jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 128653
+  },
+  "b58b30b/07.15.21": {
+   "sha256": "ffa0cd0d1e74cc364b33f374c4b1ee43daefdc24e52bc8f9db0682efcdef59b0",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.21.jpeg",
+   "width": 998,
+   "height": 787,
+   "bytes": 109222
+  },
+  "b58b30b/07.15.23 (1)": {
+   "sha256": "5899bce97e0a0533b64f6d864126c9528ed7faa9bf39e39482144e6efa368357",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (1).jpeg",
+   "width": 1549,
+   "height": 1186,
+   "bytes": 259218
+  },
+  "b58b30b/07.15.23 (10)": {
+   "sha256": "310c4aeefff0c7e0b89a7ae25baa69fce78e5790a432992b2bb58a82339d1352",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (10).jpeg",
+   "width": 978,
+   "height": 805,
+   "bytes": 104730
+  },
+  "b58b30b/07.15.23 (11)": {
+   "sha256": "f2f6c3af670b9f177b59a3ca86acd89a12911e80adbb0bede5f98d542f2af0f9",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (11).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 83228
+  },
+  "b58b30b/07.15.23 (12)": {
+   "sha256": "37472e2dfee203d26f9f8fc1017815e7cfc05c785c99b1ea0ef71baa4976b9c8",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (12).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 152086
+  },
+  "b58b30b/07.15.23 (2)": {
+   "sha256": "97089965b77b47ac6838c5253653df25cfcbea1be9a699ca354526fc6fb100c8",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (2).jpeg",
+   "width": 986,
+   "height": 795,
+   "bytes": 109934
+  },
+  "b58b30b/07.15.23 (4)": {
+   "sha256": "48195e8a08a0158d1c3148a6e8cb21a8a0d0fa39f75f41316b25d3a029d95d8d",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (4).jpeg",
+   "width": 1479,
+   "height": 1197,
+   "bytes": 206144
+  },
+  "b58b30b/07.15.23 (7)": {
+   "sha256": "21129351e7ea67880676e6f19fbc1a6493b4d26de74089a0099fcd97a3ab64ec",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (7).jpeg",
+   "width": 1365,
+   "height": 1190,
+   "bytes": 230612
+  },
+  "b58b30b/07.15.23 (8)": {
+   "sha256": "e57dc632bfdea19eba9428dd3a0043e71f6ef12b9cc7581359a60d7cdd1aff54",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (8).jpeg",
+   "width": 946,
+   "height": 831,
+   "bytes": 111026
+  },
+  "b58b30b/07.15.23 (9)": {
+   "sha256": "3699b0e5105087b117169fcb1167fd3f752a7e33b03b76873638d39074901008",
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (9).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 149821
+  },
+  "b58b30a/06.54.42 (1)": {
+   "sha256": "eb9474b421d4b792b42ab454d007cb516f3c152944e8cdefd570f2c4b19dcc8a",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.42 (1).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 63528
+  },
+  "b58b30a/06.54.42 (2)": {
+   "sha256": "7e9e75ec9f9ae39d530603c702c1ac53e1a3f5ed113281df5fa6398dff8bbdc3",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.42 (2).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 48144
+  },
+  "b58b30a/06.54.42": {
+   "sha256": "3cda04a2ca8ba6abb0f56385fba947146f384b951152ba054aefd24ee263a37c",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.42.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 56513
+  },
+  "b58b30a/06.54.43 (1)": {
+   "sha256": "d58c8e14ab15a866964bc4af5e00f027a45a09aa3bc46d17c5a892ed0fc61ae3",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 73724
+  },
+  "b58b30a/06.54.43 (2)": {
+   "sha256": "d2e62396d0653f2800cb66b83c19069b61087be2416c7120c88b0a0fc6462472",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (2).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 78642
+  },
+  "b58b30a/06.54.43 (3)": {
+   "sha256": "d54be97f07af8d9d9910fc1a7cef3c9993b1054d00b18c32eeb183e058c03833",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (3).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 65634
+  },
+  "b58b30a/06.54.43 (4)": {
+   "sha256": "d040c59b6a2d5bf7dfcc78f6ac971b2ac74ebdf74762935a2d2cea307fc4b73d",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (4).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 43419
+  },
+  "b58b30a/06.54.43 (5)": {
+   "sha256": "1837f4cdac009109595cabb365f4938c8e0e4140ca0e71285c9007b00c589a84",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (5).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 95179
+  },
+  "b58b30a/06.54.43 (6)": {
+   "sha256": "73a1dbf786354aa38c3e091cf9e0f356279228a409e9b09007b1bc706e16c79c",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (6).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 99509
+  },
+  "b58b30a/06.54.43": {
+   "sha256": "17f69cf00827380676e9db80edc9905c0f6f32bfc75a48d94e6113268e614542",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43.jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 80356
+  },
+  "b58b30a/06.55.4": {
+   "sha256": "d88734b68c965c5faef2e68fd6ffe761f35fa9b52e1c87d9a7deb851731eb589",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.55.4.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 86360
+  },
+  "b58b30a/07.01.1": {
+   "sha256": "8b3d420ff2135e37908b77add3cea4c300d76e73244426d47a58c72903fd0a04",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 07.01.1.jpeg",
+   "width": 1182,
+   "height": 665,
+   "bytes": 126108
+  },
+  "b58b30a/07.02.0": {
+   "sha256": "8028b1aff85687444305e8e7f2a2acd873589f6543cc010fd9112e70849c3d62",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 07.02.0.jpeg",
+   "width": 1106,
+   "height": 711,
+   "bytes": 73183
+  },
+  "b58b30a/07.05.1": {
+   "sha256": "1bdb41efe198fb44306acf835c3e123b26a479e1b0cb53857300c8efe899178c",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 07.05.1.jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 110029
+  },
+  "b58b30a/07.05.4": {
+   "sha256": "6da8346768614d6ee4e356570e0ff901f2a376a8d450fbf62257d82324e57eed",
+   "source": "B58B30A/WhatsApp Image 2026-11-17 at 07.05.4.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 133738
+  },
+  "b58b30a/f": {
+   "sha256": "9907ff9ddbb4697275304fd7d4a895fdb76ea9b1c12cb3db1691437c59490fa7",
+   "source": "B58B30A/f.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 65686
+  },
+  "b58b30c/07.01.09 (1)": {
+   "sha256": "fe67a6d647e653e5d1ff028957b3d3e68e63592e27535d2ea51cc12b545ac4d7",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.09 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 122851
+  },
+  "b58b30c/07.01.09": {
+   "sha256": "6b0d04fc9c7e4d714da63d6f8e302d4760c04a212ed7b13c48d4aa601f815d52",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.09.jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 113808
+  },
+  "b58b30c/07.01.10 (1)": {
+   "sha256": "a66f4b30727a3645c208d7b153584028fa59ea5d57317b6d5d466eb733428e6f",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 109984
+  },
+  "b58b30c/07.01.10 (2)": {
+   "sha256": "b198ff945a6ecf243838a32a143964b86c3bf783f5097367a5ea21010da9c23b",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (2).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 109756
+  },
+  "b58b30c/07.01.10 (3)": {
+   "sha256": "d70a95b24ed20274c69c87e08971896ecc7211808a51eddc81ffae9135570146",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (3).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 122935
+  },
+  "b58b30c/07.01.10 (4)": {
+   "sha256": "f8332dfae23d002e8ebfc1fbcda09a419e0b9bb2a86be99e427ff122c3eea318",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (4).jpeg",
+   "width": 1182,
+   "height": 665,
+   "bytes": 143994
+  },
+  "b58b30c/07.01.10 (5)": {
+   "sha256": "bb8a07dfbb4107b65cb868aad5509b5ebda35c7dc22d2fcbce49f13388680acd",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (5).jpeg",
+   "width": 1182,
+   "height": 665,
+   "bytes": 100254
+  },
+  "b58b30c/07.01.10 (6)": {
+   "sha256": "0f797121d93ddc7c0a79094c5388f705c96817d4cac7759d45121874e3e8e855",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (6).jpeg",
+   "width": 1182,
+   "height": 665,
+   "bytes": 107220
+  },
+  "b58b30c/07.01.10": {
+   "sha256": "30aabcc07510388a268cfb45bf4298564387397525ae60bc1b354c7b05bcc7b4",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 144671
+  },
+  "b58b30c/07.16.30 (1)": {
+   "sha256": "abf2fbf975a1d9c34095a899d5a7f1efb163d945b1388f4558f053135c1102cf",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.30 (1).jpeg",
+   "width": 1568,
+   "height": 1200,
+   "bytes": 207395
+  },
+  "b58b30c/07.16.30": {
+   "sha256": "3fba6e5967772e4a0c2f5374bf8f786c4973523e0499cecc580bccaae87a20f0",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.30.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 130207
+  },
+  "b58b30c/07.16.31 (1)": {
+   "sha256": "02a3942beed1839e8b8f3ef811f89460f2be8004c36b2bdb807aeffa2d4114be",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 106659
+  },
+  "b58b30c/07.16.31 (10)": {
+   "sha256": "e42705eebd53614ba448abb7a6d0340745c3076342404efc896e39bd78b0ee36",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (10).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 110710
+  },
+  "b58b30c/07.16.31 (2)": {
+   "sha256": "8f71a2c4044da731953a8c2cf78096a94a8a948e93a6323aaa8987640addcb88",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (2).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 113751
+  },
+  "b58b30c/07.16.31 (3)": {
+   "sha256": "7888e59b20d263213f6eb503958ec2d09cfa8d939d7fcaee78ba0b169fbfeb05",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (3).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 99284
+  },
+  "b58b30c/07.16.31 (4)": {
+   "sha256": "0274a441729b3d55f6608f4b017b32ad235750ed497e9e82dafb9c0f91a3239c",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (4).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 121743
+  },
+  "b58b30c/07.16.31 (5)": {
+   "sha256": "7ceaa0b3ad0738fd09b8b5cab65b022a1f3ea5dd62c2d8aa8004f23161b44b27",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (5).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 98142
+  },
+  "b58b30c/07.16.31 (7)": {
+   "sha256": "5b13c3465ab276eebd0e1966a5db4cf7f7c148baa45020366b539e4a09bbe84c",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (7).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 97783
+  },
+  "b58b30c/07.16.31": {
+   "sha256": "1f253efdb116978e6a7261c93cae4143e7cb6dea1828d54777ec1c80cc2c9608",
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31.jpeg",
+   "width": 1579,
+   "height": 1200,
+   "bytes": 178972
+  },
+  "139580/07.02.05 (1)": {
+   "sha256": "e76265ac46524d30cae9e0136bdb8f03d10ad6fa8eeaeb6e0b01b28265bdd95d",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.02.05 (1).jpeg",
+   "width": 1110,
+   "height": 708,
+   "bytes": 91076
+  },
+  "139580/07.02.05 (2)": {
+   "sha256": "f800438def4c5372705609746ee51a275ace53cec0ad106f6548e6a1667b8ba3",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.02.05 (2).jpeg",
+   "width": 818,
+   "height": 960,
+   "bytes": 70963
+  },
+  "139580/07.02.05 (3)": {
+   "sha256": "b779b324103905599a75e3388c9ea85cfb5d6de8a5881888eb6a689c3ce6c243",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.02.05 (3).jpeg",
+   "width": 825,
+   "height": 954,
+   "bytes": 69741
+  },
+  "139580/07.02.05 (4)": {
+   "sha256": "c0a66d2d5125dabd25ac516f6db62c90a38a098b19b4778a20d9f8d8d3f084f8",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.02.05 (4).jpeg",
+   "width": 1044,
+   "height": 753,
+   "bytes": 75982
+  },
+  "139580/07.02.05": {
+   "sha256": "fef0f683b8b50489f171943b666ebc612076ee2ab8fbd400fec90816260b6494",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.02.05.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 72037
+  },
+  "139580/07.05.49 (1)": {
+   "sha256": "b0646c9eec85640e7b47bdbc03cbad1073af4c76f6dcd21f9d153535c77298c8",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 116197
+  },
+  "139580/07.05.49 (2)": {
+   "sha256": "539378bab804bca59997ca0129fc61e1f77511b49bbfaf6e74edb28c0e6ff21b",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (2).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 124093
+  },
+  "139580/07.05.49 (3)": {
+   "sha256": "76e0861d7049566c55203868bcb58133c5c487ac019c81d53161998dabae9a34",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (3).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 123550
+  },
+  "139580/07.05.49 (4)": {
+   "sha256": "70558b4f9a155f9b4b942817ad83d584c3e5f158fc904c6b73b57fef49e13b7e",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (4).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 99317
+  },
+  "139580/07.05.49 (5)": {
+   "sha256": "e0ba81d527af158e534dca724bd18dd43427d1d439ecd86ee5f6daacfe0d8d05",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (5).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 126570
+  },
+  "139580/07.05.49 (6)": {
+   "sha256": "7465b92aad89b487a62e8adb9a416f65a8778888fd3844ce034e17dd3a844bc7",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (6).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 142378
+  },
+  "139580/07.05.49 (7)": {
+   "sha256": "c9c08954066924a393886837160b60f20fd4487c87385460b824f12b2e0ded23",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (7).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 124634
+  },
+  "139580/07.05.49": {
+   "sha256": "c4368d8c390c10d3062d53f1c7ac0aa72ad1b08d955e0f7be960f02279d1b996",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 102612
+  },
+  "139580/07.06.12": {
+   "sha256": "fd49318d73dfa10a3b3d871a003d6b92223b0654dbcdd187c3ccc20f0fd22a07",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.06.12.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 97631
+  },
+  "139580/07.07.3": {
+   "sha256": "3dca2789e1b95b1855456ba2097fc69af2b42a9f9a2af0aa5c288b88b7ed4456",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.07.3.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 73056
+  },
+  "139580/07.08.0": {
+   "sha256": "bb1a5fc34d1b86e6b36b4f0476dd5a68fb2c9a5c6d019d6eee8fd2944d34c22b",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.08.0.jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 87179
+  },
+  "139580/07.09.3": {
+   "sha256": "d828ac0d5bab17b6da4008ff207697a4471612e7bb8a35c2c41f6bd3679938f9",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.09.3.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 120068
+  },
+  "139580/07.11.0": {
+   "sha256": "7d56870a8eea7f9a7e82bf50f9efb5c771ef584602053bf6ceebd905f5818f26",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.11.0.jpeg",
+   "width": 1600,
+   "height": 1480,
+   "bytes": 282307
+  },
+  "139580/07.11.5": {
+   "sha256": "9e333e9334d1fb69173c336b03fe030633ec6966080977c986d8ecdcf1ba5d3b",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.11.5.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 118127
+  },
+  "139580/07.13.1": {
+   "sha256": "f7d1253d9cbed335b46024bfd4d3b60b9c44ece4215d606d6330b4965cc13a8e",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.13.1.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 123202
+  },
+  "139580/07.14.1": {
+   "sha256": "deae26fad33b9e494e30ecd65b6b75c5d68cafeacc6dbc56934767fab29932bf",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.14.1.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 108917
+  },
+  "139580/07.15.2": {
+   "sha256": "27af565c00c5ac3b852280983c4d2a519cb0d893719713027330754163f6064c",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.15.2.jpeg",
+   "width": 1470,
+   "height": 1200,
+   "bytes": 203304
+  },
+  "139580/07.17.3": {
+   "sha256": "410a51e2ab12b30f75fd8e7db6dc4fd94a9e03d502b8190840c9582a76f28d5d",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.17.3.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 113332
+  },
+  "139580/07.18.3": {
+   "sha256": "a624232f98c66eb460c530090896103e456b802f70d61f19f368b3e2a415abc2",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.18.3.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 99768
+  },
+  "139580/u": {
+   "sha256": "2cfd8b9cc5af463ae9ebb71eae4b69ad015afe1716b465f22eac8060a13d0c37",
+   "source": "139580 new c43 gt43 sl43/u.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 91231
+  },
+  "654920/07.05.09 (1)": {
+   "sha256": "066b525c601fe2153a128007eaa181f4684bc9672a7d49f96dc299d22f23f4e5",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.09 (1).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 121432
+  },
+  "654920/07.05.09 (2)": {
+   "sha256": "6490d0f60cd76ffc6586091b8b3df2261b31e7f95327770fd7ba0c98593c80eb",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.09 (2).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 112832
+  },
+  "654920/07.05.09 (3)": {
+   "sha256": "8ac3e5ea1220d807878e086f90383662a4d44516a694d12e16b94cba01b9e037",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.09 (3).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 106110
+  },
+  "654920/07.05.09": {
+   "sha256": "7cc013a5a9be729668e4d5ad19981e8fe7fa1abe02883f9dcd733da1821aa125",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.09.jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 112097
+  },
+  "654920/07.05.10 (1)": {
+   "sha256": "a6c2a92ad6fbb62a5820b85da02caa91d71b243cbd6774459d226b217b993163",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (1).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 83676
+  },
+  "654920/07.05.10 (2)": {
+   "sha256": "82f4919c0bd293061e1e59df9616ac9da5cbbf72142542a4160ebf4476c3c379",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (2).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 106642
+  },
+  "654920/07.05.10 (3)": {
+   "sha256": "dc004bf95456bcbdfd384587cfd70a2bc850bddbc231023eb1ec4bb7d3069007",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (3).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 118487
+  },
+  "654920/07.05.10 (4)": {
+   "sha256": "4aa56d99ef43aea52b6f93b117d5d69d5c149be75d8e76a11d228a09bf7a33f5",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (4).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 118157
+  },
+  "654920/07.05.10 (5)": {
+   "sha256": "091f1917a1c8895e62d153589182c0a9a350696be3d80f61bbdf7f817c68b898",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (5).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 116870
+  },
+  "654920/07.05.10 (6)": {
+   "sha256": "e8137465fb3276374588ff09951daaf9d5738d7852fe938521ba68bb2e3c756e",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (6).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 132486
+  },
+  "654920/07.05.10 (8)": {
+   "sha256": "d7e1f6db15e59908495917cae767500329d6da2826f818b3b54bea6aa7da5659",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (8).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 115612
+  },
+  "654920/07.05.10 (9)": {
+   "sha256": "03929fa1eba0cc632c22fb009749098fa2d6b8f7a68463e2b359df95268616e4",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (9).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 133294
+  },
+  "654920/07.05.10": {
+   "sha256": "6b0390ef1aea0bb567981242aed769592a62c4450f16a629678fb1860b4c9b54",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10.jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 128215
+  },
+  "654920/07.05.11 (1)": {
+   "sha256": "8420272889b2a00933e4eb1ed0f6695607445bcc2a836af5198a2f712359fae2",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.11 (1).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 134961
+  },
+  "654920/07.05.11 (2)": {
+   "sha256": "1c90478414f761e4ae607d9ce479ff17d76bf23b5b793260c2cb92521d5265e8",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.11 (2).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 110566
+  },
+  "654920/07.05.11": {
+   "sha256": "8d3c7164439e39c65bc9a538df475cb129dae71186557edccb3caef67da242ce",
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.11.jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 122696
+  },
+  "n55b30a/06.49.56 (1)": {
+   "sha256": "9e6f6c63310f2f5df70843e2a2adf3aefbcb17efdfa4f96c01073f303cd7196e",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (1).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 115511
+  },
+  "n55b30a/06.49.56 (2)": {
+   "sha256": "9accec64a5e8ac798d0998e1139673c2570e2ebbf4a6741611d71b31b54bd5dc",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (2).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 118129
+  },
+  "n55b30a/06.49.56 (3)": {
+   "sha256": "5020d8a2780dd0339bfde13c7774af53a7557d1a5b3e0237c478d8da19e29ca0",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (3).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 110583
+  },
+  "n55b30a/06.49.56 (4)": {
+   "sha256": "5df591b6dc7d75899254e2643548583b01be93db40c7389bf5678e10286f3fca",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (4).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 112867
+  },
+  "n55b30a/06.49.56 (5)": {
+   "sha256": "57c2886b12f47c9ad29079710a5708dc08bbb55e19b48197eb2c684c41a9fa53",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (5).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 114489
+  },
+  "n55b30a/06.49.56 (6)": {
+   "sha256": "e6e3e098576c90e681c5594b3f562d41e4dbb97e94c070b6197991893dfd3594",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (6).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 116832
+  },
+  "n55b30a/06.49.56 (7)": {
+   "sha256": "708aeaa7d87055ef5202d036dcb3f6dd60bdf0a6ec57b5260acd24be7b0b8800",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (7).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 115578
+  },
+  "n55b30a/06.49.56 (8)": {
+   "sha256": "1fd0eaacc1a72369e323fecaab42eea47fda287d0bd71fe1d8b4c5a51d4ee7c0",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (8).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 113160
+  },
+  "n55b30a/06.49.56": {
+   "sha256": "7e2ac3c6677f098d760841d188b04bd7f7242aa08158e6a2bb9bb250f7c5d2a4",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56.jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 113962
+  },
+  "n55b30a/06.49.58 (1)": {
+   "sha256": "688b0c38f2000531a4b932017b5f966d1e93e3ac83ec9cee4394d154bdda196f",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 111665
+  },
+  "n55b30a/06.49.58 (10)": {
+   "sha256": "6f2fc2111dfb589c2651c53118e623c6de9046d5aa5da573144460d288f90b8b",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (10).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 95576
+  },
+  "n55b30a/06.49.58 (11)": {
+   "sha256": "fd31aec8f90e7d45b51ff9a6e6d641bf04756e0ef2a9890a56a692c6a499b1c2",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (11).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 104616
+  },
+  "n55b30a/06.49.58 (12)": {
+   "sha256": "2eb47e953fccd7ca41aa296d368ae221057dd96424abaf193664e99f7cbee136",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (12).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 169902
+  },
+  "n55b30a/06.49.58 (13)": {
+   "sha256": "c4f03bf3b2d9c4f16c7cd70265113091b16ead01419c33cdbfd0cb5604aff458",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (13).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 122415
+  },
+  "n55b30a/06.49.58 (14)": {
+   "sha256": "2cebe66e9805919183845d9ea0d91f350927ed17e886adf2577683a8b2fac73f",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (14).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 160569
+  },
+  "n55b30a/06.49.58 (15)": {
+   "sha256": "f76c8c109dc4780c9a104c4dd4e9b645a2dfab59dc4ced72606d09969eb3fa5d",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (15).jpeg",
+   "width": 1024,
+   "height": 769,
+   "bytes": 113935
+  },
+  "n55b30a/06.49.58 (16)": {
+   "sha256": "98643fbeb60380316330881c0cb3d83d868a0415a156276707543a5f0351eb4c",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (16).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 158183
+  },
+  "n55b30a/06.49.58 (17)": {
+   "sha256": "6e77530fa3c568df8a24edc1411e52ecd13b17add3de30f0932f6067d49d10fe",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (17).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 113101
+  },
+  "n55b30a/06.49.58 (18)": {
+   "sha256": "d8f2d4dcc23b02327cc30843be210e88c0c448bb43b2889e29123a90e675f1e0",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (18).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 99655
+  },
+  "n55b30a/06.49.58 (19)": {
+   "sha256": "3073a2c421a5cbde1bb268d67ff4b9aa361cd922941d2e1e21c0adb25132f817",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (19).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 174837
+  },
+  "n55b30a/06.49.58 (2)": {
+   "sha256": "8791b6079da2791e9dc3f4d1a5c31be5b59352c4de33657a0cf276d3cae1f909",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (2).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 152501
+  },
+  "n55b30a/06.49.58 (20)": {
+   "sha256": "0fcc3fc6866220bc75355b03b3e5b0ae8669cfab2a5fdcdc394b61e00e3bd34d",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (20).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 112837
+  },
+  "n55b30a/06.49.58 (21)": {
+   "sha256": "5758240e257ac6ef4abec673dd5d8ccd28b6d14f798d121c6e14c9572478b75f",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (21).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 113344
+  },
+  "n55b30a/06.49.58 (22)": {
+   "sha256": "65f993da34643bd0ae99511b43a27a93cca8cba601562f1ea9311078909b5ce3",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (22).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 134231
+  },
+  "n55b30a/06.49.58 (3)": {
+   "sha256": "463716df3edebc1470a57203f58ca4d4176ec20ebe3cffe637b29ae223a00736",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (3).jpeg",
+   "width": 1024,
+   "height": 769,
+   "bytes": 97403
+  },
+  "n55b30a/06.49.58 (4)": {
+   "sha256": "3f5e779c015652818bf5d25281a806515bbfdd29b1c9d1bf8d1fcaaae375b695",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (4).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 108129
+  },
+  "n55b30a/06.49.58 (5)": {
+   "sha256": "e7a7c96f59545f465ec8278a92e04ea89f6b407618f33701a7d9d4eb5a8db88e",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (5).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 105376
+  },
+  "n55b30a/06.49.58 (6)": {
+   "sha256": "fbad068ac502815410006f085068a6134061d79e0feef49c73ca9efc62927495",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (6).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 138383
+  },
+  "n55b30a/06.49.58 (7)": {
+   "sha256": "6a36e71360ad6fe1335849072071925e11f411237ff1ce548877804e15c0d723",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (7).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 173003
+  },
+  "n55b30a/06.49.58 (8)": {
+   "sha256": "40804bca8071a892eee25a61a4fff9cdc6ebd4640a9f495637f6df064974480f",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (8).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 138110
+  },
+  "n55b30a/06.49.58 (9)": {
+   "sha256": "f43016984a9345bb4de84c6a35463c9171a6d57f3c8917c42a1a93867ba378e3",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (9).jpeg",
+   "width": 1024,
+   "height": 769,
+   "bytes": 106325
+  },
+  "n55b30a/06.49.58": {
+   "sha256": "8cdceca86e8a509e46b3137cd5a983f54b1539ef004d3675ad042698e31a0cac",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 164429
+  },
+  "n54b30a/06.52.21 (1)": {
+   "sha256": "3d1ed3cd9490a8672a16b1bd90602f42c667904d610a50a085ef10b4ece73df1",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.21 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 104529
+  },
+  "n54b30a/06.52.21": {
+   "sha256": "db260605c358f805dac88ee98837931bfd280fbeed1b869ea5080b897d8355d6",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.21.jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 76793
+  },
+  "n54b30a/06.52.22 (1)": {
+   "sha256": "dec43588f5c64b81caea4a5ee41a7ae7e2659a99958e8a93fe9163cb53a86485",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.22 (1).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 88795
+  },
+  "n54b30a/06.52.22 (2)": {
+   "sha256": "2917f4e67396992658973171ccede87cc74bbe1bef7cfc5d4f77effb5221e73e",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.22 (2).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 79559
+  },
+  "n54b30a/06.52.22 (3)": {
+   "sha256": "eb8d5d4c70b3f8f71d483b6544a82ea9613e6c1329f326560bc20136c63c0948",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.22 (3).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 103081
+  },
+  "n54b30a/06.52.22": {
+   "sha256": "68a2b13c7e5055d18e26ee271d4d0450d6f77d8479b52c312cdb43e34cabb213",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.22.jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 92432
+  },
+  "n54b30a/06.52.23 (1)": {
+   "sha256": "a8bd00eef03ed6767fe397475a31c63b963c30ea634b4464ef4b72a3ce49bcfd",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (1).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 89556
+  },
+  "n54b30a/06.52.23 (10)": {
+   "sha256": "517ccfa458c72e26aafeb7b4327a01dc6b802e86c81133c7c98f13fc79369ea3",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (10).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 90085
+  },
+  "n54b30a/06.52.23 (11)": {
+   "sha256": "35d1293b9afa5854f92e2e33ec350562789f1754f43040587a11bc8b9de37834",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (11).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 102039
+  },
+  "n54b30a/06.52.23 (12)": {
+   "sha256": "5659a490d291565b9dfe1aa44c4448f8f24465565dae77feddd30ecad4088b76",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (12).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 42788
+  },
+  "n54b30a/06.52.23 (13)": {
+   "sha256": "c29b730d751ee25b15668c29f1f76e9f49e3fab3fc538363e61c7dcd1d844a9b",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (13).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 68814
+  },
+  "n54b30a/06.52.23 (14)": {
+   "sha256": "3ba31391c4930a57b875049031d822c4b68386a81bfd6fbfe53941af915daf8f",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (14).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 63065
+  },
+  "n54b30a/06.52.23 (16)": {
+   "sha256": "769d0dcce65c3b16e71d2e3d9b5b5a34276bba50031fdf3e045bc5e9d0208d9c",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (16).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 68339
+  },
+  "n54b30a/06.52.23 (17)": {
+   "sha256": "30b116691410826a5667c653d7540c55ccb3859fdec64f5437679396190a305f",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (17).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 70018
+  },
+  "n54b30a/06.52.23 (2)": {
+   "sha256": "6226dc79e663460a0723aebadd90e92b3188379495381c227b9524c66c6296ec",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (2).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 64279
+  },
+  "n54b30a/06.52.23 (3)": {
+   "sha256": "af3785ef8f98ba52f03b5491fe6117416ae46eb9998e98376a5f01dece0be3a9",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (3).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 92763
+  },
+  "n54b30a/06.52.23 (4)": {
+   "sha256": "57dad01de79d11a55e24637a2e02bfeeacacdea2c91c4695b6a6f0d47f145d4b",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (4).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 120929
+  },
+  "n54b30a/06.52.23 (5)": {
+   "sha256": "792270cc78395584065c1ecad6708689958ac96d85fb9e2a3b886af027a3e618",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (5).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 109898
+  },
+  "n54b30a/06.52.23 (6)": {
+   "sha256": "6cb4661871de586bd6ef9249761c249eae040fcf3b40be6ef2530c4a7ce50fd9",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (6).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 101296
+  },
+  "n54b30a/06.52.23 (7)": {
+   "sha256": "adf0a52a70ea285333221110fa812f865cb519fb1ee7cef7be93685e10f457c3",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (7).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 110407
+  },
+  "n54b30a/06.52.23 (8)": {
+   "sha256": "2d2806c5aba6850eaf8e3ce165442425d503e88c38d16327b8ff80a1c94274a3",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (8).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 92056
+  },
+  "n54b30a/06.52.23 (9)": {
+   "sha256": "64de62e9bd653accda8eb761c64f0e155835989b4d5d88e13fb69700f86ac5a3",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (9).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 72235
+  },
+  "n54b30a/06.52.23f": {
+   "sha256": "b68dc1396bf0741ed2bd317786240b5e7a57eca390544ce441e4cc14e876c2bf",
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23f.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 66523
+  },
+  "n52b30a/06.55.41 (1)": {
+   "sha256": "06ee217ba231aea7331b4a9317277c675113d9b258c65b1b4fb61d93e7c032ca",
+   "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.41 (1).jpeg",
+   "width": 1600,
+   "height": 908,
+   "bytes": 118722
+  },
+  "n52b30a/06.55.41 (2)": {
+   "sha256": "6921c733f0fc84f5efd07fcf8c06417fdff0a2060935831bb3cf3b793a4379bc",
+   "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.41 (2).jpeg",
+   "width": 1600,
+   "height": 1080,
+   "bytes": 123220
+  },
+  "n52b30a/06.55.41": {
+   "sha256": "f58c093f0be7f9955c8d2ba89e1c684647461dd36c14645073af4a882782a787",
+   "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.41.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 49284
+  },
+  "n52b30a/06.55.42 (1)": {
+   "sha256": "a341c42566e137b902ef15969d45fb187aefeb3e880a0178022a56c6e7ce29dc",
+   "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.42 (1).jpeg",
+   "width": 809,
+   "height": 970,
+   "bytes": 67860
+  },
+  "n52b30a/06.55.42 (2)": {
+   "sha256": "b955f974201a1ffd68194aef2bfe172ade1b940ba76ff4c86c2e5c788cc37580",
+   "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.42 (2).jpeg",
+   "width": 1104,
+   "height": 711,
+   "bytes": 61112
+  },
+  "n52b30a/06.55.42 (3)": {
+   "sha256": "d3097fc64e36aeea972000bdf6aeee672574a956f5594e0f774fe4c9e9203e48",
+   "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.42 (3).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 85867
+  },
+  "n52b30a/06.55.42 (4)": {
+   "sha256": "390732ad0303d1b6205c3ad1ba874cf2f034dddb41bbe16f8a3a3673ac15dce4",
+   "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.42 (4).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 92370
+  },
+  "n52b30a/06.55.42": {
+   "sha256": "77e3415b5b4f88e415800d5153d68bec8e4e2dda461a4bf47d80669add4518a0",
+   "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.42.jpeg",
+   "width": 1276,
+   "height": 616,
+   "bytes": 62632
+  },
+  "n63b44d/07.14.14 (1)": {
+   "sha256": "0db6220811c7036bcae9a0730ebb0ac11a2f3fd796510010e483ee4721ce5db3",
+   "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 126015
+  },
+  "n63b44d/07.14.14 (2)": {
+   "sha256": "4ef2110426286d92fac932328045849ed5172e051a0718e9a21eaa14f1773233",
+   "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (2).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 133290
+  },
+  "n63b44d/07.14.14 (3)": {
+   "sha256": "678425df80dea58d814f489efef177b6342304ac564c2343da0d788455263a90",
+   "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (3).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 83645
+  },
+  "n63b44d/07.14.14 (4)": {
+   "sha256": "cfe3fb8de8778cc7aec014c8946f2229651ff889242f1a6524cd20b3b1c2c1c3",
+   "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (4).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 123931
+  },
+  "n63b44d/07.14.14 (5)": {
+   "sha256": "7dcec8d196bc0eadc874ec73cceae058d8e10b750bf66a10d1568aaf6ac51a46",
+   "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (5).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 134055
+  },
+  "n63b44d/07.14.14 (6)": {
+   "sha256": "113c4ca00083bc988e305221f8842ca4af6b61ef7a607e54f4856942d0706708",
+   "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (6).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 114097
+  },
+  "n63b44d/07.14.14": {
+   "sha256": "c78fb37d93b47570db465d82d424d1409bb1a8455cf7e37628f2a7a54eed4257",
+   "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 129801
+  },
+  "n74b66c/07.09.31": {
+   "sha256": "4bf2a45b18446256901a0f9ebdb7b6b06921b7eb2545a485bd09fc6e87f58fcf",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.31.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 178451
+  },
+  "n74b66c/07.09.32 (1)": {
+   "sha256": "fd336bc469f81e7b1c787a8512074f8fe929626d451e025c0eb63bfa9cdf0560",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.32 (1).jpeg",
+   "width": 1467,
+   "height": 1193,
+   "bytes": 193804
+  },
+  "n74b66c/07.09.32 (2)": {
+   "sha256": "01a79f0b415f6bb9590a5f18e799caa872ad5a557162255432f43ead553a5ac5",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.32 (2).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 105751
+  },
+  "n74b66c/07.09.32": {
+   "sha256": "2027819253324d66e74cb3abec507c19301df8e7bae2fe7c9adcaf34260e4461",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.32.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 112068
+  },
+  "n74b66c/07.09.33 (1)": {
+   "sha256": "bb741ab1c2e79c23f6725a57f794531c1760b22bed575d3b9c913a9b9fe49335",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (1).jpeg",
+   "width": 768,
+   "height": 1024,
+   "bytes": 101798
+  },
+  "n74b66c/07.09.33 (2)": {
+   "sha256": "0369968958de3bdbff1340912a5d5799bce8cb997e4279c26cc6344b87fcd628",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (2).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 98057
+  },
+  "n74b66c/07.09.33 (3)": {
+   "sha256": "c92e3170b660c8b7fbd772b49f56b0c728b670986366d8f19a93b7b15fe59c0b",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (3).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 108997
+  },
+  "n74b66c/07.09.33 (4)": {
+   "sha256": "56c47a9e6190dadafbaeb6c17d42df8b70806ba46340cb5003c6314c3787749d",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (4).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 100762
+  },
+  "n74b66c/07.09.33 (5)": {
+   "sha256": "a458ca1a9bee64367f1b5d843fc304c603207c638b74bb97beb8bac945da0320",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (5).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 106110
+  },
+  "n74b66c/07.09.33 (6)": {
+   "sha256": "aa8833095103d5db9461817b326a1f92794ed69617d56e0386598e02bc04c9b3",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (6).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 102621
+  },
+  "n74b66c/07.09.33": {
+   "sha256": "58fa777aa6c3dff8ec12a153709d7c62ea181ebaa5a5d6ffe1ab4ca9d8d4f3dc",
+   "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 103658
+  },
+  "s58b30a/07.18.38 (1)": {
+   "sha256": "cbfb499a5ff299bfeba75949a8f601689e62536fec5e0a77d88c98b522b56301",
+   "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (1).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 103357
+  },
+  "s58b30a/07.18.38 (2)": {
+   "sha256": "05da56cf394064fb8f5fb30c67d428b01ddd8599cb698e6021562c3d0794a9f8",
+   "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (2).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 129294
+  },
+  "s58b30a/07.18.38 (3)": {
+   "sha256": "e36354003cf564c124721721399c6a07dedca55530fe7580cc1f40c227b1f3b8",
+   "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (3).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 114175
+  },
+  "s58b30a/07.18.38 (4)": {
+   "sha256": "899a913fa66816acf4907dccaa6607238b094ac56b586047725565617bb1b23c",
+   "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (4).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 94239
+  },
+  "s58b30a/07.18.38 (5)": {
+   "sha256": "4560b5ad1f2717520380bb602d2f89d66c7bbd715be5324adb709cc2ce8bd6ac",
+   "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (5).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 120057
+  },
+  "s58b30a/07.18.38 (6)": {
+   "sha256": "54d3bc63e36dec4483bc049d1d42a249cb2869110f1eee68704e7b3375d08222",
+   "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (6).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 97369
+  },
+  "s58b30a/07.18.38 (7)": {
+   "sha256": "48dfdb210dbab217cf8aac3afc0503dcc0e9a79d8cc1f468adfa96add9abdb77",
+   "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (7).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 96955
+  },
+  "s58b30a/07.18.38": {
+   "sha256": "75019472d341e7d6988f447d424128997af723cb41f9d9f1e7255c2f68f41139",
+   "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 84780
+  },
+  "i3-rex/07.08.07 (2)": {
+   "sha256": "ccd1c3267e6267dbcf3dd5fd24198113d2b1e9a94bc0cf8fce70f6f686a9506f",
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (2).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 96990
+  },
+  "i3-rex/07.08.07 (3)": {
+   "sha256": "709ffc0bdcbb911f1ba3f31c2fb73bf4d2ff78d4ee2516cc6937f34e5040f9fd",
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (3).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 109148
+  },
+  "i3-rex/07.08.07 (4)": {
+   "sha256": "4a51d1492bece986da3503f84e96fe676212cb4ceee9727863c32b28925feed2",
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (4).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 106209
+  },
+  "i3-rex/07.08.07 (5)": {
+   "sha256": "f9b7eb81ed6aa381ac5963f71ed55b931d3dc24bf52e664ed1849d4ffa64ecff",
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (5).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 94315
+  },
+  "i3-rex/07.08.07 (6)": {
+   "sha256": "8db1ae31663c2ac6b88cfd8ce29148dc80a0cf17fea8b045129924aa299e6526",
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (6).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 111261
+  },
+  "i3-rex/07.08.07 (7)": {
+   "sha256": "22786ebd8d7371a9a2ef32d0d85f87b680a43fdeeb3729e4c01c59b31b92b5cf",
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (7).jpeg",
+   "width": 724,
+   "height": 1086,
+   "bytes": 93409
+  },
+  "i3-rex/07.08.07 (8)": {
+   "sha256": "dbad71876f01f45e9c051b7069c1609306820611cbacd939e7c325080042babc",
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (8).jpeg",
+   "width": 724,
+   "height": 1086,
+   "bytes": 113338
+  },
+  "i3-rex/07.08.07 (9)": {
+   "sha256": "12ed2f40b3870ee0278d29e99662ab6b72e7cbe76eb25a8b87df31aa36552ade",
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (9).jpeg",
+   "width": 724,
+   "height": 1086,
+   "bytes": 56709
+  }
+ },
+ "duplicates": [
+  {
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (3).jpeg",
+   "sameAs": "b58b30b/07.15.21"
+  },
+  {
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (5).jpeg",
+   "sameAs": "b58b30b/07.15.23 (1)"
+  },
+  {
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (6).jpeg",
+   "sameAs": "b58b30b/07.15.23 (2)"
+  },
+  {
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23.jpeg",
+   "sameAs": "b58b30b/07.15.23 (4)"
+  },
+  {
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (6).jpeg",
+   "sameAs": "b58b30c/07.16.31 (10)"
+  },
+  {
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (8).jpeg",
+   "sameAs": "b58b30c/07.16.31 (4)"
+  },
+  {
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (9).jpeg",
+   "sameAs": "b58b30c/07.16.31 (5)"
+  },
+  {
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.16.3.jpeg",
+   "sameAs": "b58b30c/07.16.31 (7)"
+  },
+  {
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (7).jpeg",
+   "sameAs": "654920/07.05.10 (6)"
+  },
+  {
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (15).jpeg",
+   "sameAs": "n54b30a/06.52.23 (14)"
+  },
+  {
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23.jpeg",
+   "sameAs": "n54b30a/06.52.23 (1)"
+  },
+  {
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (1).jpeg",
+   "sameAs": "139580/07.07.3"
+  },
+  {
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07.jpeg",
+   "sameAs": "256930/07.07.39 (4)"
+  }
+ ],
+ "emptyFolders": [
+  "N20  N26"
+ ]
+}

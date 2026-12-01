@@ -1,5 +1,5 @@
 {
-  "name": "enginesales",
+  "name": "enginemarket",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,29 +7,45 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "playwright test",
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:setup": "node scripts/db.mjs setup",
+    "db:migrate": "node scripts/db.mjs migrate",
+    "db:seed": "node scripts/db.mjs seed",
+    "admin:create": "node scripts/db.mjs admin",
+    "media:build": "node scripts/media-build.mjs",
+    "db:backup": "node scripts/backup.mjs",
+    "db:restore": "node scripts/backup.mjs restore",
+    "media:cutouts": "node scripts/cutouts.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.5.17",
     "next": "16.4.6",
     "next-intl": "^4.15.3",
     "nodemailer": "^10.6.1",
+    "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.2",
     "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.1"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

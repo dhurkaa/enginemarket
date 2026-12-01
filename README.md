@@ -1,113 +1,109 @@
-# EngineMarket.eu
+# EngineMarket
 
-Used car engines, tested and graded, shipped on a pallet from Slovakia to the EU. Every engine has a test
-sheet (compression per cylinder, checks, donor car, mileage proof, included parts, fitment), a grade
-(R, A, B, C) that sets its warranty, and a free 48-hour reservation before the fit is confirmed by VIN
-and paid by bank transfer.
+Engines and engine components for workshops and private buyers across Europe: a catalogue searchable by
+engine code with the client's own photographs, enquiries that are stored before anything is emailed, direct
+ordering of verified stock with card or bank-transfer payment, and an admin to run all of it.
 
-Built with Next.js 16 (App Router), TypeScript, Tailwind CSS 4, next-intl, zod and Playwright. The
-visual system is the taste-skill kit (`public/assets`), kept unchanged.
+Next.js 16 (App Router) · React 19 · TypeScript · PostgreSQL (PGlite locally) · next-intl · zod ·
+Playwright · Vitest. No UI framework: plain CSS with design tokens.
 
-> Everything in `data/`, `config/site.ts`, `content/legal.en.ts` and `messages/en.json` that states a
-> price, a mileage, a compression value, a time or a policy is placeholder data. See
-> [PLACEHOLDER_DATA.md](PLACEHOLDER_DATA.md) before launch.
+> **Not launch-ready until the business facts are confirmed.** See [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md)
+> for what is built and what needs a person, an account or a decision, and
+> [PLACEHOLDER_DATA.md](PLACEHOLDER_DATA.md) for what in the seed data is unconfirmed.
 
 ## Run it
 
-Requirements: Node 20.9 or newer (developed on Node 24), npm.
+Node 20.9 or newer, npm.
 
 ```bash
 npm install
-cp .env.example .env.local      # optional: without mail settings, mail is printed to the console
-npm run dev                     # http://localhost:3000
+cp .env.example .env.local    # optional; see the comments in it
+npm run dev                   # http://localhost:3000 — local PGlite database in .data/pglite, seeded on first run
 ```
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server on port 3000 |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build (after `build`) |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript, no emit |
-| `npm test` | Playwright acceptance tests (builds and starts its own server on port 3100) |
+| `npm run build` / `npm run start` | Production build / serve it |
+| `npm run lint` · `npm run typecheck` | ESLint · TypeScript |
+| `npm test` | Unit tests (Vitest, `tests/unit`): money arithmetic, webhook signatures, schemas |
+| `npm run test:e2e` | Browser journeys (Playwright, `tests/*.spec.ts`). Builds and starts its own server on port 3100 with an in-memory database, the payment sandbox and a test admin, so nothing touches your data |
+| `npm run db:setup` · `db:migrate` · `db:seed` | Database: migrate and seed / migrate / add missing seed listings |
+| `npm run admin:create -- you@company.eu` | Create or reset an admin account |
+| `npm run db:backup` · `npm run db:restore -- <file>` | Backups (pg_dump for PostgreSQL, a data-dir archive for PGlite) |
+| `npm run media:build` · `npm run media:cutouts` | Rebuild listing photos from `media/originals` · cut photos out of their white backdrop for the dark stages |
 
-The tests use the installed Google Chrome (`channel: "chrome"`). On a machine without Chrome, run
+Playwright uses the installed Google Chrome (`channel: "chrome"`); without Chrome run
 `npx playwright install chromium` once and set `PW_CHANNEL=""`.
 
 ## Where things live
 
 ```
-app/                     pages (App Router) and API routes
-  page.tsx               home: code search, choose your car, how it works, test sheet, grades, stock, sourcing
-  engines/page.tsx       stock list (filters, sort, cards/table, pages of 25; all state in the URL)
-  engines/[slug]/        engine test sheet: /engines/cffb-volkswagen-2-0-tdi-cr-em-0006
-  grades, delivery, sourcing, trade-account, contact, legal/[doc]
-  api/stock              GET list (same query as the page) and GET /api/stock/:id (live status)
-  api/reserve            POST: 48-hour hold, 409 if someone else holds it
-  api/question, api/sourcing, api/trade-account   POST: mailed to sales
-  sitemap.ts, robots.ts, not-found.tsx, error.tsx, global-error.tsx
-components/              UI (server and client components)
-config/site.ts           phone, email, hours, VAT, grades and warranty months, company details
-data/engines.json        the stock (placeholder), read only through lib/stock.ts
-data/delivery.json       delivery price and days per country (placeholder)
-lib/stock.ts             the one data module: swap JSON for a database or API here
-lib/reservations.ts      reservation store (JSON file); swap readAll/writeAll for a database
-lib/mailer.ts            Resend, SMTP or console
-lib/validation.ts        zod schemas shared by forms and API routes
-messages/en.json         every word on the site (next-intl)
-content/legal.en.ts      terms, privacy, imprint, cookies
-public/assets/           taste-skill kit (system.css/js, motion, layout, moments): do not edit
-public/engines/<id>/     engine photographs (the client's own for em-0001 to em-0005)
-tests/                   Playwright acceptance tests
+app/(site)/            public pages: home, engines (+ [slug]), sourcing, workshops, standards, delivery, about,
+                       contact, cart, checkout, orders/[ref] (private order page), pay/sandbox, legal/[doc]
+app/admin/             admin: overview, inventory editor, orders, enquiries, settings (server actions in
+                       actions.ts and order-actions.ts; every one checks the session)
+app/api/               leads (all enquiry forms), suggest (code finder), stock, cart, orders, orders/[ref],
+                       payments/webhook/[provider], payments/sandbox
+app/site.css           design tokens, layout, pages        app/motion.css      the one motion system
+app/components.css     finder, dialogs, drawers, forms     app/commerce.css    cart, checkout, orders
+components/            UI; client components only where interaction needs them
+lib/inventory/         listings: repo (SQL), rules (what the public may see), groups (catalogue filters)
+lib/orders/            pricing (pure, in cents), eligibility, service (orders, allocation, payments), mails
+lib/payments/          Stripe Checkout + sandbox providers, signature checks, webhook processing
+lib/leads/             enquiry intake: store, then mail; rate limit, duplicate fold, spam trap
+lib/settings.ts        business settings edited in /admin/settings (contact, company, bank, ordering)
+db/migrations/         SQL schema (0001 inventory, leads, admin; 0002 orders, payments, settings)
+data/                  seed inventory, media manifest, cut-out index
+media/                 the client's original photographs (inputs to media:build)
+public/engines, public/cutouts, public/brand    the photographs as served
+messages/en.json       every word on the public site (next-intl)
+content/legal.en.ts    terms, privacy, cookies, imprint (drafts for legal review)
+tests/                 Playwright suites; tests/unit for Vitest
 ```
 
-## Data
+## How the important parts work
 
-Engines follow the brief's shape (`id, code, make, family, fuel, displacementCc, powerKw, mileageKm, grade,
-priceEur, compressionBar, specCompressionBar, checks, donor, included, fits, photos, status`) plus
-`aliases` (other ways the code is written, such as `OM651` for `OM651.913`), `mileageProof` and
-`photoAlt`. Prices include VAT. Grades and warranty months are in `config/site.ts`.
+**Inventory and verification.** Every value a buyer could rely on (code, kind, mileage, condition, price,
+VAT, fitment…) carries its own status: verified, supplier's statement, manufacturer figure, pending or
+flagged. Pending and flagged values never reach a public page; the others are shown with their source. A
+listing cannot be published with an unverified code or kind, an example record, or a fixed price that is not
+verified, and a published listing that breaks these rules is taken back to review.
 
-To move stock to a database, reimplement the exports of `lib/stock.ts` (`getAllEngines`, `getEngineById`,
-`getEngineBySlug`, `queryStock`, `getCarCatalogue`, …) against it. Pages and API routes import nothing else.
+**Enquiries.** Quote, compatibility, sourcing, trade account, delivery and contact forms post to `/api/leads`.
+Each lead is stored first, then mailed to `MAIL_TO` with a copy to the customer; the admin shows what really
+happened to each mail. Six per address per ten minutes, a hidden trap field and a minimum fill time.
 
-## Mail
+**Ordering.** Off until switched on in `/admin/settings`, and only for listings that are published, in stock,
+with a verified price and verified VAT. The cart is a cookie of engine ids. At checkout the server prices
+everything from the database (in cents, `lib/orders/pricing.ts`) and holds the units in one transaction
+through the `allocations` table, whose primary key makes it impossible for two orders to hold the same
+engine. If the fit must be checked, delivery to that country has no confirmed price, or a foreign business
+gives a VAT ID, the order waits for the team (`pending_confirmation`) and nothing is charged until the admin
+confirms it. Unpaid orders release their units when the hold runs out.
 
-Set `RESEND_API_KEY` (Resend) or `SMTP_HOST` and friends (any SMTP server); see `.env.example`.
-`MAIL_TO` receives every form; the buyer gets a copy of a reservation. With neither set, mail is logged to the
-server console and the forms still succeed, so development needs no mail account.
+**Payments.** Card payments go through Stripe Checkout (hosted page; no card data here). Webhooks are
+verified by signature and applied idempotently (`webhook_events`); an amount that differs from the order is
+never treated as paid. Bank transfers are marked received by the team. Refunds go back through Stripe or are
+recorded for transfers. `PAYMENTS_SANDBOX=true` swaps Stripe for a local test page with signed webhooks, for
+development and the automated tests only.
 
-## Reservations in production
+**Motion.** `app/motion.css` holds every animation, driven by tokens in `site.css`; `components/reveal.tsx`
+reveals content once as it scrolls in and never hides anything if scripts fail; `components/use-dialog.ts`
+opens dialogs and drawers with focus, Escape, scroll lock and focus return. `prefers-reduced-motion` turns
+travel and stagger off and keeps feedback.
 
-The default store is a JSON file with one writer at a time. That is correct for one server (a VPS, a
-container). On Vercel, functions run in several instances with no shared disk, so a reservation made in
-one may not be seen by another. Before launch on Vercel, replace `readAll` and `writeAll` in
-`lib/reservations.ts` with a shared store: Vercel Postgres or Neon (SQL), Upstash Redis (one key per engine
-with a 48-hour expiry), or SQLite through Prisma on a single server.
+## Deploy
 
-## Deploy (Vercel)
-
-1. Push the repository to GitHub, GitLab or Bitbucket.
-2. In Vercel, **Add New → Project**, import the repository. The framework preset is Next.js; keep the
-   default build command (`next build`) and output.
-3. Under **Environment Variables** add `NEXT_PUBLIC_SITE_URL`, `MAIL_FROM`, `MAIL_TO` and either
-   `RESEND_API_KEY` or the `SMTP_*` set.
-4. Replace the reservation store (above), then **Deploy**.
-5. Add the domain `enginemarket.eu` under **Settings → Domains** and point DNS as Vercel shows.
-6. Verify the sender domain at your mail provider (SPF, DKIM) so reservation mails arrive.
-
-Any Node host works too: `npm ci && npm run build && npm run start` behind a reverse proxy, with
-`RESERVATIONS_FILE` on a persistent disk.
+Any Node host with PostgreSQL. Set the variables in `.env.example` (at least `DATABASE_URL`,
+`SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL`, mail, and Stripe if card payments are wanted), run
+`npm run db:setup` once, then `npm run build && npm run start`. On Vercel the same applies; uploaded photos
+are stored in the database, so no shared disk is needed. Schedule `npm run db:backup` and point
+`ERROR_WEBHOOK_URL` or the host's log drain at alerting. The full list is in
+[LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
 
 ## Languages
 
-English is the only locale today. All copy is in `messages/en.json`; legal texts in `content/legal.en.ts`.
-To add Slovak, Czech or German: copy `messages/en.json` to `messages/sk.json` (and so on) and translate the
-values, add the code to `i18n/config.ts`, add `content/legal.sk.ts`, and choose the locale in
-`i18n/request.ts` (by domain, a cookie or a `/sk` path segment with next-intl's routing).
-
-## Quality checks
-
-- `npm run build`, `npm run lint`, `npm run typecheck` and `npm test` pass.
-- Acceptance criteria 1 to 8 of the brief each have a test in `tests/acceptance.spec.ts`.
-- The taste-skill checker and finish gate ran on the built pages; see the build report.
+English today; every public string is in `messages/en.json`. To add a language, copy it to
+`messages/<locale>.json`, translate the values, add the locale to `i18n/config.ts` and choose it in
+`i18n/request.ts`. Country names come from the browser's `Intl.DisplayNames`.

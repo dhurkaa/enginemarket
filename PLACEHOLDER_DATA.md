@@ -1,72 +1,84 @@
-# Placeholder data: replace before launch
+# Unconfirmed data: check before launch
 
-Everything below is example data written for the build. The client (Tomas, TopG7) replaces or confirms
-each item. **Engine codes, fitment lists and compression specs must be checked against the real
-catalogue (ETKA, ETK, EPC/WIS or the supplier's data) for every engine before it goes online.**
+The inventory in `data/inventory.seed.json` holds **no invented values**. Everything not confirmed by the
+supplier is empty (`null`) and every shown value carries its source (supplier's statement, manufacturer
+figure, verified). This file lists what still needs a person. The same questions appear as **review flags** on
+each listing in the admin, where they are resolved one by one; the database is the source of truth after
+launch, not this file.
 
-## Stock: `data/engines.json`
+## Listings: open questions
+
+Engine codes, fitment and condition must be checked against the manufacturer catalogue (ETK, EPC/WIS) or the
+supplier's documents before they are marked verified.
+
+| Listing | Engine | Status | About | What needs confirming |
+|---|---|---|---|---|
+| em-0001 | BMW B58B30B | published | code | Engine code is legible on the block stamping (photo 10). Confirm and mark verified. |
+| em-0001 | BMW B58B30B | published | mileage | No mileage evidence supplied yet. |
+| em-0002 | BMW B58B30A | published | listingKind | Photos show cylinder heads and crankshafts only. Confirm what is offered, the quantity and whether heads are bare or assembled. |
+| em-0002 | BMW B58B30A | published | photos | Two complete engines in this folder look like Mercedes M139 units and were held back (data/media-manifest.json, unassigned). |
+| em-0003 | Mercedes-AMG 139580 | published | fitment | Fitment C 43 / GT 43 / SL 43 comes from the folder name only. Confirm per model and year against EPC. |
+| em-0003 | Mercedes-AMG 139580 | published | photos | Crankshaft photos in this folder carry a BMW-style part number and were removed from this listing. |
+| em-0003 | Mercedes-AMG 139580 | published | condition | Folder says 'new'. Confirm new / never fitted, and whether a factory label exists. |
+| em-0004 | Mercedes-Benz 256930 | published | code | Label shows 256930 and part number A 256 010 08 03. Confirm and mark verified. |
+| em-0005 | Mercedes-Benz 654920 | published | fitment | Sprinter fitment from the folder name only. Confirm model series, output and years. |
+| em-0005 | Mercedes-Benz 654920 | published | photos | Five photos show an intercooler-type part marked 13 like the M139 set; held back until confirmed. |
+| em-0017 | BMW B58B30C | published | code | Code from the folder name. Add a photo of the block stamping. |
+| em-0018 | BMW B58 | review | listingKind | Short blocks found in the B58B30C folder. Confirm they are for sale, their exact code and the quantity before publishing. |
+| em-0019 | BMW N55B30A | published | listingKind | Several part types and many units. Confirm what is offered, quantities, and whether parts are new or reconditioned. |
+| em-0020 | BMW N54B30A | published | listingKind | Confirm parts offered and quantities. |
+| em-0021 | BMW N52B30A | published | fitment | Folder note 'we install them like N55' is unclear. Do not state any N55 compatibility until the supplier explains it. |
+| em-0022 | BMW N63B44D | published | condition | Folder says 'new'. Confirm. |
+| em-0023 | BMW N74B66C | published | condition | One photo has two points circled in red (engine cover and timing case). Ask the supplier what they mark before stating condition. |
+| em-0024 | BMW S58B30A | published | code | Code from the folder name. Add a photo of the block stamping. |
+| em-0025 | BMW W20K06U0 | review | code | W20K06U0 is the usual code for the i3 range extender but no code is legible in the photos. Confirm from the engine label before publishing. |
+
+Specifically on **em-0002 (B58B30A)**: its photo folder holds cylinder heads, crankshafts and blocks, not a
+complete engine. It is published as *components* (never as an engine assembly), its photographs show only those
+parts, and two Mercedes-looking engines from the same folder were held back. Confirm with the supplier exactly
+what is offered and in what quantity.
+
+**em-0006 to em-0016** are invented example records from the first brief (VW, Skoda, Audi, Seat, BMW and
+Mercedes diesels). They are drafts marked *example*, can never be published as they are, and have no
+photographs. Replace them with real stock or delete them in the admin.
+
+## Prices, mileage, condition
+
+- **Prices:** none set. Every listing is "price on request" until an administrator enters a fixed price and
+  marks it, and its VAT treatment, verified. Only then can it be ordered online.
+- **Mileage, condition, test results, compression, donor vehicle, included parts:** none recorded. The
+  engine page says so and explains they are confirmed in writing with the quote.
+- **Grades:** not shown on listings until `GRADES_CONFIRMED=true`. The grade descriptions on /standards are
+  general and say they are not a guarantee or warranty policy.
+
+## Photographs
+
+- All listing photographs are the client's own, from the delivered photo folders (`media/originals`), assigned
+  only on evidence (folder name, a visible code or label, matching timestamps); see `media/assignments.json`.
+  Photos that could not be tied to a listing are held back with the reason (`unassigned` in the manifest).
+- `public/cutouts/` holds the same photographs with the white backdrop removed for the dark stages
+  (`npm run media:cutouts`). Workshop and pallet photos are shown as they are.
+- Page heroes use five more of the client's photographs (`media/assignments.json` → `site`): N55 blocks
+  (Sourcing), the i3 range extender in the workshop (Workshops), pistons (Standards), blocks on pallets
+  (Delivery), block stacks (About). Confirm they may be shown publicly.
+- The photos are WhatsApp exports (about 1024 px wide). For sharper large screens, send the originals.
+
+## Business facts
+
+Edited in `/admin/settings`; empty means "not shown".
 
 | What | Status |
 |---|---|
-| All 16 engines | Example stock. Replace with the real list. |
-| Prices (`priceEur`, incl. 23% VAT) | Invented. |
-| Mileage (`mileageKm`) | Invented. `0` on em-0003 and em-0005 because the folder names say "new": confirm. |
-| Grades (`grade`) | Invented. |
-| Compression values (`compressionBar`) | Invented, plausible for the engine type. Replace with measured values. |
-| Compression spec (`specCompressionBar` min / nominal) | Typical values (diesel 25 / 30 bar, petrol 10–10.5 / 13–13.5 bar). Check each engine's real spec. |
-| Checks and their notes | Invented. |
-| Donor cars and VIN last 6 | Invented. |
-| Mileage proof (`mileageProof`) | Text only; no proof document images exist yet. Add the scans. |
-| Included parts | Invented. |
-| Fitment (`fits`) | Written from general knowledge. **Must be verified per engine.** |
-| Codes `139580`, `256930`, `654920` | Taken from the client's photo folder names. Confirm they are the codes customers search by (aliases `M139`, `M256`, `OM654` are added). |
-| em-0002 `B58B30A` | Its folder holds cylinder heads, crankshafts and blocks, not a whole engine. Confirm whether this listing is an engine or a head/short block, and send photos of the whole engine if it is one. |
-| em-0003 `139580` fitment | Folder name says "C43 GT43 SL43". Confirm the GT 43 fitment. |
+| Email `sales@enginemarket.eu` | Shown. Confirm the mailbox exists. |
+| Phone, WhatsApp, opening hours, address | Empty, not shown. |
+| Company name, address, register number, VAT ID, managing director | **Empty.** Needed for the imprint and invoices. |
+| Bank details | Empty. Bank transfer is offered only once the IBAN is set. |
+| Delivery prices per country | Empty. Delivery is priced by hand per order until rates are entered. |
+| VAT on delivery | 23 % (Slovak standard rate) by default. Confirm with the accountant, and the treatment of cross-border B2B orders. |
 
-## Photographs: `public/engines/`
+## Policy text to confirm
 
-- em-0001 to em-0005 use the **client's own photographs** (from the five zip folders, chosen and assigned by
-  what each picture shows). The zips had several duplicates; those were left out.
-- `public/engines/site/` holds 12 more of the client's photographs used on the home and inner pages. Some
-  of them (`139580-18`, `139580-22`, `139580-17`, `139580-24`) came from the `139580` folder but appear to show
-  BMW engines; they are used only as general pictures, never as a specific listing. Confirm they may be shown.
-- em-0006 to em-0016 have **no photographs**: their pages say photographs are sent on request, and their cards
-  show the compression bars. Add photos to `public/engines/<id>/1.jpg …` and list them in `photos`.
-- The photos are WhatsApp exports (about 1024 px wide). For a sharper hero on large screens, send the
-  originals or reshoot: each engine on the same white backdrop, front, both sides, gearbox end, the stamped
-  code, the factory label, the odometer of the donor car.
-- `public/share.jpg` (link preview) is cut from the B58 hero photograph.
-
-## Site facts: `config/site.ts`
-
-| What | Status |
-|---|---|
-| Phone `+421 2 3300 4400` | From the brief, marked placeholder there. |
-| Email `sales@enginemarket.eu` | From the brief, marked placeholder there. |
-| Opening hours Mon–Fri 8:00–17:00, Sat 9:00–12:00 | From the brief. |
-| VAT 23% (Slovakia) | From the brief. |
-| Company name, street, town, register number, VAT ID, managing director | **Empty.** The imprint shows only what is filled in. Needed by law for the imprint. |
-| Workshop address | Not given, so the contact page shows "Slovakia" and no map. Add `street` and `town` to show a map link. |
-
-## Delivery: `data/delivery.json`
-
-Prices and working days for 16 countries, the 300 kg pallet limit and €40 for a second engine are invented.
-
-## Copy that states a policy or a time (`messages/en.json`, `content/legal.en.ts`)
-
-Confirm or change each:
-
-- What each grade means (`grades.R/A/B/C.text`, e.g. "within 8% of nominal compression"). The brief gives only the months.
-- What the warranty covers, what it does not, what is asked for and how to claim (`gradesPage.cover*`).
-- "We call you … within one working day" after a reservation; "we answer within one working day" for warranty claims.
-- "We reply within two working days" for engine searches and trade applications.
-- "We answer by email, usually the same working day" for questions.
-- Trade account: prices without VAT under reverse charge, one contact, fit checks by VIN.
-- Packing: drained, sealed, euro pallet, tail-lift truck, carrier calls the day before.
-- Terms of sale, privacy policy (retention periods: 30 days, 12 months, 10 years), cookie notice: **drafts for a lawyer to review.**
-
-## Mail and reservations
-
-- No mail provider is configured: forms log to the console. Set `RESEND_API_KEY` or `SMTP_*` (see `.env.example`).
-- Reservations are stored in a JSON file. Before deploying on Vercel, move them to a database (README, "Reservations in production").
-- The canonical domain is `https://enginemarket.eu` (`NEXT_PUBLIC_SITE_URL`). Confirm it.
+- Terms of sale, privacy policy, cookie notice, imprint (`content/legal.en.ts`): drafts for a lawyer, marked as
+  drafts on the site. The terms describe online ordering, holds and payment; the withdrawal right for distance
+  sales must be checked.
+- Response times are not promised anywhere ("we reply by email"). Add a time only when the business commits to one.

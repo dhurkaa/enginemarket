@@ -1,0 +1,420 @@
+/*
+  EngineMarket motion system.
+
+  One place for every movement on the public site. Timings and the easing curve are tokens in site.css
+  (:root, "motion tokens"). Rules of the house:
+    - opacity and transform only, so nothing reflows;
+    - content is visible without JavaScript: entrances are CSS animations that run on first paint, and
+      scroll reveals only hide what is below the fold once the observer is running (components/reveal.tsx);
+    - each thing moves once: no loops, no bounce, no parallax;
+    - entrances fill "backwards", never "both": a finished animation must leave no transform behind, or
+      the element would become the containing block of any position:fixed child (the phone buy bar);
+    - prefers-reduced-motion keeps feedback (colour, outline) and drops travel, stagger and fades.
+
+  Patterns
+    .seq [data-seq]       timed entrance; each child sets --d (its delay)
+    .line-reveal > span   headline lines rising out of a mask, one after another
+    [data-reveal]         once-only scroll reveal (components/reveal.tsx arms it); --i staggers a group
+    .u-line               the animated underline (nav, text links)
+    .arrow-nudge          a 2 px arrow nudge on hover, the button itself stays put
+    .dialog-anim          dialogs and drawers opened through useDialog (components/use-dialog.ts)
+    .photo-layer          gallery crossfade
+    [data-updating]       results fading while a filter or sort loads
+*/
+
+/* --------------------------------------------------------------------------- interaction states */
+
+.btn,
+.icon-btn,
+.code-chips a,
+.tag,
+.active-filters a,
+.select-wrap select,
+.check input {
+  transition:
+    background-color var(--t-press) var(--ease),
+    border-color var(--t-press) var(--ease),
+    color var(--t-press) var(--ease),
+    box-shadow var(--t-press) var(--ease),
+    transform var(--t-press) var(--ease);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.arrow-nudge svg,
+.btn svg.arrow,
+.link-red svg {
+  transition: transform var(--t-menu) var(--ease);
+}
+.arrow-nudge:hover svg,
+.btn:hover svg.arrow,
+.card:hover .link-red svg,
+.link-red:hover svg {
+  transform: translateX(2px);
+}
+
+.input,
+.select,
+.textarea,
+.search input,
+.inline-form input,
+.finder input {
+  transition:
+    border-color var(--t-focus) var(--ease),
+    box-shadow var(--t-focus) var(--ease),
+    background-color var(--t-focus) var(--ease);
+}
+
+/* the underline that grows from the left on hover and leaves to the right */
+.u-line {
+  position: relative;
+}
+.u-line::after,
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--red-hi);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--t-menu) var(--ease);
+}
+.u-line::after {
+  bottom: -3px;
+}
+.nav a::after {
+  bottom: -1px;
+}
+.u-line:hover::after,
+.nav a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+.nav a {
+  transition: color var(--t-menu) var(--ease);
+}
+
+/* ------------------------------------------------------------------------------- sticky header */
+
+.site-header {
+  background: rgba(11, 14, 16, 0.86);
+  transition:
+    background-color var(--t-menu) var(--ease),
+    box-shadow var(--t-menu) var(--ease);
+}
+/* set by a sentinel observer (no scroll listener); the height never changes, so nothing shifts */
+.site-header[data-scrolled="true"] {
+  background: rgba(11, 14, 16, 0.97);
+  box-shadow: 0 1px 0 var(--line-2), 0 12px 32px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* --------------------------------------------------------------------------- dialogs and drawers */
+
+.dialog-anim {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity var(--t-dialog) var(--ease),
+    transform var(--t-dialog) var(--ease),
+    overlay var(--t-dialog) allow-discrete,
+    display var(--t-dialog) allow-discrete;
+}
+.dialog-anim::backdrop {
+  background: rgba(4, 6, 7, 0);
+  transition: background-color var(--t-dialog) var(--ease);
+}
+.dialog-anim[data-state="open"] {
+  opacity: 1;
+  transform: none;
+}
+.dialog-anim[data-state="open"]::backdrop {
+  background: rgba(4, 6, 7, 0.72);
+}
+.dialog-anim[data-state="closing"] {
+  opacity: 0;
+  transform: translateY(6px);
+}
+/* side drawers slide instead of rising */
+.drawer.dialog-anim {
+  transform: translateX(-24px);
+}
+.drawer.dialog-anim[data-state="open"] {
+  transform: none;
+}
+.drawer.dialog-anim[data-state="closing"] {
+  transform: translateX(-16px);
+}
+
+/* the mobile menu: panel drops in, links follow one after another */
+.menu-sheet.dialog-anim {
+  transform: translateY(-8px);
+}
+.menu-sheet.dialog-anim[data-state="open"] {
+  transform: none;
+}
+.menu-sheet nav a,
+.menu-sheet__cta {
+  opacity: 0;
+  transform: translateY(var(--rise-sm));
+  transition:
+    opacity var(--t-menu) var(--ease),
+    transform var(--t-menu) var(--ease),
+    color var(--t-press) var(--ease);
+  transition-delay: calc(60ms + var(--i, 0) * 35ms);
+}
+.menu-sheet[data-state="open"] nav a,
+.menu-sheet[data-state="open"] .menu-sheet__cta {
+  opacity: 1;
+  transform: none;
+}
+.menu-sheet[data-state="closing"] nav a,
+.menu-sheet[data-state="closing"] .menu-sheet__cta {
+  transition-delay: 0ms;
+}
+
+/* ------------------------------------------------------------------------------- entrances */
+
+/* a headline in lines: each line is its own block, animated or not */
+.line-reveal > * {
+  display: block;
+}
+
+@keyframes seq-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes seq-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes line-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.32em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* the hero photograph never hides: it starts at 40% and settles from 1.025 to 1 */
+@keyframes photo-settle {
+  from {
+    opacity: 0.4;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seq [data-seq] {
+    animation: seq-rise calc(var(--t-hero) * 0.78) var(--ease) var(--d, 0ms) backwards;
+  }
+  .seq [data-seq="fade"] {
+    animation-name: seq-fade;
+  }
+  .line-reveal > * {
+    animation: line-up var(--t-hero) var(--ease) backwards;
+    animation-delay: calc(var(--d, 180ms) + var(--l, 0) * 80ms);
+  }
+  .settle {
+    animation: photo-settle 900ms var(--ease) backwards;
+  }
+  .settle--soft {
+    animation-duration: 1100ms;
+  }
+
+  /* scroll reveals: only once the observer has armed the page, and only below the fold */
+  .reveal-armed [data-reveal]:not([data-shown]) {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+  .reveal-armed [data-reveal="fade"]:not([data-shown]) {
+    transform: none;
+  }
+  .reveal-armed [data-reveal][data-shown="anim"] {
+    transition:
+      opacity var(--t-reveal) var(--ease),
+      transform var(--t-reveal) var(--ease);
+  }
+}
+
+/* ------------------------------------------------------------------------------- product cards */
+
+.card {
+  transition: border-color var(--t-card) var(--ease);
+}
+.card:hover,
+.card:focus-within {
+  border-color: #5b646c;
+}
+.card__media img {
+  transition: transform var(--t-card) var(--ease);
+}
+.card:hover .card__media img {
+  transform: scale(1.03);
+}
+.card .link-red {
+  transition: color var(--t-card) var(--ease);
+}
+.card:hover .link-red {
+  color: #ff6b77;
+}
+
+/* results fade a little while a filter or sort is loading, never out entirely */
+[data-updating] {
+  transition: opacity var(--t-card) var(--ease);
+}
+[data-updating="true"] {
+  opacity: 0.55;
+}
+
+/* --------------------------------------------------------------------------------- gallery */
+
+.gallery__thumbs button {
+  transition:
+    border-color var(--t-photo) var(--ease),
+    opacity var(--t-photo) var(--ease);
+}
+.photo-layer {
+  position: absolute;
+  inset: 0;
+}
+.photo-layer--next {
+  opacity: 0;
+}
+.photo-layer--next[data-loaded="true"] {
+  animation: photo-in var(--t-photo) var(--ease) both;
+  opacity: 1;
+}
+.stage__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--t-press) var(--ease) 120ms;
+}
+.stage[data-loading="true"] .stage__bar {
+  opacity: 1;
+}
+.stage__bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: var(--red-hi);
+  animation: bar 1.1s var(--ease-in-out) infinite;
+}
+@keyframes bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+.lightbox__frame img {
+  transition: transform var(--t-card) var(--ease);
+}
+
+/* --------------------------------------------------------------------------- delivery timeline */
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-armed .steps[data-reveal]:not([data-shown]) {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal-armed .steps[data-reveal] li::before {
+    opacity: 0;
+    background-size:
+      100% 100%,
+      0 2px;
+    transition:
+      opacity 240ms var(--ease),
+      background-size 420ms var(--ease);
+    transition-delay: calc(var(--i, 0) * 140ms + 80ms);
+  }
+  .reveal-armed .steps[data-reveal][data-shown] li::before {
+    opacity: 1;
+  }
+  .reveal-armed .steps[data-reveal] li > * {
+    opacity: 0;
+    transform: translateY(var(--rise-sm));
+    transition:
+      opacity 360ms var(--ease),
+      transform 360ms var(--ease);
+    transition-delay: calc(var(--i, 0) * 140ms + 160ms);
+  }
+  .reveal-armed .steps[data-reveal][data-shown] li::before {
+    background-size:
+      100% 100%,
+      calc(100% - 18px) 2px;
+  }
+  .reveal-armed .steps[data-reveal][data-shown] li > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* travel goes; colour and outline feedback stays */
+  .card:hover .card__media img,
+  .arrow-nudge:hover svg,
+  .btn:hover svg.arrow,
+  .card:hover .link-red svg,
+  .btn:active {
+    transform: none !important;
+  }
+  .dialog-anim,
+  .dialog-anim[data-state],
+  .menu-sheet nav a,
+  .menu-sheet__cta {
+    transform: none !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .stage__bar::before {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}

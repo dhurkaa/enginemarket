@@ -1,357 +1,700 @@
 import { expect, test } from "@playwright/test";
-import { ENGINE, VALID, delay, fakeStock, fillReservation, fulfillJson } from "./helpers";
+import {
+  ALL_PATHS,
+  B58,
+  PAGES,
+  REF,
+  actLikeAPerson,
+  cards,
+  expectNoSidewaysScroll,
+  fillEnquiry,
+  formAlert,
+  freshIp,
+  leadBody,
+  nextLeadPost,
+  ownAddress,
+  person,
+  resultCount,
+  sendButton,
+} from "./helpers";
 
-test.describe("1. Filters live in the URL", () => {
-  test("filters set on the page survive a reload and a shared link", async ({ page, context }) => {
-    await page.goto("/engines");
-    await expect(page.getByTestId("range")).toContainText("of 15");
+/* ------------------------------------------------------------------------------- pages and nav */
 
-    await page.getByLabel("Fuel", { exact: true }).selectOption("diesel");
-    await expect(page).toHaveURL(/fuel=diesel/);
-    await page.getByRole("checkbox", { name: "Grade A" }).check();
-    await expect(page).toHaveURL(/grade=A/);
-    await page.getByLabel("Sort by").selectOption("price-asc");
-    await expect(page).toHaveURL(/sort=price-asc/);
-    await page.getByRole("button", { name: "Table" }).click();
-    await expect(page).toHaveURL(/view=table/);
-    const range = await page.getByTestId("range").textContent();
-
-    await page.reload();
-    await expect(page.getByLabel("Fuel", { exact: true })).toHaveValue("diesel");
-    await expect(page.getByRole("checkbox", { name: "Grade A" })).toBeChecked();
-    await expect(page.getByLabel("Sort by")).toHaveValue("price-asc");
-    await expect(page.getByRole("button", { name: "Table" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("range")).toHaveText(range!);
-
-    // the same link opened by someone else
-    const other = await context.newPage();
-    await other.goto(page.url());
-    await expect(other.getByLabel("Fuel", { exact: true })).toHaveValue("diesel");
-    await expect(other.getByTestId("range")).toHaveText(range!);
-    const rows = other.locator("table.stock-table tbody tr");
-    expect(await rows.count()).toBeGreaterThan(0);
-    for (const txt of await rows.allTextContents()) expect(txt).toMatch(/Diesel/);
-  });
-
-  test("the code search is in the URL too", async ({ page }) => {
-    await page.goto("/engines?q=n47");
-    await expect(page.getByLabel("Engine code or keyword")).toHaveValue("n47");
-    await expect(page.getByTestId("range")).toHaveText("1–1 of 1");
-    await expect(page.getByTestId("stock-results")).toContainText("N47D20C");
-  });
-});
-
-test.describe("2. More than 25 matches page by 25", () => {
-  test("shows 1–25 of N and pages", async ({ page }) => {
-    await page.route("**/api/stock?**", (route) => {
-      const p = Number(new URL(route.request().url()).searchParams.get("page") ?? 1);
-      return fulfillJson(route, fakeStock(40, p));
+test.describe("Pages and navigation", () => {
+  for (const p of PAGES) {
+    test(`${p.path} shows its headline and marks ${p.nav} in the navigation`, async ({ page }) => {
+      await page.goto(p.path);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(p.h1);
+      await expect(page.locator("h1")).toHaveCount(1);
+      const nav = page.getByRole("navigation", { name: "Main" });
+      await expect(nav.getByRole("link", { name: p.nav, exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
     });
-    await page.route("**/api/stock", (route) => fulfillJson(route, fakeStock(40, 1)));
-    await page.goto("/engines");
-    await expect(page.getByTestId("range")).toHaveText("1–25 of 40");
-    await expect(page.locator(".ecard")).toHaveCount(25);
-    const pager = page.getByRole("navigation", { name: "Pages" });
-    await expect(pager.getByRole("link", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
-    await pager.getByRole("link", { name: "Page 2" }).click();
-    await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByTestId("range")).toHaveText("26–40 of 40");
-    await expect(page.locator(".ecard")).toHaveCount(15);
+  }
+
+  test("the header search and Request a quote lead to the inventory search and the quote form", async ({ page }) => {
+    await page.goto("/about");
+    const header = page.getByRole("banner");
+    await header.getByRole("link", { name: "Search engines" }).click();
+    await expect(page).toHaveURL(/\/engines#search$/);
+    await expect(page.getByLabel("Search by engine code")).toBeVisible();
+    await page.getByRole("banner").getByRole("link", { name: "Request a quote" }).click();
+    await expect(page).toHaveURL(/\/contact\?type=quote$/);
+    await expect(page.getByLabel("Request type")).toHaveValue("quote");
   });
 
-  test("the API itself pages by 25", async ({ request }) => {
-    const res = await request.get("/api/stock");
-    const body = await res.json();
-    expect(body.pageSize).toBe(25);
-    expect(body.total).toBe(15);
-    expect(body.items.length).toBe(15);
-  });
-});
-
-test.describe("3. Slow and failing stock feed", () => {
-  test("a slow feed shows the row skeleton", async ({ page }) => {
-    await page.route("**/api/stock?**", async (route) => {
-      await delay(2500);
-      await route.continue();
-    });
-    await page.goto("/engines?fuel=petrol");
-    await expect(page.getByTestId("stock-skeleton")).toBeVisible();
-    await expect(page.getByTestId("stock-results")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("stock-skeleton")).toHaveCount(0);
+  test("the footer links to contact and every legal document", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Contact EngineMarket" })).toHaveAttribute("href", "/contact");
+    for (const [name, href] of [
+      ["Terms of sale", "/legal/terms"],
+      ["Privacy", "/legal/privacy"],
+      ["Cookies", "/legal/cookies"],
+      ["Imprint", "/legal/imprint"],
+    ]) {
+      await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+    }
   });
 
-  test("a failed feed says so, offers Reload, and keeps search and filters", async ({ page }) => {
-    let fail = true;
-    await page.route("**/api/stock?**", (route) => (fail ? route.fulfill({ status: 500, body: "down" }) : route.continue()));
-    await page.goto("/engines?q=tdi&fuel=diesel&grade=A");
-    await expect(page.getByText("The stock list didn't load")).toBeVisible();
-    await expect(page.getByLabel("Engine code or keyword")).toHaveValue("tdi");
-    await expect(page.getByLabel("Fuel", { exact: true })).toHaveValue("diesel");
-    await expect(page.getByRole("checkbox", { name: "Grade A" })).toBeChecked();
-    fail = false;
-    await page.getByRole("button", { name: "Reload the list" }).click();
-    await expect(page.getByTestId("stock-results")).toBeVisible();
-    await expect(page).toHaveURL(/q=tdi/);
-    await expect(page).toHaveURL(/fuel=diesel/);
-  });
-});
-
-test.describe("4 and 5. Sending a reservation", () => {
-  test("the button shows progress and a second click does nothing", async ({ page }) => {
-    let posts = 0;
-    await page.route("**/api/reserve", async (route) => {
-      posts++;
-      await delay(1500);
-      await route.continue();
-    });
-    await page.goto(ENGINE.cffb);
-    await page.getByTestId("reserve-button").click();
-    await fillReservation(page);
-    const submit = page.getByTestId("reserve-dialog").locator('button[type="submit"]');
-    await submit.click();
-    await expect(submit).toHaveAttribute("aria-busy", "true");
-    await expect(submit).toContainText("Sending your reservation");
-    await submit.click({ force: true });
-    await submit.click({ force: true });
-    await expect(page.getByTestId("reserve-dialog").getByRole("heading", { name: /Reserved until/ })).toBeVisible();
-    expect(posts).toBe(1);
-    await page.getByTestId("reserve-dialog").getByRole("button", { name: "Close" }).first().click();
-    await expect(page.getByTestId("reserved-mine")).toContainText("Reserved until");
-  });
-
-  test("a failed send keeps every field and offers Try again", async ({ page }) => {
-    let calls = 0;
-    await page.route("**/api/reserve", (route) => {
-      calls++;
-      return calls === 1 ? route.fulfill({ status: 502, body: "{}" }) : fulfillJson(route, { ref: "R-TEST0001", until: new Date(Date.now() + 48 * 3600e3).toISOString() }, 201);
-    });
-    await page.goto(ENGINE.b58);
-    await page.getByTestId("reserve-button").click();
-    await fillReservation(page);
-    const dlg = page.getByTestId("reserve-dialog");
-    await dlg.getByLabel("Notes").fill("Fitting at our garage on Friday");
-    await dlg.locator('button[type="submit"]').click();
-    await expect(dlg.getByRole("alert")).toContainText("did not go through");
-    await expect(dlg.getByLabel("Your name")).toHaveValue(VALID.name);
-    await expect(dlg.getByLabel("Email")).toHaveValue(VALID.email);
-    await expect(dlg.getByLabel("Phone")).toHaveValue(VALID.phone);
-    await expect(dlg.getByLabel("Delivery country")).toHaveValue(VALID.country);
-    await expect(dlg.getByLabel("VIN of your car")).toHaveValue(VALID.vin);
-    await expect(dlg.getByLabel("Notes")).toHaveValue("Fitting at our garage on Friday");
-    await dlg.getByRole("button", { name: "Try again" }).click();
-    await expect(dlg.getByRole("heading", { name: /Reserved until/ })).toBeVisible();
-  });
-
-  test("errors show under their fields and name what to type", async ({ page }) => {
-    await page.goto(ENGINE.b58);
-    await page.getByTestId("reserve-button").click();
-    const dlg = page.getByTestId("reserve-dialog");
-    await dlg.getByLabel("VIN of your car").fill("123");
-    await dlg.locator('button[type="submit"]').click();
-    await expect(dlg.getByText("Write your name, at least two letters.")).toBeVisible();
-    await expect(dlg.getByText(/17-character VIN/)).toBeVisible();
-    await expect(dlg.getByLabel("Your name")).toBeFocused();
-    await expect(dlg.getByLabel("Your name")).toHaveAttribute("aria-invalid", "true");
-    await expect(dlg.getByRole("status").filter({ hasText: "fields to fix" })).toBeVisible();
-  });
-});
-
-test.describe("6. Another buyer reserves while you look", () => {
-  test("the page shows Reserved until… without a reload and offers a way out", async ({ page, request }) => {
-    await page.goto(ENGINE.cdnc);
-    await expect(page.getByTestId("reserve-button")).toBeVisible();
-    const res = await request.post("/api/reserve", {
-      data: { engineId: "em-0009", ...VALID, name: "Other Buyer", email: "other@example.com", notes: "", website: "" },
-    });
-    expect(res.status()).toBe(201);
-    const banner = page.getByTestId("reserved-banner");
-    await expect(banner).toContainText("Reserved until", { timeout: 12_000 });
-    await expect(page.getByTestId("reserve-button")).toHaveCount(0);
-    await expect(banner.getByRole("link", { name: "See similar engines" })).toBeVisible();
-    await expect(banner.getByRole("link", { name: "Request an engine search" })).toHaveAttribute("href", /\/sourcing\?code=CDNC/);
-
-    // and a second reservation of the same engine is refused
-    const again = await request.post("/api/reserve", { data: { engineId: "em-0009", ...VALID, notes: "", website: "" } });
-    expect(again.status()).toBe(409);
-  });
-});
-
-test.describe("7. Keyboard only", () => {
-  test("find by code, open the test sheet and reserve, with visible focus and a focus trap", async ({ page }) => {
+  test("the skip link moves the focus past the header", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
-
-    // Tab to the hero's code search
-    for (let i = 0; i < 25; i++) {
-      await page.keyboard.press("Tab");
-      if (await page.locator("#hero-code").evaluate((el) => el === document.activeElement)) break;
-    }
-    await expect(page.locator("#hero-code")).toBeFocused();
-    await page.keyboard.type("CAYC");
+    const skip = page.getByRole("link", { name: "Skip to content" });
+    await expect(skip).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/engines\?q=CAYC/);
-    await expect(page.getByTestId("range")).toHaveText("1–1 of 1");
-
-    // Tab to the result and open it
-    const card = page.locator(`a.ecard[href="${ENGINE.cayc}"]`);
-    for (let i = 0; i < 70; i++) {
-      await page.keyboard.press("Tab");
-      if (await card.evaluate((el) => el === document.activeElement)) break;
-    }
-    await expect(card).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(new RegExp(ENGINE.cayc));
-
-    // Tab to Reserve; its focus ring shows
-    const reserve = page.getByTestId("reserve-button");
-    for (let i = 0; i < 70; i++) {
-      await page.keyboard.press("Tab");
-      if (await reserve.evaluate((el) => el === document.activeElement)) break;
-    }
-    await expect(reserve).toBeFocused();
-    const ring = await reserve.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
-    });
-    expect(ring.style).not.toBe("none");
-    expect(ring.width).toBeGreaterThanOrEqual(2);
-
-    // the dialog opens with the focus inside, keeps it inside, and Escape returns it
-    await page.keyboard.press("Enter");
-    const dlg = page.getByTestId("reserve-dialog");
-    await expect(dlg).toBeVisible();
-    await expect(dlg.getByLabel("Your name")).toBeFocused();
-    for (let i = 0; i < 20; i++) {
-      await page.keyboard.press("Tab");
-      expect(await dlg.evaluate((d) => d.contains(document.activeElement) || document.activeElement === document.body)).toBe(true);
-    }
-    await page.keyboard.press("Escape");
-    await expect(dlg).toBeHidden();
-    await expect(reserve).toBeFocused();
-
-    // reserve with the keyboard alone
-    await page.keyboard.press("Enter");
-    await expect(dlg.getByLabel("Your name")).toBeFocused();
-    await page.keyboard.type(VALID.name);
-    await page.keyboard.press("Tab");
-    await page.keyboard.type(VALID.email);
-    await page.keyboard.press("Tab");
-    await page.keyboard.type(VALID.phone);
-    await page.keyboard.press("Tab");
-    await expect(dlg.getByLabel("Delivery country")).toBeFocused();
-    await dlg.getByLabel("Delivery country").selectOption("SK"); // a select takes its choice from the keyboard as well
-    await page.keyboard.press("Tab");
-    await expect(dlg.getByLabel("VIN of your car")).toBeFocused();
-    await page.keyboard.type(VALID.vin);
-    await page.keyboard.press("Enter");
-    await expect(dlg.getByRole("heading", { name: /Reserved until/ })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.getByTestId("reserved-mine")).toBeVisible();
-  });
-});
-
-test.describe("8. Phone: price and Reserve stay at the foot", () => {
-  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
-
-  test("a sticky bar holds the price and Reserve at 375 px", async ({ page }) => {
-    await page.goto(ENGINE.b58);
-    const bar = page.getByTestId("buybar");
-    await expect(bar).toBeVisible();
-    await expect(bar).toContainText("€6,890");
-    await expect(bar.getByRole("button", { name: "Reserve" })).toBeVisible();
-    const box = (await bar.boundingBox())!;
-    expect(Math.round(box.y + box.height)).toBe(812);
-    await page.mouse.wheel(0, 2500);
-    await delay(300);
-    await expect(bar).toBeInViewport();
-    const box2 = (await bar.boundingBox())!;
-    expect(Math.round(box2.y + box2.height)).toBe(812);
-    await bar.getByRole("button", { name: "Reserve" }).click();
-    await expect(page.getByTestId("reserve-dialog")).toBeVisible();
+    await expect(page.locator("#main")).toBeFocused();
   });
 
-  test("no sideways scroll on the main pages at 375 px", async ({ page }) => {
-    for (const path of ["/", "/engines", ENGINE.b58, "/grades", "/delivery", "/sourcing", "/trade-account", "/contact"]) {
-      await page.goto(path);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      expect(over, path).toBeLessThanOrEqual(0);
+  test("old addresses redirect to the renamed pages", async ({ request }) => {
+    for (const [from, to] of [
+      ["/trade-account", "/workshops"],
+      ["/grades", "/standards"],
+    ]) {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status(), from).toBe(308);
+      expect(res.headers().location).toBe(to);
     }
   });
-});
 
-test.describe("Forms, empty state, SEO", () => {
-  test("no match shows the empty state with the sourcing request", async ({ page }) => {
-    await page.goto("/engines?q=ZZZ999");
-    const empty = page.getByTestId("stock-empty");
-    await expect(empty).toContainText("No engine matches these filters");
-    await expect(empty.getByRole("link", { name: "Request an engine search" })).toHaveAttribute("href", "/sourcing?code=ZZZ999");
-  });
-
-  test("the sourcing form checks inline and confirms after the send", async ({ page }) => {
-    await page.goto("/sourcing?code=ZZZ999");
-    const form = page.getByTestId("sourcing-form");
-    await expect(form.getByLabel("Engine code or VIN")).toHaveValue("ZZZ999");
-    await form.getByRole("button", { name: "Request an engine search" }).click();
-    await expect(form.getByText("Write your name, at least two letters.")).toBeVisible();
-    await expect(form.getByText("Write the make, model and year of your car.")).toBeVisible();
-    await form.getByLabel("Your name").fill("Peter Horvat");
-    await form.getByLabel("Email").fill("peter@garage.example");
-    await form.getByLabel("Your car").fill("Skoda Octavia III 2016");
-    await form.getByRole("button", { name: "Request an engine search" }).click();
-    await expect(page.getByTestId("form-done")).toContainText("Your engine search request is in");
-  });
-
-  test("the trade account form checks the VAT ID and confirms", async ({ page }) => {
-    await page.goto("/trade-account");
-    const form = page.getByTestId("trade-form");
-    await form.getByLabel("Company name").fill("Autoservis Horvat");
-    await form.getByLabel("EU VAT ID").fill("12345");
-    await form.getByLabel("Your name").fill("Peter Horvat");
-    await form.getByLabel("Work email").fill("peter@garage.example");
-    await form.getByLabel("Phone").fill("+421 900 123 456");
-    await form.getByLabel("Engines a month").selectOption("6-20");
-    await form.getByRole("button", { name: "Open a trade account" }).click();
-    await expect(form.getByText(/VAT ID with its country prefix/)).toBeVisible();
-    await form.getByLabel("EU VAT ID").fill("SK2020123456");
-    await form.getByRole("button", { name: "Open a trade account" }).click();
-    await expect(page.getByTestId("form-done")).toContainText("Your trade account application is in");
-  });
-
-  test("engine pages carry Product JSON-LD, a canonical slug and Open Graph", async ({ page, request }) => {
-    await page.goto(ENGINE.b58);
-    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-    expect(ld["@type"]).toBe("Product");
-    expect(ld.offers.price).toBe(6890);
-    expect(ld.offers.priceCurrency).toBe("EUR");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/engines\/b58b30b-bmw-3-0-b58-twinpower-turbo-em-0001$/);
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /B58B30B/);
-
-    // an old or wrong slug for the same id lands on the clean URL
-    await page.goto("/engines/old-name-em-0001");
-    await expect(page).toHaveURL(new RegExp(`${ENGINE.b58}$`));
-
-    const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/engines/cffb-volkswagen-2-0-tdi-cr-em-0006");
-    const robots = await (await request.get("/robots.txt")).text();
-    expect(robots).toContain("Sitemap:");
-  });
-
-  test("an unknown page shows the 404 in the site's style", async ({ page }) => {
+  test("an unknown address shows the 404 in the site's style, with the code search", async ({ page }) => {
     const res = await page.goto("/no-such-page");
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page is not in stock");
-    await expect(page.locator("header.nav")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page isn’t in the catalogue.");
+    await expect(page.getByRole("banner")).toBeVisible();
+    await page.getByRole("search").getByLabel("Search by engine code").fill("N63B44D");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/engines\?q=N63B44D/);
+    await expect(resultCount(page)).toHaveText("1 result");
   });
 
-  test("no console errors on the main pages", async ({ page }) => {
+  test("no console errors and no image without alt text on the main pages", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(`${page.url()}: ${m.text()}`));
     page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`));
-    for (const path of ["/", "/engines", ENGINE.b58, ENGINE.cffb, "/grades", "/delivery", "/sourcing", "/trade-account", "/contact", "/legal/privacy"]) {
+    for (const path of ALL_PATHS) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
+      expect(await page.locator("img:not([alt])").count(), path).toBe(0);
     }
     expect(errors).toEqual([]);
   });
 });
+
+/* ------------------------------------------------------------------------------------------ home */
+
+test.describe("Home", () => {
+  test("the headline, the cut-out engine and the featured listing", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Precision engines. Worldwide.");
+    // the white-backdrop photograph is shown cut out on the dark stage
+    await expect(page.locator(".home-hero__stage img")).toHaveAttribute("src", /cutouts/);
+    const featured = page.getByRole("link", { name: /Featured engine/ });
+    const code = (await featured.locator("strong").textContent())!.replace(/^\S+\s/, "");
+    await featured.click();
+    await expect(page).toHaveURL(/\/engines\/[a-z0-9-]+-em-\d{4,}$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(code);
+  });
+
+  test("the code search finds a listing typed in any case", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("search").getByLabel("Search by engine code").fill("b58b30b");
+    await page.getByRole("search").getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page).toHaveURL(/\/engines\?q=b58b30b/);
+    await expect(resultCount(page)).toHaveText("1 result");
+    expect((await cards(page)).map((c) => c.code)).toEqual(["B58B30B"]);
+    await expect(page.getByLabel("Search by engine code")).toHaveValue("b58b30b");
+  });
+
+  test("a popular code opens the inventory on it, Mercedes numbers written with their dot", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "139.580", exact: true }).click();
+    await expect(resultCount(page)).toHaveText("1 result");
+    expect(await cards(page)).toEqual([{ maker: "Mercedes-AMG", code: "139.580", kind: "Engine assembly" }]);
+  });
+
+  test("the hero buttons go to the inventory and to sourcing", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Explore inventory" }).click();
+    await expect(page).toHaveURL(/\/engines$/);
+    await page.goBack();
+    await page.getByRole("link", { name: "Request sourcing" }).click();
+    await expect(page).toHaveURL(/\/sourcing$/);
+  });
+});
+
+/* ------------------------------------------------------------------------------------- inventory */
+
+test.describe("Inventory", () => {
+  test("lists every published listing the API lists, each with a photo and a link", async ({ page, request }) => {
+    const api = await (await request.get("/api/stock")).json();
+    await page.goto("/engines");
+    await expect(resultCount(page)).toHaveText(`${api.total} results`);
+    const list = await cards(page);
+    expect(list.length).toBe(api.total);
+    expect(list.every((c) => c.code && c.maker && c.kind)).toBe(true);
+    await expect(page.locator("ul.cards img")).toHaveCount(api.total);
+  });
+
+  test("a manufacturer filter applies on tick, lives in the URL and comes off with its chip", async ({ page, request }) => {
+    const api = await (await request.get("/api/stock")).json();
+    await page.goto("/engines");
+    await page.getByRole("checkbox", { name: "Mercedes-Benz" }).check();
+    await expect(page).toHaveURL(/brand=mercedes-benz/);
+    const list = await cards(page);
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.every((c) => c.maker.startsWith("Mercedes"))).toBe(true);
+    // Mercedes-AMG is filed under Mercedes-Benz
+    expect(list.some((c) => c.maker === "Mercedes-AMG")).toBe(true);
+
+    await page.reload();
+    await expect(page.getByRole("checkbox", { name: "Mercedes-Benz" })).toBeChecked();
+    await expect(resultCount(page)).toHaveText(`${list.length} results`);
+
+    await page.getByRole("link", { name: "Remove filter: Mercedes-Benz" }).click();
+    await expect(page).toHaveURL(/\/engines$/);
+    await expect(resultCount(page)).toHaveText(`${api.total} results`);
+  });
+
+  test("product types split engine assemblies from components, and both together show everything", async ({ page, request }) => {
+    const api = await (await request.get("/api/stock")).json();
+    await page.goto("/engines");
+    await page.getByRole("checkbox", { name: "Components" }).check();
+    await expect(page).toHaveURL(/type=components/);
+    const parts = await cards(page);
+    expect(parts.length).toBeGreaterThan(0);
+    expect(parts.every((c) => c.kind !== "Engine assembly")).toBe(true);
+
+    await page.getByRole("checkbox", { name: "Engine assemblies" }).check();
+    await expect(page).toHaveURL(/type=components&type=assembly|type=assembly&type=components/);
+    await expect(resultCount(page)).toHaveText(`${api.total} results`);
+
+    await page.getByRole("link", { name: "Reset filters" }).click();
+    await expect(page).toHaveURL(/\/engines$/);
+    await expect(page.getByRole("checkbox", { name: "Components" })).not.toBeChecked();
+  });
+
+  test("filters combine, and a search keeps them", async ({ page }) => {
+    await page.goto("/engines?brand=bmw&type=assembly");
+    const list = await cards(page);
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.every((c) => c.maker === "BMW" && c.kind === "Engine assembly")).toBe(true);
+
+    await page.getByLabel("Search by engine code").fill("N63");
+    await page.getByLabel("Search by engine code").press("Enter");
+    await expect(page).toHaveURL(/q=N63/);
+    await expect(page).toHaveURL(/brand=bmw/);
+    await expect(page).toHaveURL(/type=assembly/);
+    expect((await cards(page)).map((c) => c.code)).toEqual(["N63B44D"]);
+  });
+
+  test("sorting by engine code orders the cards and stays in the URL", async ({ page }) => {
+    await page.goto("/engines");
+    await page.getByLabel("Sort", { exact: true }).selectOption("code");
+    await expect(page).toHaveURL(/sort=code/);
+    const codes = (await cards(page)).map((c) => c.code.replace(/\./g, ""));
+    expect(codes).toEqual([...codes].sort());
+    await page.reload();
+    await expect(page.getByLabel("Sort", { exact: true })).toHaveValue("code");
+  });
+
+  test("no match shows the empty state, and its sourcing link carries the code", async ({ page }) => {
+    await page.goto("/engines?q=ZZZ999");
+    await expect(resultCount(page)).toHaveText("0 results");
+    await expect(page.getByRole("heading", { name: "No matching engines found." })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Clear filters" })).toHaveAttribute("href", "/engines");
+    await page.getByRole("link", { name: "Request engine sourcing" }).click();
+    await expect(page).toHaveURL(/\/sourcing\?code=ZZZ999$/);
+    await expect(page.getByLabel("Engine code or part")).toHaveValue("ZZZ999");
+  });
+
+  test("the whole card opens the listing", async ({ page }) => {
+    await page.goto(`/engines?q=${B58.code}`);
+    // the code link stretches over the card, so a click on the photo lands on it
+    const photo = await page.locator("ul.cards > li").first().locator(".card__media").boundingBox();
+    await page.mouse.click(photo!.x + photo!.width / 2, photo!.y + photo!.height / 2);
+    await expect(page).toHaveURL(new RegExp(`${B58.path}$`));
+  });
+
+  test("with JavaScript, ticking is enough: the Apply filters button stays out of the way", async ({ page }) => {
+    await page.goto("/engines");
+    await expect(page.getByRole("button", { name: "Apply filters" })).toBeHidden();
+  });
+});
+
+test.describe("Inventory without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("filters, sort and search still work as plain forms", async ({ page }) => {
+    // the whole list is in the first response: no skeleton waiting for a script to swap it in
+    await page.goto("/engines");
+    await expect(page.locator("ul.cards > li").first()).toBeVisible();
+    const apply = page.getByRole("button", { name: "Apply filters" });
+    await expect(apply).toBeVisible();
+    await page.getByRole("checkbox", { name: "BMW / BMW Group" }).check();
+    await apply.click();
+    await expect(page).toHaveURL(/brand=bmw/);
+    const list = await cards(page);
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.every((c) => c.maker === "BMW")).toBe(true);
+
+    await page.getByLabel("Sort", { exact: true }).selectOption("code");
+    await page.getByRole("button", { name: "Apply sort" }).click();
+    await expect(page).toHaveURL(/sort=code/);
+    await expect(page).toHaveURL(/brand=bmw/);
+    const codes = (await cards(page)).map((c) => c.code);
+    expect(codes).toEqual([...codes].sort());
+
+    await page.getByLabel("Search by engine code").fill("S58");
+    await page.getByLabel("Search by engine code").press("Enter");
+    await expect(page).toHaveURL(/q=S58/);
+    expect((await cards(page)).map((c) => c.code)).toEqual(["S58B30A"]);
+  });
+});
+
+/* ----------------------------------------------------------------------------------- engine page */
+
+test.describe("Engine page", () => {
+  test("states maker, code, type and availability, with a breadcrumb back", async ({ page }) => {
+    await page.goto(B58.path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(B58.code);
+    await expect(page.locator(".pdp__maker")).toHaveText("BMW");
+    await expect(page.locator(".pill")).toHaveText("Engine assembly");
+    const rows = page.locator("dl.spec > div");
+    const spec: Record<string, string> = {};
+    for (let i = 0; i < (await rows.count()); i++) {
+      // the value is the first text in the cell; a small note may follow saying where it comes from
+      spec[(await rows.nth(i).locator("dt").textContent())!] = await rows.nth(i).locator("dd").evaluate((el) => el.firstChild?.textContent ?? "");
+    }
+    expect(spec).toMatchObject({
+      Manufacturer: "BMW",
+      "Engine code": B58.code,
+      "Product type": "Engine assembly",
+      Availability: "Enquire for current stock",
+    });
+    const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(crumbs.getByRole("link", { name: "Engines" })).toHaveAttribute("href", "/engines");
+    await crumbs.getByRole("link", { name: "BMW" }).click();
+    await expect(page).toHaveURL(/\/engines\?brand=bmw$/);
+    await expect(page.getByRole("checkbox", { name: "BMW / BMW Group" })).toBeChecked();
+  });
+
+  test("the gallery moves by thumbnail, arrow button and arrow key, and wraps round", async ({ page }) => {
+    await page.goto(B58.path);
+    const thumbs = page.getByRole("button", { name: /^Show photo \d+ of \d+$/ });
+    const n = await thumbs.count();
+    expect(n).toBeGreaterThan(3);
+    const counter = page.locator(".gallery__caption .tnum");
+    await expect(counter).toHaveText(`1 / ${n}`);
+    await expect(page.getByText("Photos from the EngineMarket archive")).toBeVisible();
+    // white-backdrop photographs are shown cut out on the dark stage
+    await expect(page.locator(".stage .photo-layer img").first()).toHaveAttribute("src", /cutouts/);
+
+    await thumbs.nth(2).click();
+    await expect(counter).toHaveText(`3 / ${n}`);
+    await expect(thumbs.nth(2)).toHaveAttribute("aria-current", "true");
+
+    const next = page.getByRole("button", { name: "Next photo" });
+    await next.click();
+    await expect(counter).toHaveText(`4 / ${n}`);
+    await next.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(counter).toHaveText(`3 / ${n}`);
+
+    await thumbs.first().click();
+    await page.getByRole("button", { name: "Previous photo" }).click();
+    await expect(counter).toHaveText(`${n} / ${n}`);
+  });
+
+  test("full screen shows the original photograph, takes arrow keys and closes on Escape", async ({ page }) => {
+    await page.goto(B58.path);
+    await page.getByRole("button", { name: "Open photos full screen" }).click();
+    const box = page.getByRole("dialog", { name: `Photos of ${B58.label}` });
+    await expect(box).toBeVisible();
+    await expect(box.locator("img")).toHaveAttribute("src", /%2Fengines%2Fem-0001%2F01\.jpg/);
+    // focus moves into the dialog, onto its first control
+    await expect(box.getByRole("button", { name: "Zoom in" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(box).toContainText(`${B58.label} · 2 /`);
+    // a click on the photo magnifies it where clicked, a second click returns; nothing breaks
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const frame = box.locator(".lightbox__frame");
+    await frame.click({ position: { x: 420, y: 260 } });
+    await expect(frame).toHaveAttribute("data-zoom", "true");
+    await expect(box.getByRole("button", { name: "Zoom out" })).toHaveAttribute("aria-pressed", "true");
+    await frame.click({ position: { x: 420, y: 260 } });
+    await expect(frame).toHaveAttribute("data-zoom", "false");
+    expect(errors).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(box).toBeHidden();
+    await expect(page.locator(".gallery__caption .tnum")).toHaveText(/^2 \//);
+  });
+
+  test("Request a quote and Check compatibility open their forms here, with the listing attached", async ({ page }) => {
+    await page.goto(B58.path);
+    const actions = page.locator(".pdp__actions");
+    // without scripts these are links to the contact form; with them they open a dialog
+    await expect(actions.getByRole("link", { name: "Request a quote" })).toHaveAttribute("href", `/contact?type=quote&engine=${B58.id}`);
+    await actions.getByRole("link", { name: "Request a quote" }).click();
+    const quote = page.getByRole("dialog", { name: "Request a quote" });
+    await expect(quote).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${B58.path}$`));
+    await expect(quote.locator(".about-listing")).toContainText(`About ${B58.label}`);
+    await expect(quote.getByRole("radio", { name: "Private customer" })).toBeFocused();
+    // what was typed survives closing and reopening
+    await quote.getByLabel("Your name").fill("Jana Novak");
+    await page.keyboard.press("Escape");
+    await expect(quote).toBeHidden();
+    await expect(actions.getByRole("link", { name: "Request a quote" })).toBeFocused();
+    await actions.getByRole("link", { name: "Request a quote" }).click();
+    await expect(quote.getByLabel("Your name")).toHaveValue("Jana Novak");
+    await quote.getByRole("button", { name: "Close" }).click();
+    await expect(quote).toBeHidden();
+
+    await actions.getByRole("link", { name: "Check compatibility" }).click();
+    const fit = page.getByRole("dialog", { name: "Check compatibility" });
+    await expect(fit).toBeVisible();
+    await expect(fit.getByLabel("VIN")).toBeFocused();
+    await expect(fit.getByText("Nothing here is an automatic compatibility result.", { exact: false })).toBeVisible();
+  });
+
+  test("carries Product JSON-LD, a canonical slug and Open Graph; an old slug redirects", async ({ page }) => {
+    await page.goto(B58.path);
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const product = blocks.map((b) => JSON.parse(b)).find((d) => d["@type"] === "Product");
+    expect(product).toMatchObject({ mpn: B58.code, brand: { name: "BMW" }, category: "Engine assembly" });
+    expect(product.image.length).toBeGreaterThan(0);
+    // no price is verified in the seed, so no offer is claimed
+    expect(product.offers).toBeUndefined();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${B58.path}$`));
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /B58B30B/);
+
+    await page.goto("/engines/old-name-em-0001");
+    await expect(page).toHaveURL(new RegExp(`${B58.path}$`));
+  });
+
+  test("a listing that is not published shows the 404 and is kept out of search engines", async ({ page }) => {
+    // em-0006 is a draft example in the seed: it must not be reachable
+    for (const path of ["/engines/nothing-em-9999", "/engines/cffb-volkswagen-em-0006"]) {
+      const res = await page.goto(path);
+      expect(res?.status(), path).toBe(404);
+      await expect(page.getByRole("heading", { level: 1 }), path).toHaveText("This page isn’t in the catalogue.");
+      await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+    }
+  });
+});
+
+/* -------------------------------------------------------------------------------- enquiry form */
+
+test.describe("Enquiry form", () => {
+  test.beforeEach(async ({ page }) => ownAddress(page));
+
+  test("errors show under their fields, the first takes the focus, and nothing is sent", async ({ page }) => {
+    let posts = 0;
+    page.on("request", (r) => r.url().endsWith("/api/leads") && r.method() === "POST" && posts++);
+    await page.goto("/contact");
+    await sendButton(page).click();
+    for (const msg of ["Enter your name.", "Enter an email address like name@example.com.", "Write a few words about what you need.", "Please agree so we can store and answer your request."]) {
+      await expect(page.getByText(msg)).toBeVisible();
+    }
+    const name = page.getByLabel("Your name");
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toHaveAttribute("aria-describedby", /enq-name-err/);
+    await expect(page.getByRole("status").filter({ hasText: "4 fields need attention." })).toBeAttached();
+
+    // fixing a field clears its error as you type
+    await name.fill("Jana Novak");
+    await expect(page.getByText("Enter your name.")).toHaveCount(0);
+    await page.getByLabel("Email address").fill("jana@");
+    await sendButton(page).click();
+    await expect(page.getByText("Enter an email address like name@example.com.")).toBeVisible();
+    expect(posts).toBe(0);
+  });
+
+  test("a quote from a listing sends once, shows progress, and returns a reference", async ({ page }) => {
+    let posts = 0;
+    await page.route("**/api/leads", async (route) => {
+      posts++;
+      await new Promise((r) => setTimeout(r, 900));
+      await route.continue();
+    });
+    await page.goto(`/contact?type=quote&engine=${B58.id}`);
+    const opened = Date.now();
+    await page.getByLabel("Vehicle details").fill("BMW 540i G30 2019");
+    await fillEnquiry(page, person("quote"));
+    await actLikeAPerson(opened);
+
+    const body = await nextLeadPost(page, async () => {
+      await sendButton(page).click();
+      await expect(sendButton(page)).toHaveAttribute("aria-disabled", "true");
+      await expect(sendButton(page)).toContainText("Sending");
+      await sendButton(page).click({ force: true });
+      await sendButton(page).click({ force: true });
+    });
+    expect(body).toMatchObject({ kind: "contact", topic: "quote", engineId: B58.id, vehicle: "BMW 540i G30 2019", consent: "true" });
+
+    const done = page.getByTestId("lead-sent");
+    await expect(done).toContainText("Your enquiry is with us.");
+    await expect(done.locator(".ref")).toHaveText(REF);
+    await expect(done).toBeFocused();
+    expect(posts).toBe(1);
+  });
+
+  test("a failed send keeps every value and sends on the next try", async ({ page }) => {
+    let fail = true;
+    await page.route("**/api/leads", (route) => (fail ? route.fulfill({ status: 500, body: "{}" }) : route.continue()));
+    await page.goto("/contact?type=delivery");
+    const opened = Date.now();
+    const p = person("retry");
+    await fillEnquiry(page, p, "Delivery to Vienna, tail lift needed.");
+    await actLikeAPerson(opened);
+    await sendButton(page).click();
+
+    await expect(formAlert(page)).toContainText("Your enquiry could not be sent. Nothing you typed is lost");
+    await expect(formAlert(page)).toContainText("sales@enginemarket.eu");
+    await expect(page.getByLabel("Your name")).toHaveValue(p.name);
+    await expect(page.getByLabel("Email address")).toHaveValue(p.email);
+    await expect(page.getByLabel("Your message")).toHaveValue("Delivery to Vienna, tail lift needed.");
+    await expect(page.getByLabel("Request type")).toHaveValue("delivery");
+
+    fail = false;
+    await sendButton(page).click();
+    await expect(page.getByTestId("lead-sent").locator(".ref")).toHaveText(REF);
+  });
+
+  test("too many sends from one connection say to wait", async ({ page }) => {
+    await page.route("**/api/leads", (route) => route.fulfill({ status: 429, contentType: "application/json", body: '{"error":"rate_limited"}' }));
+    await page.goto("/contact");
+    const opened = Date.now();
+    await fillEnquiry(page, person("limited"));
+    await actLikeAPerson(opened);
+    await sendButton(page).click();
+    await expect(formAlert(page)).toHaveText("Several enquiries have just come from this connection. Please wait ten minutes and try again.");
+  });
+
+  test("a send faster than a person can type is refused once, then goes through", async ({ page }) => {
+    await page.goto("/contact");
+    await fillEnquiry(page, person("fast"));
+    await sendButton(page).click();
+    await expect(formAlert(page)).toHaveText("Please check the form and send it again.");
+    await sendButton(page).click();
+    await expect(page.getByTestId("lead-sent").locator(".ref")).toHaveText(REF);
+  });
+
+  test("the listing can be taken off the enquiry before sending", async ({ page }) => {
+    await page.goto(`/contact?type=quote&engine=${B58.id}`);
+    const opened = Date.now();
+    await page.getByRole("button", { name: "Remove" }).click();
+    await expect(page.locator(".about-listing")).toHaveCount(0);
+    // without a listing the form asks which engine
+    await expect(page.getByLabel("Engine code or part")).toBeVisible();
+    await page.getByLabel("Engine code or part").fill("S58B30A");
+    await fillEnquiry(page, person("detached"));
+    await actLikeAPerson(opened);
+    const body = await nextLeadPost(page, () => sendButton(page).click());
+    expect(body).toMatchObject({ engineId: "", engineCode: "S58B30A", topic: "quote" });
+    await expect(page.getByTestId("lead-sent")).toBeVisible();
+  });
+
+  test("the engine and vehicle fields appear only for requests about a part", async ({ page }) => {
+    await page.goto("/contact");
+    const type = page.getByLabel("Request type");
+    await expect(type).toHaveValue("general");
+    await expect(page.getByLabel("Engine code or part")).toHaveCount(0);
+    await type.selectOption({ label: "Engine sourcing" });
+    await expect(page.getByLabel("Engine code or part")).toBeVisible();
+    await expect(page.getByLabel("Vehicle details")).toBeVisible();
+    await type.selectOption({ label: "Trade account" });
+    await expect(page.getByLabel("Engine code or part")).toHaveCount(0);
+  });
+
+  test("the sourcing panel opens the full request in place, with code and vehicle carried over", async ({ page }) => {
+    await page.goto("/sourcing");
+    const opened = Date.now();
+    await page.getByLabel("Engine code or part").fill("N63B44D");
+    await page.getByLabel("Vehicle details").fill("BMW X5 2019");
+    await page.getByRole("button", { name: "Continue enquiry" }).click();
+    await expect(page).toHaveURL(/\/sourcing$/);
+    const form = page.getByTestId("lead-form-sourcing");
+    await expect(form.getByLabel("Engine code or part")).toHaveValue("N63B44D");
+    await expect(form.getByLabel("Vehicle", { exact: true })).toHaveValue("BMW X5 2019");
+    await expect(form.getByLabel("Your name")).toBeFocused();
+
+    await form.getByLabel("Your name").fill("Jana Novak");
+    await form.getByLabel("Email address").fill(person("sourcing").email);
+    await form.getByLabel("Message").fill("Need one with low mileage.");
+    await form.getByRole("checkbox", { name: /I agree that EngineMarket stores/ }).check();
+    await actLikeAPerson(opened);
+    const body = await nextLeadPost(page, () => form.getByRole("button", { name: "Send sourcing request" }).click());
+    expect(body).toMatchObject({ kind: "sourcing", engineCode: "N63B44D", vehicle: "BMW X5 2019" });
+    await expect(page.getByTestId("lead-sent-sourcing").locator(".ref")).toHaveText(REF);
+  });
+
+  test("each page's call to action leads to its own form", async ({ page }) => {
+    // trade accounts and delivery quotes have their own form on the page
+    await page.goto("/workshops");
+    await page.getByRole("main").getByRole("link", { name: "Enquire about a trade account" }).click();
+    await expect(page).toHaveURL(/#apply$/);
+    await expect(page.getByTestId("lead-form-trade")).toBeInViewport();
+    await page.goto("/delivery");
+    await page.getByRole("main").getByRole("link", { name: "Ask about delivery" }).click();
+    await expect(page.getByTestId("lead-form-delivery")).toBeInViewport();
+    // the rest open the contact form set to their request type
+    for (const [from, link, type] of [
+      ["/standards", "Ask about condition", "condition"],
+      ["/about", "Talk to us", "general"],
+    ]) {
+      await page.goto(from);
+      await page.getByRole("main").getByRole("link", { name: link }).click();
+      await expect(page.getByLabel("Request type"), from).toHaveValue(type);
+    }
+  });
+});
+
+/* ----------------------------------------------------------------------------------- leads API */
+
+test.describe("Leads API", () => {
+  const post = (request: import("@playwright/test").APIRequestContext, data: unknown, ip = freshIp(), headers: Record<string, string> = {}) =>
+    request.post("/api/leads", { data, headers: { "x-forwarded-for": ip, ...headers } });
+
+  test("a fitment check about a listing is stored with a reference; a repeat returns the same one", async ({ request }) => {
+    const ip = freshIp();
+    const body = leadBody("api", { topic: "fitment", engineId: B58.id, vehicle: "WBAJA51070B123456" });
+    const first = await post(request, body, ip);
+    expect(first.status()).toBe(201);
+    const a = await first.json();
+    expect(a.ref).toMatch(REF);
+    expect(a.duplicate).toBe(false);
+
+    const again = await post(request, body, ip);
+    expect(again.status()).toBe(200);
+    expect(await again.json()).toMatchObject({ ref: a.ref, duplicate: true });
+  });
+
+  test("bad fields come back as 422 with the field named", async ({ request }) => {
+    const res = await post(request, leadBody("bad", { topic: "lottery", email: "nope", message: "hi" }));
+    expect(res.status()).toBe(422);
+    const { errors } = await res.json();
+    expect(errors).toMatchObject({ topic: expect.any(String), email: "email", message: "message" });
+  });
+
+  test("an enquiry about an unpublished or unknown listing is refused", async ({ request }) => {
+    for (const engineId of ["em-9999", "em-0006"]) {
+      const res = await post(request, leadBody(`missing-${engineId}`, { engineId }));
+      expect(res.status(), engineId).toBe(422);
+      expect(await res.json()).toEqual({ errors: { engineId: "engine" } });
+    }
+  });
+
+  test("a post from another site, a send that is too fast, and a filled trap field are refused", async ({ request }) => {
+    expect((await post(request, leadBody("origin"), freshIp(), { origin: "https://elsewhere.example" })).status()).toBe(403);
+    const fast = await post(request, leadBody("fast", { startedAt: Date.now() }));
+    expect(fast.status()).toBe(400);
+    expect(await fast.json()).toEqual({ error: "refused" });
+    expect((await post(request, leadBody("trap", { website: "http://spam.example" }))).status()).toBe(422);
+  });
+
+  test("the seventh enquiry from one address in ten minutes is held back", async ({ request }) => {
+    const ip = freshIp();
+    for (let i = 1; i <= 6; i++) expect((await post(request, leadBody(`burst${i}`), ip)).status(), `send ${i}`).toBe(201);
+    const seventh = await post(request, leadBody("burst7"), ip);
+    expect(seventh.status()).toBe(429);
+    expect(seventh.headers()["retry-after"]).toBe("600");
+  });
+});
+
+/* ------------------------------------------------------------------------------------- phone */
+
+test.describe("Phone, 375 px", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test("no sideways scroll on any main page", async ({ page }) => {
+    for (const path of ALL_PATHS) {
+      await page.goto(path);
+      await expectNoSidewaysScroll(page);
+    }
+  });
+
+  test("the menu opens as a sheet, marks the page, and closes back to its button", async ({ page }) => {
+    await page.goto("/delivery");
+    await expect(page.locator("header .nav")).toBeHidden();
+    const open = page.getByRole("button", { name: "Open menu" });
+    await open.click();
+    const sheet = page.getByRole("dialog", { name: "Main" });
+    await expect(sheet).toBeVisible();
+    await expect(open).toHaveAttribute("aria-expanded", "true");
+    await expect(sheet.getByRole("link")).toHaveCount(1 + PAGES.length + 1); // logo, the pages, Request a quote
+    await expect(sheet.getByRole("link", { name: /^Delivery/ })).toHaveAttribute("aria-current", "page");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(open).toBeFocused();
+
+    await open.click();
+    await page.getByRole("dialog", { name: "Main" }).getByRole("link", { name: /^Engines/ }).click();
+    await expect(page).toHaveURL(/\/engines$/);
+    await expect(page.getByRole("dialog", { name: "Main" })).toBeHidden();
+  });
+
+  test("the photo arrows show without hover and the thumbnails sit under the photo", async ({ page }) => {
+    await page.goto(B58.path);
+    await expect(page.getByRole("button", { name: "Next photo" })).toHaveCSS("opacity", "1");
+    const stage = await page.locator(".stage").boundingBox();
+    const thumb = await page.getByRole("button", { name: /^Show photo 1 of/ }).boundingBox();
+    expect(thumb!.y).toBeGreaterThan(stage!.y + stage!.height);
+  });
+});
+
+/* --------------------------------------------------------------------------------------- SEO */
+
+test.describe("Search engines", () => {
+  test("the sitemap lists the pages and listings, not the old addresses", async ({ request }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    for (const p of ["/engines", "/sourcing", "/workshops", "/standards", "/delivery", "/about", "/contact", B58.path]) {
+      expect(xml, p).toContain(`${p}</loc>`);
+    }
+    expect(xml).not.toContain("/trade-account");
+    expect(xml).not.toContain("/grades");
+  });
+
+  test("every main page has its own title and description", async ({ page }) => {
+    const seen = new Set<string>();
+    for (const path of ALL_PATHS) {
+      await page.goto(path);
+      const title = await page.title();
+      expect(title.length, path).toBeGreaterThan(10);
+      expect(seen.has(title), `${path} repeats "${title}"`).toBe(false);
+      seen.add(title);
+      await expect(page.locator('meta[name="description"]'), path).toHaveAttribute("content", /.{40,}/);
+    }
+  });
+
+  test("the share image renders", async ({ request }) => {
+    const res = await request.get("/opengraph-image");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toBe("image/png");
+    expect((await res.body()).length).toBeGreaterThan(20_000);
+  });
+});
+

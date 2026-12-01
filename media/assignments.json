@@ -1,0 +1,697 @@
+{
+ "_doc": [
+  "Which original photograph belongs to which listing, in gallery order (the first is the cover).",
+  "A photo is assigned only on evidence: the client's folder name, a visible code or label, or a shooting timestamp that matches the folder's set.",
+  "Photos that cannot be tied to a listing are kept in 'unassigned' with the reason. They are never shown as a specific engine.",
+  "Run `npm run media:build` after editing this file. Alt text describes only what is visible."
+ ],
+ "listings": {
+  "em-0001": [
+   {
+    "src": "b58b30b/07.15.23 (1)",
+    "alt": "BMW B58B30B engine from the exhaust side, hanging on lifting chains, turbocharger and manifold in view"
+   },
+   {
+    "src": "b58b30b/07.15.21",
+    "alt": "BMW B58B30B engine from the gearbox end with the flywheel fitted"
+   },
+   {
+    "src": "b58b30b/07.15.23 (4)",
+    "alt": "BMW B58B30B engine from the front exhaust side, turbocharger and crankshaft pulley"
+   },
+   {
+    "src": "b58b30b/07.15.23 (8)",
+    "alt": "BMW B58B30B engine from the front intake side, throttle body and belt drive"
+   },
+   {
+    "src": "b58b30b/07.15.23 (7)",
+    "alt": "BMW B58B30B engine, full intake side with intake manifold and oil filter housing"
+   },
+   {
+    "src": "b58b30b/07.15.23 (2)",
+    "alt": "BMW B58B30B engine from the rear intake side, flywheel and intake manifold"
+   },
+   {
+    "src": "b58b30b/07.15.23 (10)",
+    "alt": "BMW B58B30B engine from the front, crankshaft pulley and wiring loom"
+   },
+   {
+    "src": "b58b30b/07.15.23 (11)",
+    "alt": "Compressor wheel of the B58B30B turbocharger, seen through the inlet"
+   },
+   {
+    "src": "b58b30b/07.15.23 (12)",
+    "alt": "Turbine side of the B58B30B turbocharger with the wastegate flap"
+   },
+   {
+    "src": "b58b30b/07.15.23 (9)",
+    "alt": "Engine code B58B30B stamped on the cylinder block",
+    "role": "identification"
+   }
+  ],
+  "em-0002": [
+   {
+    "src": "b58b30a/06.54.43 (1)",
+    "alt": "Bare aluminium six-cylinder cylinder head on a white background, camshaft bearing caps in view"
+   },
+   {
+    "src": "b58b30a/06.54.43 (3)",
+    "alt": "Six-cylinder cylinder head from the side, all six ports visible"
+   },
+   {
+    "src": "b58b30a/06.54.42",
+    "alt": "Six-cylinder cylinder head from the timing end"
+   },
+   {
+    "src": "b58b30a/06.54.43 (6)",
+    "alt": "Cylinder head from above, valve train and bearing caps"
+   },
+   {
+    "src": "b58b30a/06.54.43",
+    "alt": "Cylinder head from above at an angle, timing end in the foreground"
+   },
+   {
+    "src": "b58b30a/f",
+    "alt": "Cylinder head from the exhaust side, combustion face visible"
+   },
+   {
+    "src": "b58b30a/06.54.43 (5)",
+    "alt": "Casting number on the cylinder head, close up",
+    "role": "identification"
+   },
+   {
+    "src": "b58b30a/07.01.1",
+    "alt": "Four cylinder heads on a steel workbench, combustion faces up"
+   },
+   {
+    "src": "b58b30a/07.02.0",
+    "alt": "Six-cylinder crankshaft lying on a workbench"
+   },
+   {
+    "src": "b58b30a/06.55.4",
+    "alt": "Crankshaft webs and main journals, close up"
+   }
+  ],
+  "em-0003": [
+   {
+    "src": "139580/07.05.49",
+    "alt": "Mercedes-AMG M139 engine on a white background, both intercoolers marked 13"
+   },
+   {
+    "src": "139580/07.05.49 (2)",
+    "alt": "Mercedes-AMG M139 engine from above, intercoolers and turbocharger pipework"
+   },
+   {
+    "src": "139580/07.05.49 (3)",
+    "alt": "Mercedes-AMG M139 engine, intercooler labels in view"
+   },
+   {
+    "src": "139580/07.05.49 (4)",
+    "alt": "Mercedes-AMG M139 engine from the intake side at an angle"
+   },
+   {
+    "src": "139580/07.05.49 (6)",
+    "alt": "Mercedes-AMG M139 engine from the intake side, wiring loom fitted"
+   },
+   {
+    "src": "139580/07.05.49 (7)",
+    "alt": "Mercedes-AMG M139 engine from the front, belt drive and alternator"
+   },
+   {
+    "src": "139580/07.05.49 (5)",
+    "alt": "Mercedes-AMG M139 engine from the front, alternator and air-conditioning compressor"
+   },
+   {
+    "src": "139580/07.05.49 (1)",
+    "alt": "Mercedes-AMG M139 engine from the turbocharger side"
+   },
+   {
+    "src": "139580/07.06.12",
+    "alt": "Mercedes-AMG M139 engine from the turbocharger side, second view"
+   },
+   {
+    "src": "139580/u",
+    "alt": "Mercedes-AMG M139 engine from the intercooler side"
+   }
+  ],
+  "em-0004": [
+   {
+    "src": "256930/07.07.39 (2)",
+    "alt": "Mercedes-Benz M256 engine on lifting straps, intake side"
+   },
+   {
+    "src": "256930/07.07.39 (1)",
+    "alt": "Mercedes-Benz M256 engine from the exhaust side, turbocharger in view"
+   },
+   {
+    "src": "256930/07.07.39 (3)",
+    "alt": "Mercedes-Benz M256 engine from the gearbox end"
+   },
+   {
+    "src": "256930/07.07.39",
+    "alt": "Mercedes-Benz M256 engine from above, front end down"
+   },
+   {
+    "src": "256930/07.07.39 (4)",
+    "alt": "Factory label on the engine reading A 256 010 08 03 and engine type 256930",
+    "role": "identification"
+   }
+  ],
+  "em-0005": [
+   {
+    "src": "654920/07.05.09 (2)",
+    "alt": "Mercedes-Benz OM654 diesel engine from the front, belt drive and oil sump"
+   },
+   {
+    "src": "654920/07.05.09 (1)",
+    "alt": "Mercedes-Benz OM654 engine from the turbocharger side"
+   },
+   {
+    "src": "654920/07.05.10 (6)",
+    "alt": "Mercedes-Benz OM654 engine from the front, crankshaft pulley"
+   },
+   {
+    "src": "654920/07.05.10",
+    "alt": "Mercedes-Benz OM654 engine from the front, timing cover and pulleys"
+   },
+   {
+    "src": "654920/07.05.11",
+    "alt": "Mercedes-Benz OM654 engine from the front, second view"
+   },
+   {
+    "src": "654920/07.05.11 (1)",
+    "alt": "Mercedes-Benz OM654 engine, turbocharger and exhaust pipework"
+   },
+   {
+    "src": "654920/07.05.10 (2)",
+    "alt": "Mercedes-Benz OM654 engine from the gearbox end, clutch and flywheel fitted"
+   },
+   {
+    "src": "654920/07.05.10 (9)",
+    "alt": "Turbocharger and exhaust manifold of the OM654 engine, close up"
+   },
+   {
+    "src": "654920/07.05.11 (2)",
+    "alt": "Starter side of the OM654 engine"
+   },
+   {
+    "src": "654920/07.05.10 (1)",
+    "alt": "Factory label reading A 654 010 04 06 with engine type 654920",
+    "role": "identification"
+   }
+  ],
+  "em-0017": [
+   {
+    "src": "b58b30c/07.16.31 (2)",
+    "alt": "BMW B58 engine from the exhaust side, hanging on lifting chains"
+   },
+   {
+    "src": "b58b30c/07.16.30 (1)",
+    "alt": "BMW B58 engine from the front, turbocharger and crankshaft pulley"
+   },
+   {
+    "src": "b58b30c/07.16.31 (1)",
+    "alt": "BMW B58 engine from the exhaust side at an angle, turbocharger and pulley"
+   },
+   {
+    "src": "b58b30c/07.16.31 (3)",
+    "alt": "BMW B58 engine from the gearbox end, flywheel fitted"
+   },
+   {
+    "src": "b58b30c/07.16.31 (5)",
+    "alt": "BMW B58 engine from the rear intake side, flywheel and intake manifold"
+   },
+   {
+    "src": "b58b30c/07.16.31 (10)",
+    "alt": "BMW B58 engine, full intake side"
+   },
+   {
+    "src": "b58b30c/07.16.31",
+    "alt": "BMW B58 engine from the front intake side"
+   },
+   {
+    "src": "b58b30c/07.16.30",
+    "alt": "BMW B58 engine, intake side close up with wiring loom"
+   },
+   {
+    "src": "b58b30c/07.16.31 (4)",
+    "alt": "Turbine side of the B58 turbocharger with the wastegate flap"
+   }
+  ],
+  "em-0018": [
+   {
+    "src": "b58b30c/07.01.10",
+    "alt": "Six-cylinder aluminium short block with pistons fitted"
+   },
+   {
+    "src": "b58b30c/07.01.09 (1)",
+    "alt": "Six-cylinder short block from the side"
+   },
+   {
+    "src": "b58b30c/07.01.10 (1)",
+    "alt": "Six-cylinder short block from the intake side"
+   },
+   {
+    "src": "b58b30c/07.01.10 (2)",
+    "alt": "Short block from above, bores and pistons"
+   },
+   {
+    "src": "b58b30c/07.01.10 (3)",
+    "alt": "Short block deck with six pistons"
+   },
+   {
+    "src": "b58b30c/07.01.10 (4)",
+    "alt": "Four short blocks on a steel workbench"
+   },
+   {
+    "src": "b58b30c/07.01.10 (5)",
+    "alt": "Short block deck at an angle"
+   },
+   {
+    "src": "b58b30c/07.01.10 (6)",
+    "alt": "Short block deck with pistons near top dead centre"
+   },
+   {
+    "src": "b58b30c/07.01.09",
+    "alt": "Pistons in their bores, close up"
+   }
+  ],
+  "em-0019": [
+   {
+    "src": "n55b30a/06.49.58 (21)",
+    "alt": "Two six-cylinder short blocks with pistons, side by side"
+   },
+   {
+    "src": "n55b30a/06.49.58 (1)",
+    "alt": "Stacked six-cylinder engine blocks on pallets"
+   },
+   {
+    "src": "n55b30a/06.49.58 (2)",
+    "alt": "Row of six-cylinder engine blocks, bores up"
+   },
+   {
+    "src": "n55b30a/06.49.58 (13)",
+    "alt": "Cylinder head on a cardboard sheet, camshafts fitted"
+   },
+   {
+    "src": "n55b30a/06.49.58 (9)",
+    "alt": "Cylinder head from above in its protective wrap"
+   },
+   {
+    "src": "n55b30a/06.49.58 (15)",
+    "alt": "Combustion face of a six-cylinder cylinder head"
+   },
+   {
+    "src": "n55b30a/06.49.58 (10)",
+    "alt": "Cylinder head with label and part number, close up",
+    "role": "identification"
+   },
+   {
+    "src": "n55b30a/06.49.56 (4)",
+    "alt": "Three six-cylinder crankshafts laid side by side"
+   },
+   {
+    "src": "n55b30a/06.49.56 (1)",
+    "alt": "Crankshafts on a blue cloth, flywheel flanges in view"
+   },
+   {
+    "src": "n55b30a/06.49.58 (18)",
+    "alt": "Piston crown in its bore, close up"
+   },
+   {
+    "src": "n55b30a/06.49.58 (22)",
+    "alt": "Short block and cylinder head on a workbench"
+   },
+   {
+    "src": "n55b30a/06.49.58 (14)",
+    "alt": "Stacks of engine blocks on pallets, front covers in view"
+   }
+  ],
+  "em-0020": [
+   {
+    "src": "n54b30a/06.52.21 (1)",
+    "alt": "Bare six-cylinder engine block with bolt kits in bags"
+   },
+   {
+    "src": "n54b30a/06.52.21",
+    "alt": "Bare engine block from below, main bearing webs"
+   },
+   {
+    "src": "n54b30a/06.52.23 (5)",
+    "alt": "Two six-cylinder short blocks with pistons fitted"
+   },
+   {
+    "src": "n54b30a/06.52.23 (10)",
+    "alt": "Six-cylinder short block, pistons in the bores"
+   },
+   {
+    "src": "n54b30a/06.52.23 (4)",
+    "alt": "Inside of the crankcase, crankshaft and bearing caps"
+   },
+   {
+    "src": "n54b30a/06.52.23 (8)",
+    "alt": "Pistons in three bores, close up"
+   },
+   {
+    "src": "n54b30a/06.52.23 (17)",
+    "alt": "Five connecting rods laid in a row"
+   },
+   {
+    "src": "n54b30a/06.52.23 (12)",
+    "alt": "Single connecting rod on white"
+   },
+   {
+    "src": "n54b30a/06.52.23 (14)",
+    "alt": "Connecting rod big end with bearing cap bolt, close up"
+   },
+   {
+    "src": "n54b30a/06.52.22 (3)",
+    "alt": "Bare engine block from the side"
+   }
+  ],
+  "em-0021": [
+   {
+    "src": "n52b30a/06.55.41 (1)",
+    "alt": "Six-cylinder crankshaft on white with the trigger wheel fitted"
+   },
+   {
+    "src": "n52b30a/06.55.41",
+    "alt": "Crankshaft at an angle, counterweights in view"
+   },
+   {
+    "src": "n52b30a/06.55.42 (2)",
+    "alt": "Crankshaft from the flywheel end"
+   },
+   {
+    "src": "n52b30a/06.55.42 (1)",
+    "alt": "Flywheel flange of the crankshaft, end on"
+   },
+   {
+    "src": "n52b30a/06.55.42 (4)",
+    "alt": "Crankshaft journals and trigger wheel, close up"
+   },
+   {
+    "src": "n52b30a/06.55.42 (3)",
+    "alt": "Markings on a crankshaft web, close up",
+    "role": "identification"
+   }
+  ],
+  "em-0022": [
+   {
+    "src": "n63b44d/07.14.14 (1)",
+    "alt": "BMW N63 V8 engine from the front, both intercoolers and the belt drive"
+   },
+   {
+    "src": "n63b44d/07.14.14 (2)",
+    "alt": "BMW N63 V8 engine from the front at an angle"
+   },
+   {
+    "src": "n63b44d/07.14.14 (5)",
+    "alt": "BMW N63 V8 engine from above the front, turbocharger pipework"
+   },
+   {
+    "src": "n63b44d/07.14.14 (6)",
+    "alt": "BMW N63 V8 engine from the side, intake and wiring loom"
+   },
+   {
+    "src": "n63b44d/07.14.14",
+    "alt": "BMW N63 V8 engine from the rear side, heat shields"
+   },
+   {
+    "src": "n63b44d/07.14.14 (3)",
+    "alt": "BMW N63 V8 engine from the gearbox end, flexplate fitted"
+   },
+   {
+    "src": "n63b44d/07.14.14 (4)",
+    "alt": "BMW N63 V8 engine from above, heat shield over the hot V"
+   }
+  ],
+  "em-0023": [
+   {
+    "src": "n74b66c/07.09.33 (4)",
+    "alt": "BMW N74 V12 engine from the side, engine cover fitted"
+   },
+   {
+    "src": "n74b66c/07.09.32",
+    "alt": "BMW N74 V12 engine from the front, belt drive"
+   },
+   {
+    "src": "n74b66c/07.09.33 (2)",
+    "alt": "BMW N74 V12 engine from the exhaust side, flexplate end"
+   },
+   {
+    "src": "n74b66c/07.09.33 (3)",
+    "alt": "BMW N74 V12 engine, exhaust manifold side"
+   },
+   {
+    "src": "n74b66c/07.09.33 (5)",
+    "alt": "BMW N74 V12 engine, exhaust side and alternator"
+   },
+   {
+    "src": "n74b66c/07.09.33 (6)",
+    "alt": "BMW N74 V12 engine from the front corner"
+   },
+   {
+    "src": "n74b66c/07.09.32 (2)",
+    "alt": "BMW N74 V12 engine, intake side"
+   },
+   {
+    "src": "n74b66c/07.09.33 (1)",
+    "alt": "BMW N74 V12 engine from the gearbox end"
+   },
+   {
+    "src": "n74b66c/07.09.33",
+    "alt": "BMW N74 V12 engine from the rear corner, flexplate"
+   },
+   {
+    "src": "n74b66c/07.09.32 (1)",
+    "alt": "BMW N74 V12 engine, two points circled in red on the cover and timing case"
+   },
+   {
+    "src": "n74b66c/07.09.31",
+    "alt": "Front of the N74 V12, belt drive and pulleys close up"
+   }
+  ],
+  "em-0024": [
+   {
+    "src": "s58b30a/07.18.38 (2)",
+    "alt": "BMW S58 engine on lifting chains, intake side"
+   },
+   {
+    "src": "s58b30a/07.18.38 (5)",
+    "alt": "BMW S58 engine from the front exhaust side, turbocharger pipework"
+   },
+   {
+    "src": "s58b30a/07.18.38 (3)",
+    "alt": "BMW S58 engine from the front intake side"
+   },
+   {
+    "src": "s58b30a/07.18.38 (1)",
+    "alt": "BMW S58 engine from the exhaust side, downpipes"
+   },
+   {
+    "src": "s58b30a/07.18.38 (7)",
+    "alt": "BMW S58 engine from the front, crankshaft pulley"
+   },
+   {
+    "src": "s58b30a/07.18.38",
+    "alt": "BMW S58 engine from the front at an angle"
+   },
+   {
+    "src": "s58b30a/07.18.38 (4)",
+    "alt": "BMW S58 engine from the exhaust side, second view"
+   },
+   {
+    "src": "s58b30a/07.18.38 (6)",
+    "alt": "BMW S58 engine from the exhaust side, third view"
+   }
+  ],
+  "em-0025": [
+   {
+    "src": "i3-rex/07.08.07 (2)",
+    "alt": "BMW i3 range-extender engine on a workshop crane"
+   },
+   {
+    "src": "i3-rex/07.08.07 (3)",
+    "alt": "Range-extender engine on its mounting frame, throttle body and loom"
+   },
+   {
+    "src": "i3-rex/07.08.07 (8)",
+    "alt": "Range-extender engine hanging from the crane, side view"
+   },
+   {
+    "src": "i3-rex/07.08.07 (7)",
+    "alt": "Range-extender engine from below, oil filter housing"
+   },
+   {
+    "src": "i3-rex/07.08.07 (4)",
+    "alt": "Range-extender engine, mounting frame end"
+   },
+   {
+    "src": "i3-rex/07.08.07 (5)",
+    "alt": "Range-extender engine, mounting frame and intake"
+   },
+   {
+    "src": "i3-rex/07.08.07 (6)",
+    "alt": "Hand pointing at the range-extender engine's intake side"
+   },
+   {
+    "src": "139580/07.08.0",
+    "alt": "BMW plate reading Montagegerät REX on the engine's mounting fixture",
+    "role": "identification"
+   },
+   {
+    "src": "i3-rex/07.08.07 (9)",
+    "alt": "Wiring loom label held up to the camera",
+    "role": "identification"
+   }
+  ]
+ },
+ "unassigned": [
+  {
+   "src": "139580/07.02.05 (1)",
+   "reason": "Crankshaft in the M139 folder; the stamped number 759924706 reads like a BMW part number, not a Mercedes one. Not shown with em-0003 until confirmed."
+  },
+  {
+   "src": "139580/07.02.05 (2)",
+   "reason": "Same crankshaft set as above. Unconfirmed."
+  },
+  {
+   "src": "139580/07.02.05 (3)",
+   "reason": "Same crankshaft set as above. Unconfirmed."
+  },
+  {
+   "src": "139580/07.02.05 (4)",
+   "reason": "Same crankshaft set as above. Unconfirmed."
+  },
+  {
+   "src": "139580/07.02.05",
+   "reason": "Same crankshaft set as above. Unconfirmed."
+  },
+  {
+   "src": "139580/07.07.3",
+   "reason": "Small engine with a red cap; byte-identical copy also sits in 'rex i3'. Identity unclear."
+  },
+  {
+   "src": "139580/07.09.3",
+   "reason": "V-engine; timestamp matches the N74B66C set but the shot differs. Unconfirmed."
+  },
+  {
+   "src": "139580/07.11.0",
+   "reason": "BMW six-cylinder on chains; no matching folder. Used only as an unlabelled brand photograph."
+  },
+  {
+   "src": "139580/07.11.5",
+   "reason": "Engine from above; no matching folder. Unconfirmed."
+  },
+  {
+   "src": "139580/07.13.1",
+   "reason": "Intake ports of a cylinder head, close up; no matching folder. Used only as an unlabelled brand photograph."
+  },
+  {
+   "src": "139580/07.14.1",
+   "reason": "V8; timestamp matches the N63B44D set. Unconfirmed."
+  },
+  {
+   "src": "139580/07.15.2",
+   "reason": "BMW six-cylinder; timestamp matches the B58B30B set. Unconfirmed."
+  },
+  {
+   "src": "139580/07.17.3",
+   "reason": "BMW six-cylinder; no matching folder. Unconfirmed."
+  },
+  {
+   "src": "139580/07.18.3",
+   "reason": "BMW six-cylinder; timestamp matches the S58B30A set. Unconfirmed."
+  },
+  {
+   "src": "b58b30a/07.05.1",
+   "reason": "Complete engine in the B58B30A folder that looks like a Mercedes M139 (intercooler box). Not shown as a B58."
+  },
+  {
+   "src": "b58b30a/07.05.4",
+   "reason": "Same as above."
+  },
+  {
+   "src": "b58b30a/06.54.42 (1)",
+   "reason": "Cylinder head; near-duplicate angle of the em-0002 set. Kept out of the gallery to avoid repetition."
+  },
+  {
+   "src": "b58b30a/06.54.42 (2)",
+   "reason": "Cylinder head, small in frame. Kept out of the gallery."
+  },
+  {
+   "src": "b58b30a/06.54.43 (2)",
+   "reason": "Cylinder head, near-duplicate angle. Kept out of the gallery."
+  },
+  {
+   "src": "b58b30a/06.54.43 (4)",
+   "reason": "Cylinder head, near-duplicate angle. Kept out of the gallery."
+  },
+  {
+   "src": "654920/07.05.09 (3)",
+   "reason": "Intercooler-type part marked 13, matching the M139 photographs. Association with the OM654 unconfirmed."
+  },
+  {
+   "src": "654920/07.05.09",
+   "reason": "Same part as above, close up. Unconfirmed."
+  },
+  {
+   "src": "654920/07.05.10 (4)",
+   "reason": "Same part as above. Unconfirmed."
+  },
+  {
+   "src": "654920/07.05.10 (5)",
+   "reason": "Same part as above, with a flywheel. Unconfirmed."
+  },
+  {
+   "src": "654920/07.05.10 (8)",
+   "reason": "Same part as above. Unconfirmed."
+  },
+  {
+   "src": "654920/07.05.10 (3)",
+   "reason": "Flywheel end, near-duplicate of 07.05.10 (2)."
+  },
+  {
+   "src": "654920/07.05.10 (7)",
+   "reason": "Front view, near-duplicate of 07.05.10 (6)."
+  }
+ ],
+ "site": [
+  {
+   "src": "139580/07.11.0",
+   "name": "workshop-six-cylinder",
+   "alt": "BMW six-cylinder engine hanging on lifting chains in the workshop"
+  },
+  {
+   "src": "139580/07.13.1",
+   "name": "intake-ports",
+   "alt": "Intake ports of a cylinder head, close up"
+  },
+  {
+   "src": "n55b30a/06.49.58 (21)",
+   "name": "n55-blocks",
+   "alt": "Two bare BMW N55 aluminium engine blocks on a dark cloth, cylinder bores and pistons in view"
+  },
+  {
+   "src": "i3-rex/07.08.07 (5)",
+   "name": "i3-rex-workshop",
+   "alt": "BMW i3 range-extender engine on an engine stand in the workshop"
+  },
+  {
+   "src": "n55b30a/06.49.58 (8)",
+   "name": "blocks-on-pallets",
+   "alt": "BMW engine blocks stacked on a pallet between layers of green protective film"
+  },
+  {
+   "src": "n55b30a/06.49.58 (17)",
+   "name": "pistons",
+   "alt": "Two pistons seated in their cylinder bores, seen from above"
+  },
+  {
+   "src": "n55b30a/06.49.58 (16)",
+   "name": "block-stacks",
+   "alt": "Rows of BMW engine blocks stacked on pallets with green film between the layers"
+  }
+ ]
+}

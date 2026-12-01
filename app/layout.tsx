@@ -1,29 +1,27 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Manrope } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { KitScripts } from "@/components/kit-scripts";
-import "./globals.css";
+import { Reveal } from "@/components/reveal";
+
+// Self-hosted by next/font at build time (SIL Open Font License 1.1). Manrope sets the public site;
+// Geist stays for the admin, which keeps its own sheet, so it is not preloaded on public pages.
+const manrope = Manrope({ subsets: ["latin", "latin-ext"], variable: "--font-manrope", display: "swap" });
+const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap", preload: false });
+const geistMono = Geist_Mono({ subsets: ["latin", "latin-ext"], variable: "--font-geist-mono", display: "swap", preload: false });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
   return {
     metadataBase: new URL(site.url),
-    title: { default: t("siteTitle"), template: "%s · EngineMarket" },
+    title: { default: t("siteTitle"), template: `%s · ${site.name}` },
     description: t("siteDescription"),
     applicationName: site.name,
-    openGraph: {
-      type: "website",
-      siteName: site.name,
-      title: t("siteTitle"),
-      description: t("siteDescription"),
-      images: [{ url: "/share.jpg", width: 1200, height: 630, alt: t("siteTitle") }],
-      locale: "en_GB",
-    },
+    openGraph: { type: "website", siteName: site.name, title: t("siteTitle"), description: t("siteDescription"), locale: "en_GB" },
     twitter: { card: "summary_large_image" },
-    icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
+    formatDetection: { telephone: false },
+    robots: process.env.NEXT_PUBLIC_NOINDEX === "true" ? { index: false, follow: false } : undefined,
   };
 }
 
@@ -31,73 +29,26 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: "#0e1012",
 };
 
-/*
-  tasteskill deal (plan line 2), kept with the page:
-  kind product (site-kind other) · hero product (the engine on the page ground) · palette white-navy-tab
-  (white ground, navy ink and a workshop orange: the paint of engine stands and lifting gear) · type zilla
-  (Zilla Slab / Rethink Sans) · radius soft · nav-mega · footer-dark · close-type · rhythm brand-band ·
-  buttons arrow · mark arc · moments pinned-chapters (#how), picture-develops (#sourcing)
-*/
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
+  const t = await getTranslations("nav");
   return (
-    <html
-      lang={locale}
-      data-type="product"
-      data-radius="soft"
-      data-buttons="arrow"
-      data-motion=""
-      suppressHydrationWarning
-    >
+    <html lang={locale} className={`${manrope.variable} ${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
-        <meta name="site-kind" content="other" />
-        <meta name="page-type" content="product" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600&family=Rethink+Sans:wght@400..600&display=swap"
-        />
-        <link rel="stylesheet" href="/assets/system.css" />
-        <link rel="stylesheet" href="/assets/ui/cards.css" />
-        <link rel="stylesheet" href="/assets/motion/motion.css" />
-        <link rel="stylesheet" href="/assets/layout/layout.css" />
-        <style
-          // the :root block exactly as start.mjs printed it (kept after layout.css, which resets --ly-scale)
-          dangerouslySetInnerHTML={{
-            __html: `:root {
-  --p-bg: #ffffff; --p-surface: #f4f4f2; --p-ink: #1f2b4d; --p-muted: #646b81;
-  --p-accent: #f7941d; --p-accent-ink: #1f2b4d; --p-action: #f7941d; --p-action-ink: #1f2b4d;
-  --p-inv-bg: #05070a; --p-inv-surface: #111417; --p-inv-ink: #ffffff; --p-inv-muted: #939597;
-  --p-inv-accent: #f7941d; --p-inv-accent-ink: #1f2b4d; --p-inv-action: #f7941d; --p-inv-action-ink: #1f2b4d;
-  --font-display: "Zilla Slab", Georgia, serif;
-  --font-text: "Rethink Sans", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-tracking: -0.018em;
-  --display-tracking-xl: -0.024em;
-  --ly-scale: 1.02;
-}`,
-          }}
-        />
-        <script
-          // the hero's entrance: the words wait for motion.js instead of flashing (motion.md)
-          dangerouslySetInnerHTML={{
-            __html:
-              "document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700);" +
-              "document.documentElement.classList.add('mo-js');setTimeout(function(){document.documentElement.classList.add('mo-safe')},2500);",
-          }}
-        />
+        {/* arms the scroll reveals only when scripts run; without JavaScript everything is visible */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body>
+        <a className="skip-link" href="#main">
+          {t("skip")}
+        </a>
         <NextIntlClientProvider>
-          <SiteHeader />
           {children}
-          <SiteFooter />
+          <Reveal />
         </NextIntlClientProvider>
-        <KitScripts />
       </body>
     </html>
   );

@@ -1,39 +1,46 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { Arrow } from "@/components/ui";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { Search } from "@/components/icons";
+import "./site.css";
+import "./motion.css";
+import "./components.css";
+import "./commerce.css";
 
+/** Unknown addresses and withdrawn listings: say so, and put the code search right there. */
 export default async function NotFound() {
   const t = await getTranslations("notFound");
-  const th = await getTranslations("home");
   return (
-    <main id="top">
-      <section className="hero hero--split" data-enter aria-labelledby="hero-h">
-        <div className="wrap">
-          <div className="hero-text grid hero__grid">
-            <div className="hero__text span-5">
-              <p className="t-label muted">404</p>
-              <h1 id="hero-h">{t("h1")}</h1>
-              <p className="hero__lead">{t("line")}</p>
-              <form className="hero-search" action="/engines" method="get" role="search" style={{ marginTop: "var(--s-6)" }}>
-                <label htmlFor="nf-code">{th("codeLabel")}</label>
-                <div className="hero-search__row">
-                  <input id="nf-code" name="q" type="search" autoComplete="off" placeholder={th("codeHint")} />
-                  <button className="btn btn--primary" type="submit">
-                    {t("button")}
-                    <Arrow />
-                  </button>
-                </div>
-                <a className="link" href="/">
-                  {t("home")}
-                </a>
-              </form>
-            </div>
-            <div className="hero__media span-6 start-7">
-              <Image src="/engines/site/139580-20.jpg" alt="Two intake ports of a cylinder head, seen close up" fill sizes="(max-width: 1023px) 100vw, 628px" loading="eager" />
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+    <>
+      <SiteHeader />
+      <div id="main" tabIndex={-1} style={{ outline: "none" }}>
+        <main>
+          <section className="wrap page-head enter" style={{ paddingBlock: "88px 120px", gap: 24 }} aria-labelledby="nf-h">
+            <p className="eyebrow">{t("eyebrow")}</p>
+            <h1 id="nf-h" className="display display--md" style={{ ["--i" as string]: 1, maxWidth: "14em" }}>
+              {t("h1")}
+            </h1>
+            <p className="lead" style={{ ["--i" as string]: 2 }}>
+              {t("line")}
+            </p>
+            <form className="search" action="/engines" method="get" role="search" style={{ ["--i" as string]: 3 }}>
+              <label className="sr-only" htmlFor="nf-q">
+                {t("searchLabel")}
+              </label>
+              <input id="nf-q" name="q" type="search" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder={t("searchHint")} />
+              <button type="submit" aria-label={t("search")}>
+                <Search size={22} />
+              </button>
+            </form>
+            <p style={{ ["--i" as string]: 4 }}>
+              <a className="btn btn--outline btn--sm" href="/">
+                {t("home")}
+              </a>
+            </p>
+          </section>
+        </main>
+      </div>
+      <SiteFooter />
+    </>
   );
 }

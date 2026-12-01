@@ -1,92 +1,79 @@
 /**
- * Reservations: a 48-hour hold on one engine, shared by every visitor.
+ * Binding holds on one listing, in the shared database. Two buyers can never hold the same listing at once:
+ * the listing row is locked (SELECT … FOR UPDATE) inside the transaction that checks for an overlapping
+ * active hold and inserts the new one, so concurrent requests on any number of server instances are
+ * serialised by PostgreSQL itself.
  *
- * Stored in a JSON file (RESERVATIONS_FILE, default `.data/reservations.json`). That is enough for one
- * server and for development. On a serverless host with several instances (Vercel), swap the two
- * functions `readAll` and `writeAll` for a database or KV store; nothing else changes.
+ * Holds are offered only when canReserve() allows it (lib/inventory/rules.ts): by default they are off and
+ * every listing goes through an enquiry instead.
  */
 import "server-only";
-import { promises as fs } from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { site } from "@/config/site";
+import { getDb, type Queryable } from "@/lib/db";
+import { getEngineForAdmin } from "@/lib/inventory/repo";
+import { canReserve } from "@/lib/inventory/rules";
 
-export interface Reservation {
-  ref: string;
-  engineId: string;
-  createdAt: string;
-  until: string;
-  name: string;
-  email: string;
-  phone: string;
-  country: string;
-  vin: string;
-  notes: string;
-}
-
-function storeFile(): string {
-  if (process.env.RESERVATIONS_FILE) return process.env.RESERVATIONS_FILE;
-  // Vercel and similar hosts only allow writes under the OS temp folder.
-  if (process.env.VERCEL) return path.join(os.tmpdir(), "enginemarket-reservations.json");
-  return path.join(/* turbopackIgnore: true */ process.cwd(), ".data", "reservations.json");
-}
-
-async function readAll(): Promise<Reservation[]> {
-  try {
-    return JSON.parse(await fs.readFile(storeFile(), "utf8")) as Reservation[];
-  } catch {
-    return [];
+export class ReservationConflict extends Error {
+  constructor(
+    public reason: "held" | "not_reservable" | "not_found",
+    public until: string | null = null,
+  ) {
+    super(reason);
   }
 }
 
-async function writeAll(list: Reservation[]): Promise<void> {
-  const file = storeFile();
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(list, null, 2));
-  await fs.rename(tmp, file);
+export const newRef = (prefix: string) => `${prefix}-${randomBytes(4).toString("hex").toUpperCase()}`;
+
+export async function activeHold(db: Queryable, engineId: string): Promise<{ ref: string; ends_at: string } | null> {
+  const { rows } = await db.query<{ ref: string; ends_at: Date | string }>(
+    "select ref, ends_at from reservations where engine_id = $1 and status = 'active' and ends_at > now() order by ends_at desc limit 1",
+    [engineId],
+  );
+  if (!rows.length) return null;
+  const e = rows[0].ends_at;
+  return { ref: rows[0].ref, ends_at: e instanceof Date ? e.toISOString() : String(e) };
 }
 
-/** One write at a time inside this process, so two buyers never both get the same engine. */
-let queue: Promise<unknown> = Promise.resolve();
-function serial<T>(fn: () => Promise<T>): Promise<T> {
-  const run = queue.then(fn, fn);
-  queue = run.catch(() => undefined);
-  return run;
-}
-
-const active = (r: Reservation, now = Date.now()) => new Date(r.until).getTime() > now;
-
-export async function getReservation(engineId: string): Promise<Reservation | null> {
-  const list = await readAll();
-  return list.find((r) => r.engineId === engineId && active(r)) ?? null;
-}
-
-export class AlreadyReservedError extends Error {
-  constructor(public until: string) {
-    super("already reserved");
-  }
-}
-
-export async function createReservation(
-  engineId: string,
-  data: Omit<Reservation, "ref" | "engineId" | "createdAt" | "until">,
-): Promise<Reservation> {
-  return serial(async () => {
-    const now = Date.now();
-    const list = (await readAll()).filter((r) => active(r, now - 30 * 24 * 3600 * 1000));
-    const taken = list.find((r) => r.engineId === engineId && active(r, now));
-    if (taken) throw new AlreadyReservedError(taken.until);
-    const r: Reservation = {
-      ref: `R-${randomUUID().slice(0, 8).toUpperCase()}`,
-      engineId,
-      createdAt: new Date(now).toISOString(),
-      until: new Date(now + site.reservationHours * 3600 * 1000).toISOString(),
-      ...data,
-    };
-    list.push(r);
-    await writeAll(list);
-    return r;
+/**
+ * Hold a listing for `site.features.reservationHours`. `leadId` links the hold to the buyer's enquiry.
+ * Throws ReservationConflict when the listing is held, missing or not reservable.
+ */
+export async function createReservation(engineId: string, leadId: string | null, hours = site.features.reservationHours) {
+  const engine = await getEngineForAdmin(engineId);
+  if (!engine) throw new ReservationConflict("not_found");
+  const db = await getDb();
+  return db.transaction(async (tx) => {
+    const locked = await tx.query("select id from engines where id = $1 for update", [engineId]);
+    if (!locked.rows.length) throw new ReservationConflict("not_found");
+    const held = await activeHold(tx, engineId);
+    if (held) throw new ReservationConflict("held", held.ends_at);
+    if (!canReserve(engine, null)) throw new ReservationConflict("not_reservable");
+    const ref = newRef("R");
+    const { rows } = await tx.query<{ ends_at: Date | string }>(
+      `insert into reservations (ref, engine_id, lead_id, ends_at) values ($1, $2, $3, now() + make_interval(hours => $4)) returning ends_at`,
+      [ref, engineId, leadId, hours],
+    );
+    const e = rows[0].ends_at;
+    return { ref, until: e instanceof Date ? e.toISOString() : String(e) };
   });
+}
+
+/** Lower-level hold used by tests and by createReservation's lock path: no business-rule check. */
+export async function holdUnchecked(engineId: string, hours = site.features.reservationHours) {
+  const db = await getDb();
+  return db.transaction(async (tx) => {
+    const locked = await tx.query("select id from engines where id = $1 for update", [engineId]);
+    if (!locked.rows.length) throw new ReservationConflict("not_found");
+    const held = await activeHold(tx, engineId);
+    if (held) throw new ReservationConflict("held", held.ends_at);
+    const ref = newRef("R");
+    await tx.query("insert into reservations (ref, engine_id, ends_at) values ($1, $2, now() + make_interval(hours => $3))", [ref, engineId, hours]);
+    return ref;
+  });
+}
+
+export async function cancelReservation(ref: string) {
+  const db = await getDb();
+  await db.query("update reservations set status = 'cancelled' where ref = $1 and status = 'active'", [ref]);
 }

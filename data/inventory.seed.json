@@ -1,0 +1,1248 @@
+{
+  "_doc": [
+    "Seed inventory, loaded into an empty database by `npm run db:setup` (and automatically in development).",
+    "After launch the database is the source of truth: edit stock in /admin, not here.",
+    "Values are null when unknown. fieldStatus says how far each shown value can be trusted (lib/inventory/types.ts).",
+    "Photos come from data/media-manifest.json (built from media/assignments.json)."
+  ],
+  "engines": [
+    {
+      "aliases": [
+        "B58",
+        "B58B30"
+      ],
+      "family": "B58 · 3.0 l inline-six turbo",
+      "listingKind": "complete_engine",
+      "fuel": "petrol",
+      "displacementCc": 2998,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "code",
+          "message": "Engine code is legible on the block stamping (photo 10). Confirm and mark verified."
+        },
+        {
+          "field": "mileage",
+          "message": "No mileage evidence supplied yet."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"B58B30B\". The code B58B30B is visible stamped on the block in photo 10.",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": 1,
+      "id": "em-0001",
+      "manufacturer": "BMW",
+      "code": "B58B30B",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "B58",
+        "B58B30"
+      ],
+      "family": "B58 · cylinder heads and crankshaft",
+      "listingKind": "components",
+      "fuel": "petrol",
+      "displacementCc": 2998,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "listingKind",
+          "message": "Photos show cylinder heads and crankshafts only. Confirm what is offered, the quantity and whether heads are bare or assembled."
+        },
+        {
+          "field": "photos",
+          "message": "Two complete engines in this folder look like Mercedes M139 units and were held back (data/media-manifest.json, unassigned)."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"B58B30A\". The folder holds bare cylinder heads and crankshafts, not a complete engine.",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0002",
+      "manufacturer": "BMW",
+      "code": "B58B30A",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "M139",
+        "139.580"
+      ],
+      "family": "M139 · 2.0 l inline-four turbo",
+      "listingKind": "complete_engine",
+      "fuel": "petrol",
+      "displacementCc": 1991,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "new",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [
+        {
+          "make": "Mercedes-AMG",
+          "model": "C 43",
+          "yearFrom": null,
+          "yearTo": null,
+          "note": "Named by the supplier",
+          "status": "client_stated"
+        },
+        {
+          "make": "Mercedes-AMG",
+          "model": "GT 43",
+          "yearFrom": null,
+          "yearTo": null,
+          "note": "Named by the supplier",
+          "status": "client_stated"
+        },
+        {
+          "make": "Mercedes-AMG",
+          "model": "SL 43",
+          "yearFrom": null,
+          "yearTo": null,
+          "note": "Named by the supplier",
+          "status": "client_stated"
+        }
+      ],
+      "reviewFlags": [
+        {
+          "field": "fitment",
+          "message": "Fitment C 43 / GT 43 / SL 43 comes from the folder name only. Confirm per model and year against EPC."
+        },
+        {
+          "field": "photos",
+          "message": "Crankshaft photos in this folder carry a BMW-style part number and were removed from this listing."
+        },
+        {
+          "field": "condition",
+          "message": "Folder says 'new'. Confirm new / never fitted, and whether a factory label exists."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"139580 new c43 gt43 sl43\".",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": 2,
+      "id": "em-0003",
+      "manufacturer": "Mercedes-AMG",
+      "code": "139580",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference",
+        "condition": "client_stated",
+        "fitment": "client_stated"
+      }
+    },
+    {
+      "aliases": [
+        "M256",
+        "256.930"
+      ],
+      "family": "M256 · 3.0 l inline-six",
+      "listingKind": "complete_engine",
+      "fuel": "petrol",
+      "displacementCc": 2999,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "code",
+          "message": "Label shows 256930 and part number A 256 010 08 03. Confirm and mark verified."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"256930\". Factory label in photo 5 reads A 256 010 08 03, type 256930, dated 26.10.2022.",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": 4,
+      "id": "em-0004",
+      "manufacturer": "Mercedes-Benz",
+      "code": "256930",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "OM654",
+        "654.920"
+      ],
+      "family": "OM654 · 2.0 l inline-four diesel",
+      "listingKind": "complete_engine",
+      "fuel": "diesel",
+      "displacementCc": 1950,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "new",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [
+        {
+          "make": "Mercedes-Benz",
+          "model": "Sprinter",
+          "yearFrom": null,
+          "yearTo": null,
+          "note": "Single-turbo variant, per the supplier",
+          "status": "client_stated"
+        }
+      ],
+      "reviewFlags": [
+        {
+          "field": "fitment",
+          "message": "Sprinter fitment from the folder name only. Confirm model series, output and years."
+        },
+        {
+          "field": "photos",
+          "message": "Five photos show an intercooler-type part marked 13 like the M139 set; held back until confirmed."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"654920 new sprinter single turbo\". Label in the last photo reads A 654 010 04 06, type 654920.",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": 6,
+      "id": "em-0005",
+      "manufacturer": "Mercedes-Benz",
+      "code": "654920",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference",
+        "condition": "client_stated",
+        "fitment": "client_stated"
+      }
+    },
+    {
+      "aliases": [],
+      "family": "2.0 TDI CR",
+      "listingKind": "unknown",
+      "fuel": "diesel",
+      "displacementCc": 1968,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0006",
+      "manufacturer": "Volkswagen",
+      "code": "CFFB",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [],
+      "family": "1.6 TDI CR",
+      "listingKind": "unknown",
+      "fuel": "diesel",
+      "displacementCc": 1598,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0007",
+      "manufacturer": "Volkswagen",
+      "code": "CAYC",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [],
+      "family": "1.4 TSI",
+      "listingKind": "unknown",
+      "fuel": "petrol",
+      "displacementCc": 1395,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0008",
+      "manufacturer": "Skoda",
+      "code": "CZCA",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [],
+      "family": "2.0 TFSI",
+      "listingKind": "unknown",
+      "fuel": "petrol",
+      "displacementCc": 1984,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0009",
+      "manufacturer": "Audi",
+      "code": "CDNC",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [],
+      "family": "1.2 TSI",
+      "listingKind": "unknown",
+      "fuel": "petrol",
+      "displacementCc": 1197,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0010",
+      "manufacturer": "Seat",
+      "code": "CJZA",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [
+        "N47"
+      ],
+      "family": "2.0d N47",
+      "listingKind": "unknown",
+      "fuel": "diesel",
+      "displacementCc": 1995,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0011",
+      "manufacturer": "BMW",
+      "code": "N47D20C",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [
+        "N57"
+      ],
+      "family": "3.0d N57",
+      "listingKind": "unknown",
+      "fuel": "diesel",
+      "displacementCc": 2993,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0012",
+      "manufacturer": "BMW",
+      "code": "N57D30A",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [
+        "B47"
+      ],
+      "family": "2.0d B47",
+      "listingKind": "unknown",
+      "fuel": "diesel",
+      "displacementCc": 1995,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0013",
+      "manufacturer": "BMW",
+      "code": "B47D20A",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [
+        "OM651",
+        "651913",
+        "651.913"
+      ],
+      "family": "2.1 CDI OM651",
+      "listingKind": "unknown",
+      "fuel": "diesel",
+      "displacementCc": 2143,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0014",
+      "manufacturer": "Mercedes-Benz",
+      "code": "OM651.913",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [
+        "OM642",
+        "642856",
+        "642.856"
+      ],
+      "family": "3.0 V6 CDI OM642",
+      "listingKind": "unknown",
+      "fuel": "diesel",
+      "displacementCc": 2987,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0015",
+      "manufacturer": "Mercedes-Benz",
+      "code": "OM642.856",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [],
+      "family": "2.0 TDI",
+      "listingKind": "unknown",
+      "fuel": "diesel",
+      "displacementCc": 1968,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "record",
+          "message": "Invented example: not real stock. Replace with a real engine or delete."
+        }
+      ],
+      "clientNotes": null,
+      "internalNotes": "Example record from the first build. Its price, mileage, compression, donor and fitment were invented and have been removed.",
+      "publication": "draft",
+      "isExample": true,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0016",
+      "manufacturer": "Volkswagen",
+      "code": "CRLB",
+      "fieldStatus": {
+        "code": "pending",
+        "fuel": "pending",
+        "displacement": "pending"
+      }
+    },
+    {
+      "aliases": [
+        "B58",
+        "B58B30"
+      ],
+      "family": "B58 · 3.0 l inline-six turbo",
+      "listingKind": "complete_engine",
+      "fuel": "petrol",
+      "displacementCc": 2998,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "code",
+          "message": "Code from the folder name. Add a photo of the block stamping."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"B58B30C\".",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0017",
+      "manufacturer": "BMW",
+      "code": "B58B30C",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "B58B30"
+      ],
+      "family": "B58 · short blocks",
+      "listingKind": "short_block",
+      "fuel": "petrol",
+      "displacementCc": 2998,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "listingKind",
+          "message": "Short blocks found in the B58B30C folder. Confirm they are for sale, their exact code and the quantity before publishing."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"B58B30C\". Nine photos of six-cylinder short blocks taken at a different time from the complete engine.",
+      "internalNotes": null,
+      "publication": "review",
+      "isExample": false,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0018",
+      "manufacturer": "BMW",
+      "code": "B58",
+      "fieldStatus": {
+        "code": "pending",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "N55",
+        "N55B30"
+      ],
+      "family": "N55 · blocks, cylinder heads and crankshafts",
+      "listingKind": "components",
+      "fuel": "petrol",
+      "displacementCc": 2979,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "listingKind",
+          "message": "Several part types and many units. Confirm what is offered, quantities, and whether parts are new or reconditioned."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"BMW N55 N55B30A\". Pallets of short blocks and blocks, wrapped cylinder heads and crankshafts.",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": 7,
+      "id": "em-0019",
+      "manufacturer": "BMW",
+      "code": "N55B30A",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "N54",
+        "N54B30"
+      ],
+      "family": "N54 · blocks and connecting rods",
+      "listingKind": "components",
+      "fuel": "petrol",
+      "displacementCc": 2979,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "listingKind",
+          "message": "Confirm parts offered and quantities."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"N54B30A\". Bare blocks with bolt kits, short blocks and connecting rods.",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0020",
+      "manufacturer": "BMW",
+      "code": "N54B30A",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "N52",
+        "N52B30"
+      ],
+      "family": "N52 · crankshaft",
+      "listingKind": "crankshaft",
+      "fuel": "petrol",
+      "displacementCc": 2996,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "fitment",
+          "message": "Folder note 'we install them like N55' is unclear. Do not state any N55 compatibility until the supplier explains it."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"N52B30A we instal them like N55\".",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0021",
+      "manufacturer": "BMW",
+      "code": "N52B30A",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "N63",
+        "N63B44"
+      ],
+      "family": "N63 · 4.4 l V8 twin-turbo",
+      "listingKind": "complete_engine",
+      "fuel": "petrol",
+      "displacementCc": 4395,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "new",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "condition",
+          "message": "Folder says 'new'. Confirm."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"N63B44D new\".",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": 8,
+      "id": "em-0022",
+      "manufacturer": "BMW",
+      "code": "N63B44D",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference",
+        "condition": "client_stated"
+      }
+    },
+    {
+      "aliases": [
+        "N74",
+        "N74B66"
+      ],
+      "family": "N74 · 6.6 l V12 twin-turbo",
+      "listingKind": "complete_engine",
+      "fuel": "petrol",
+      "displacementCc": 6592,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "condition",
+          "message": "One photo has two points circled in red (engine cover and timing case). Ask the supplier what they mark before stating condition."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"N74B66C\".",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": 5,
+      "id": "em-0023",
+      "manufacturer": "BMW",
+      "code": "N74B66C",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "S58",
+        "S58B30"
+      ],
+      "family": "S58 · 3.0 l inline-six twin-turbo",
+      "listingKind": "complete_engine",
+      "fuel": "petrol",
+      "displacementCc": 2993,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [],
+      "reviewFlags": [
+        {
+          "field": "code",
+          "message": "Code from the folder name. Add a photo of the block stamping."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"S58B30A\".",
+      "internalNotes": null,
+      "publication": "published",
+      "isExample": false,
+      "reservable": false,
+      "featured": 3,
+      "id": "em-0024",
+      "manufacturer": "BMW",
+      "code": "S58B30A",
+      "fieldStatus": {
+        "code": "client_stated",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    },
+    {
+      "aliases": [
+        "i3 REx",
+        "REx",
+        "W20"
+      ],
+      "family": "i3 range extender · 0.65 l two-cylinder",
+      "listingKind": "complete_engine",
+      "fuel": "petrol",
+      "displacementCc": 647,
+      "powerKw": null,
+      "mileageKm": null,
+      "condition": "unknown",
+      "testStatus": "unknown",
+      "grade": null,
+      "stockStatus": "on_request",
+      "price": {
+        "mode": "on_request",
+        "amountEur": null,
+        "vatIncluded": null,
+        "vatRate": null
+      },
+      "donor": null,
+      "included": [],
+      "inspection": null,
+      "documents": [],
+      "fitments": [
+        {
+          "make": "BMW",
+          "model": "i3 REx",
+          "yearFrom": null,
+          "yearTo": null,
+          "note": "Folder name only",
+          "status": "pending"
+        }
+      ],
+      "reviewFlags": [
+        {
+          "field": "code",
+          "message": "W20K06U0 is the usual code for the i3 range extender but no code is legible in the photos. Confirm from the engine label before publishing."
+        }
+      ],
+      "clientNotes": "Supplier photo folder: \"rex i3\". A BMW fixture plate in the photos reads 'Montagegerät REX'.",
+      "internalNotes": null,
+      "publication": "review",
+      "isExample": false,
+      "reservable": false,
+      "featured": null,
+      "id": "em-0025",
+      "manufacturer": "BMW",
+      "code": "W20K06U0",
+      "fieldStatus": {
+        "code": "pending",
+        "listingKind": "client_stated",
+        "fuel": "reference",
+        "displacement": "reference"
+      }
+    }
+  ]
+}

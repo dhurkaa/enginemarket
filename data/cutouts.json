@@ -1,0 +1,310 @@
+{
+ "_doc": "Written by scripts/cutouts.mjs. Photo URL -> backdrop-free WebP for dark stages.",
+ "photos": {
+  "/engines/em-0001/01.jpg": {
+   "url": "/cutouts/em-0001/01.webp",
+   "width": 1412,
+   "height": 1186
+  },
+  "/engines/em-0001/02.jpg": {
+   "url": "/cutouts/em-0001/02.webp",
+   "width": 808,
+   "height": 780
+  },
+  "/engines/em-0001/03.jpg": {
+   "url": "/cutouts/em-0001/03.webp",
+   "width": 1352,
+   "height": 1183
+  },
+  "/engines/em-0001/04.jpg": {
+   "url": "/cutouts/em-0001/04.webp",
+   "width": 834,
+   "height": 831
+  },
+  "/engines/em-0001/05.jpg": {
+   "url": "/cutouts/em-0001/05.webp",
+   "width": 1193,
+   "height": 1190
+  },
+  "/engines/em-0001/06.jpg": {
+   "url": "/cutouts/em-0001/06.webp",
+   "width": 904,
+   "height": 795
+  },
+  "/engines/em-0001/07.jpg": {
+   "url": "/cutouts/em-0001/07.webp",
+   "width": 847,
+   "height": 796
+  },
+  "/engines/em-0002/01.jpg": {
+   "url": "/cutouts/em-0002/01.webp",
+   "width": 1018,
+   "height": 534
+  },
+  "/engines/em-0002/02.jpg": {
+   "url": "/cutouts/em-0002/02.webp",
+   "width": 944,
+   "height": 400
+  },
+  "/engines/em-0002/03.jpg": {
+   "url": "/cutouts/em-0002/03.webp",
+   "width": 930,
+   "height": 579
+  },
+  "/engines/em-0002/04.jpg": {
+   "url": "/cutouts/em-0002/04.webp",
+   "width": 518,
+   "height": 968
+  },
+  "/engines/em-0002/05.jpg": {
+   "url": "/cutouts/em-0002/05.webp",
+   "width": 712,
+   "height": 799
+  },
+  "/engines/em-0002/06.jpg": {
+   "url": "/cutouts/em-0002/06.webp",
+   "width": 933,
+   "height": 441
+  },
+  "/engines/em-0003/01.jpg": {
+   "url": "/cutouts/em-0003/01.webp",
+   "width": 886,
+   "height": 768
+  },
+  "/engines/em-0003/02.jpg": {
+   "url": "/cutouts/em-0003/02.webp",
+   "width": 964,
+   "height": 768
+  },
+  "/engines/em-0003/04.jpg": {
+   "url": "/cutouts/em-0003/04.webp",
+   "width": 868,
+   "height": 768
+  },
+  "/engines/em-0003/05.jpg": {
+   "url": "/cutouts/em-0003/05.webp",
+   "width": 945,
+   "height": 768
+  },
+  "/engines/em-0003/06.jpg": {
+   "url": "/cutouts/em-0003/06.webp",
+   "width": 866,
+   "height": 761
+  },
+  "/engines/em-0003/09.jpg": {
+   "url": "/cutouts/em-0003/09.webp",
+   "width": 808,
+   "height": 768
+  },
+  "/engines/em-0003/10.jpg": {
+   "url": "/cutouts/em-0003/10.webp",
+   "width": 831,
+   "height": 733
+  },
+  "/engines/em-0017/01.jpg": {
+   "url": "/cutouts/em-0017/01.webp",
+   "width": 866,
+   "height": 733
+  },
+  "/engines/em-0017/02.jpg": {
+   "url": "/cutouts/em-0017/02.webp",
+   "width": 1370,
+   "height": 1138
+  },
+  "/engines/em-0017/03.jpg": {
+   "url": "/cutouts/em-0017/03.webp",
+   "width": 904,
+   "height": 744
+  },
+  "/engines/em-0017/04.jpg": {
+   "url": "/cutouts/em-0017/04.webp",
+   "width": 819,
+   "height": 756
+  },
+  "/engines/em-0017/05.jpg": {
+   "url": "/cutouts/em-0017/05.webp",
+   "width": 853,
+   "height": 751
+  },
+  "/engines/em-0017/06.jpg": {
+   "url": "/cutouts/em-0017/06.webp",
+   "width": 779,
+   "height": 756
+  },
+  "/engines/em-0017/07.jpg": {
+   "url": "/cutouts/em-0017/07.webp",
+   "width": 1297,
+   "height": 1194
+  },
+  "/engines/em-0020/01.jpg": {
+   "url": "/cutouts/em-0020/01.webp",
+   "width": 834,
+   "height": 677
+  },
+  "/engines/em-0020/02.jpg": {
+   "url": "/cutouts/em-0020/02.webp",
+   "width": 932,
+   "height": 633
+  },
+  "/engines/em-0020/04.jpg": {
+   "url": "/cutouts/em-0020/04.webp",
+   "width": 762,
+   "height": 921
+  },
+  "/engines/em-0020/07.jpg": {
+   "url": "/cutouts/em-0020/07.webp",
+   "width": 1024,
+   "height": 513
+  },
+  "/engines/em-0020/08.jpg": {
+   "url": "/cutouts/em-0020/08.webp",
+   "width": 372,
+   "height": 915
+  },
+  "/engines/em-0021/01.jpg": {
+   "url": "/cutouts/em-0021/01.webp",
+   "width": 1569,
+   "height": 434
+  },
+  "/engines/em-0021/02.jpg": {
+   "url": "/cutouts/em-0021/02.webp",
+   "width": 922,
+   "height": 323
+  },
+  "/engines/em-0021/03.jpg": {
+   "url": "/cutouts/em-0021/03.webp",
+   "width": 1002,
+   "height": 588
+  },
+  "/engines/em-0021/04.jpg": {
+   "url": "/cutouts/em-0021/04.webp",
+   "width": 616,
+   "height": 699
+  },
+  "/engines/em-0021/06.jpg": {
+   "url": "/cutouts/em-0021/06.webp",
+   "width": 965,
+   "height": 648
+  },
+  "/engines/em-0022/01.jpg": {
+   "url": "/cutouts/em-0022/01.webp",
+   "width": 962,
+   "height": 732
+  },
+  "/engines/em-0022/02.jpg": {
+   "url": "/cutouts/em-0022/02.webp",
+   "width": 952,
+   "height": 709
+  },
+  "/engines/em-0022/03.jpg": {
+   "url": "/cutouts/em-0022/03.webp",
+   "width": 956,
+   "height": 718
+  },
+  "/engines/em-0022/04.jpg": {
+   "url": "/cutouts/em-0022/04.webp",
+   "width": 907,
+   "height": 733
+  },
+  "/engines/em-0022/05.jpg": {
+   "url": "/cutouts/em-0022/05.webp",
+   "width": 910,
+   "height": 768
+  },
+  "/engines/em-0022/06.jpg": {
+   "url": "/cutouts/em-0022/06.webp",
+   "width": 674,
+   "height": 670
+  },
+  "/engines/em-0023/01.jpg": {
+   "url": "/cutouts/em-0023/01.webp",
+   "width": 887,
+   "height": 736
+  },
+  "/engines/em-0023/02.jpg": {
+   "url": "/cutouts/em-0023/02.webp",
+   "width": 938,
+   "height": 757
+  },
+  "/engines/em-0023/03.jpg": {
+   "url": "/cutouts/em-0023/03.webp",
+   "width": 883,
+   "height": 749
+  },
+  "/engines/em-0023/04.jpg": {
+   "url": "/cutouts/em-0023/04.webp",
+   "width": 916,
+   "height": 723
+  },
+  "/engines/em-0023/05.jpg": {
+   "url": "/cutouts/em-0023/05.webp",
+   "width": 895,
+   "height": 715
+  },
+  "/engines/em-0023/06.jpg": {
+   "url": "/cutouts/em-0023/06.webp",
+   "width": 910,
+   "height": 724
+  },
+  "/engines/em-0023/07.jpg": {
+   "url": "/cutouts/em-0023/07.webp",
+   "width": 942,
+   "height": 704
+  },
+  "/engines/em-0023/08.jpg": {
+   "url": "/cutouts/em-0023/08.webp",
+   "width": 754,
+   "height": 836
+  },
+  "/engines/em-0023/09.jpg": {
+   "url": "/cutouts/em-0023/09.webp",
+   "width": 845,
+   "height": 746
+  },
+  "/engines/em-0023/10.jpg": {
+   "url": "/cutouts/em-0023/10.webp",
+   "width": 1373,
+   "height": 1094
+  },
+  "/engines/em-0024/01.jpg": {
+   "url": "/cutouts/em-0024/01.webp",
+   "width": 995,
+   "height": 768
+  },
+  "/engines/em-0024/02.jpg": {
+   "url": "/cutouts/em-0024/02.webp",
+   "width": 951,
+   "height": 768
+  },
+  "/engines/em-0024/03.jpg": {
+   "url": "/cutouts/em-0024/03.webp",
+   "width": 944,
+   "height": 767
+  },
+  "/engines/em-0024/04.jpg": {
+   "url": "/cutouts/em-0024/04.webp",
+   "width": 860,
+   "height": 757
+  },
+  "/engines/em-0024/05.jpg": {
+   "url": "/cutouts/em-0024/05.webp",
+   "width": 753,
+   "height": 744
+  },
+  "/engines/em-0024/06.jpg": {
+   "url": "/cutouts/em-0024/06.webp",
+   "width": 838,
+   "height": 768
+  },
+  "/engines/em-0024/07.jpg": {
+   "url": "/cutouts/em-0024/07.webp",
+   "width": 814,
+   "height": 712
+  },
+  "/engines/em-0024/08.jpg": {
+   "url": "/cutouts/em-0024/08.webp",
+   "width": 857,
+   "height": 719
+  }
+ }
+}

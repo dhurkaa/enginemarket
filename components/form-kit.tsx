@@ -1,123 +1,135 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { z } from "zod";
 import { fieldErrors, type FieldErrors } from "@/lib/validation";
 
-export type SendState = "idle" | "sending" | "sent" | "failed";
+export type SendState = "idle" | "sending" | "sent" | "failed" | "limited" | "refused";
 
 /**
- * One recipe for every form (the kit's Forms rules): errors are checked on submit, shown under their
- * field and named by aria-describedby; the first field that failed takes the focus; the button shows
- * progress and a second click does nothing; a failure keeps every value and offers "Try again".
+ * One recipe for every form: values checked on submit and shown under their field (named by
+ * aria-describedby); the first wrong field takes the focus; the button shows progress and a second click
+ * does nothing; a failure keeps every value and offers "Try again".
  */
 export function useApiForm<S extends z.ZodTypeAny, R = unknown>(opts: {
   schema: S;
   endpoint: string;
   initial: Record<string, string>;
-  onSent?: (result: R, values: z.output<S>) => void;
-  onConflict?: (body: Record<string, unknown>) => void;
+  onSent?: (result: R) => void;
+  /** Handle a particular response (e.g. 409 sold out) yourself; return true when handled. */
+  handle?: (status: number, body: Record<string, unknown>) => boolean;
 }) {
   const [values, setValues] = useState<Record<string, string>>(opts.initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [state, setState] = useState<SendState>("idle");
-  const [status, setStatus] = useState("");
   const [result, setResult] = useState<R | null>(null);
   const busy = useRef(false);
+  const started = useRef(0);
   const te = useTranslations("errors");
+
+  useEffect(() => {
+    started.current = Date.now();
+  }, []);
 
   const set = useCallback(
     (name: string, value: string) => {
-      setValues((v) => ({ ...v, [name]: value }));
-      // a field already marked wrong is checked again as it changes, so the mark goes once it is right
-      setErrors((errs) => {
-        if (!errs[name]) return errs;
-        const parsed = opts.schema.safeParse({ ...values, [name]: value });
-        if (parsed.success) {
+      setValues((v) => {
+        const next = { ...v, [name]: value };
+        setErrors((errs) => {
+          if (!errs[name]) return errs;
+          const parsed = opts.schema.safeParse(next);
           const rest = { ...errs };
-          delete rest[name];
+          const now = parsed.success ? {} : fieldErrors(parsed.error);
+          if (now[name]) rest[name] = now[name];
+          else delete rest[name];
           return rest;
-        }
-        const now = fieldErrors(parsed.error);
-        const rest = { ...errs };
-        if (now[name]) rest[name] = now[name];
-        else delete rest[name];
-        return rest;
+        });
+        return next;
       });
     },
-    [opts.schema, values],
+    [opts.schema],
   );
 
   const submit = useCallback(
-    async (e?: React.FormEvent) => {
+    async (e?: React.FormEvent<HTMLFormElement>) => {
       e?.preventDefault();
-      if (busy.current) return; // a second click while sending has no effect
-      const parsed = opts.schema.safeParse(values);
+      const formEl = e?.currentTarget ?? null;
+      if (busy.current) return;
+      const payload = { ...values, startedAt: String(started.current) };
+      const parsed = opts.schema.safeParse(payload);
       if (!parsed.success) {
         const errs = fieldErrors(parsed.error);
         setErrors(errs);
-        setStatus(te("count", { count: Object.keys(errs).length }));
-        const first = Object.keys(opts.initial).find((k) => errs[k]);
-        const formEl = (e?.currentTarget as HTMLFormElement | undefined) ?? null;
-        if (first) formEl?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+        const first = Object.keys(errs)[0];
+        formEl?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
         return;
       }
       busy.current = true;
       setErrors({});
       setState("sending");
-      setStatus("");
       try {
         const res = await fetch(opts.endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(values),
+          body: JSON.stringify(payload),
         });
         const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-        if (res.status === 409 && opts.onConflict) {
-          opts.onConflict(body);
-          setState("idle");
-          return;
-        }
         if (res.status === 422 && body.errors) {
           const errs = body.errors as FieldErrors;
           setErrors(errs);
-          setStatus(te("count", { count: Object.keys(errs).length }));
+            setState("idle");
+          return;
+        }
+        if (opts.handle?.(res.status, body)) {
           setState("idle");
           return;
+        }
+        if (res.status === 429) return setState("limited");
+        if (res.status === 400 && body.error === "refused") {
+          started.current = Date.now() - 60_000;
+          return setState("refused");
         }
         if (!res.ok) throw new Error(String(res.status));
         setResult(body as R);
         setState("sent");
-        opts.onSent?.(body as R, parsed.data);
+        opts.onSent?.(body as R);
       } catch {
         setState("failed");
       } finally {
         busy.current = false;
       }
     },
-    [opts, values, te],
+    [opts, values],
   );
 
+  // the summary line follows the live errors, so it clears as fields are fixed
+  const errorCount = Object.keys(errors).length;
+  const status = errorCount ? te("count", { count: errorCount }) : "";
   return { values, set, errors, state, setState, status, result, submit };
 }
 
+type FormLike = { values: Record<string, string>; set: (n: string, v: string) => void; errors: FieldErrors };
+
 type FieldProps = {
-  form: { values: Record<string, string>; set: (n: string, v: string) => void; errors: FieldErrors };
+  form: FormLike;
   name: string;
   label: string;
   hint?: string;
+  optional?: string;
   idPrefix: string;
   full?: boolean;
+  half?: boolean;
+  mono?: boolean;
   as?: "input" | "textarea" | "select";
   children?: ReactNode;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "form" | "name" | "value" | "onChange">;
 
-export function Field({ form, name, label, hint, idPrefix, full, as = "input", children, ...rest }: FieldProps) {
+export function Field({ form, name, label, hint, optional, idPrefix, full, half, mono, as = "input", children, ...rest }: FieldProps) {
   const te = useTranslations("errors");
   const id = `${idPrefix}-${name}`;
   const err = form.errors[name];
-  const describedBy = [hint ? `${id}-hint` : "", `${id}-err`].filter(Boolean).join(" ");
+  const describedBy = [hint ? `${id}-hint` : "", err ? `${id}-err` : ""].filter(Boolean).join(" ") || undefined;
   const common = {
     id,
     name,
@@ -126,31 +138,94 @@ export function Field({ form, name, label, hint, idPrefix, full, as = "input", c
     "aria-describedby": describedBy,
   } as const;
   return (
-    <div className={`field${full ? " field--full" : ""}`}>
-      <label htmlFor={id}>{label}</label>
+    <div className={`field${full ? " field--full" : ""}${half ? " field--half" : ""}`}>
+      <label htmlFor={id}>
+        {label}
+        {rest.required && (
+          <span className="field__req" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
+        {optional && <span className="field__opt"> ({optional})</span>}
+      </label>
+      {as === "textarea" ? (
+        <textarea {...common} required={rest.required} placeholder={rest.placeholder} className="textarea" rows={4} maxLength={4000} onChange={(e) => form.set(name, e.target.value)} />
+      ) : as === "select" ? (
+        <select {...common} className="select" onChange={(e) => form.set(name, e.target.value)}>
+          {children}
+        </select>
+      ) : (
+        <input {...rest} {...common} className={`input${mono ? " input--mono" : ""}`} onChange={(e) => form.set(name, e.target.value)} />
+      )}
       {hint && (
         <span className="field__hint" id={`${id}-hint`}>
           {hint}
         </span>
       )}
-      {as === "textarea" ? (
-        <textarea {...common} rows={4} onChange={(e) => form.set(name, e.target.value)} />
-      ) : as === "select" ? (
-        <select {...common} onChange={(e) => form.set(name, e.target.value)} required={rest.required}>
-          {children}
-        </select>
-      ) : (
-        <input {...rest} {...common} onChange={(e) => form.set(name, e.target.value)} />
+      {err && (
+        <p className="field__error" id={`${id}-err`}>
+          {te(err)}
+        </p>
       )}
-      <p className="field__error" id={`${id}-err`} hidden={!err}>
-        {err ? te(err) : ""}
-      </p>
+    </div>
+  );
+}
+
+export function Segmented({ form, name, legend, options, idPrefix }: { form: FormLike; name: string; legend: string; options: { value: string; label: string }[]; idPrefix: string }) {
+  const te = useTranslations("errors");
+  const err = form.errors[name];
+  return (
+    <fieldset className="field field--full" style={{ border: 0, padding: 0, margin: 0 }} aria-describedby={err ? `${idPrefix}-${name}-err` : undefined}>
+      <legend className="field__label" style={{ marginBottom: 6 }}>
+        {legend}
+      </legend>
+      <div className="segmented" role="radiogroup">
+        {options.map((o) => (
+          <label key={o.value}>
+            <input type="radio" name={name} value={o.value} checked={form.values[name] === o.value} onChange={() => form.set(name, o.value)} />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      {err && (
+        <p className="field__error" id={`${idPrefix}-${name}-err`}>
+          {te(err)}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+export function Checkbox({ form, name, idPrefix, children }: { form: FormLike; name: string; idPrefix: string; children: ReactNode }) {
+  const te = useTranslations("errors");
+  const id = `${idPrefix}-${name}`;
+  const err = form.errors[name];
+  return (
+    <div className="field field--full">
+      <label className="check" htmlFor={id}>
+        <input
+          id={id}
+          name={name}
+          type="checkbox"
+          checked={form.values[name] === "true"}
+          aria-invalid={err ? true : undefined}
+          aria-describedby={err ? `${id}-err` : undefined}
+          onChange={(e) => form.set(name, e.target.checked ? "true" : "")}
+        />
+        <span>{children}</span>
+      </label>
+      {err && (
+        <p className="field__error" id={`${id}-err`}>
+          {te(err)}
+        </p>
+      )}
     </div>
   );
 }
 
 /** The hidden field a bot fills and a person never sees. */
-export function Trap({ form, idPrefix }: { form: FieldProps["form"]; idPrefix: string }) {
+export function Trap({ form, idPrefix }: { form: FormLike; idPrefix: string }) {
   return (
     <div className="trap" aria-hidden="true">
       <label htmlFor={`${idPrefix}-website`}>Website</label>
@@ -159,31 +234,18 @@ export function Trap({ form, idPrefix }: { form: FieldProps["form"]; idPrefix: s
   );
 }
 
-export function SubmitButton({ state, label, sending }: { state: SendState; label: string; sending: string }) {
+export function SubmitButton({ state, label, sending, block }: { state: SendState; label: string; sending: string; block?: boolean }) {
   const busy = state === "sending";
   return (
-    <div className="btn-row">
-      <button className="btn btn--primary" type="submit" aria-busy={busy} aria-disabled={busy} data-state={state}>
-        {busy ? (
-          <>
-            <span className="spinner" aria-hidden="true" />
-            {sending}
-          </>
-        ) : (
-          label
-        )}
-      </button>
-    </div>
-  );
-}
-
-export function FailBox({ text, retry, onRetry }: { text: string; retry: string; onRetry: () => void }) {
-  return (
-    <div className="form-fail form__status" role="alert">
-      <span>{text}</span>
-      <button className="btn btn--secondary" type="button" onClick={onRetry}>
-        {retry}
-      </button>
-    </div>
+    <button className={`btn btn--red${block ? " btn--block" : ""}`} type="submit" aria-disabled={busy} data-state={state}>
+      {busy ? (
+        <>
+          <span className="spinner" aria-hidden="true" />
+          {sending}
+        </>
+      ) : (
+        label
+      )}
+    </button>
   );
 }

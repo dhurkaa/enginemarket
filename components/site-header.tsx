@@ -1,116 +1,137 @@
-import Image from "next/image";
-import { getTranslations } from "next-intl/server";
-import { getMakeCounts } from "@/lib/stock";
+"use client";
 
-/** header.nav, dealt nav-mega: one word opens a full-width panel of link columns and one picture card. */
-export async function SiteHeader() {
-  const t = await getTranslations("nav");
-  const tc = await getTranslations("common");
-  const makes = getMakeCounts().slice(0, 6);
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Logo } from "@/components/brand";
+import { Close, Menu, Search } from "@/components/icons";
+import { useDialog } from "@/components/use-dialog";
+
+export const NAV = [
+  { href: "/engines", key: "engines" },
+  { href: "/sourcing", key: "sourcing" },
+  { href: "/workshops", key: "workshops" },
+  { href: "/standards", key: "standards" },
+  { href: "/delivery", key: "delivery" },
+  { href: "/about", key: "about" },
+  { href: "/contact", key: "contact" },
+] as const;
+
+/** Engine ids in the cart cookie (lib/cart.ts writes it; it holds ids only, so the page can read it). */
+const noSubscribe = () => () => {};
+function readCartCount(): number {
+  const m = document.cookie.match(/(?:^|; )em_cart=([^;]*)/);
+  return m ? decodeURIComponent(m[1]).split(",").filter(Boolean).length : 0;
+}
+
+export function SiteHeader() {
+  const t = useTranslations("nav");
+  const path = usePathname();
+  const header = useRef<HTMLElement>(null);
+  const sentinel = useRef<HTMLSpanElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [menuRef, menu] = useDialog();
+  const hideMenu = menu.hide;
+
+  // read from the cookie in the browser, so cached and static pages still show the right count
+  const cartCount = useSyncExternalStore(noSubscribe, readCartCount, () => 0);
+
+  // the header firms up once the page has moved: an observer on a 1 px marker, not a scroll listener
+  useEffect(() => {
+    const s = sentinel.current;
+    if (!s || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting));
+    io.observe(s);
+    return () => io.disconnect();
+  }, []);
+
+  // a navigation (including the back button) closes the menu
+  useEffect(() => {
+    hideMenu();
+  }, [path, hideMenu]);
+
+  const current = (href: string) => (path === href || path.startsWith(`${href}/`) ? "page" : undefined);
+  const cartLabel = t("cart", { count: cartCount });
+
   return (
-    <header className="nav">
-      <div className="wrap nav__bar">
-        <a className="skip-link" href="#top">
-          {tc("skip")}
-        </a>
-        <a className="nav__logo" href="/">
-          <span className="mark" data-mark="arc" aria-hidden="true" />
-          EngineMarket
-        </a>
-        <nav className="nav__links" aria-label={t("label")}>
-          <div className="nav__item">
-            <a className="nav__link" href="/engines">
-              {t("engines")}{" "}
-              <svg className="chev" viewBox="0 0 12 12" aria-hidden="true">
-                <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+    <>
+      <span ref={sentinel} aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1 }} />
+      <header ref={header} className="site-header" data-scrolled={scrolled}>
+        <div className="wrap site-header__row">
+          <Logo label={t("home")} />
+          <nav className="nav" aria-label={t("main")}>
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href} aria-current={current(n.href)}>
+                {t(n.key)}
+              </a>
+            ))}
+          </nav>
+          <div className="header-actions">
+            <a className="icon-btn" href="/engines#search" aria-label={t("search")}>
+              <Search size={22} />
             </a>
-            <button className="nav__expand" type="button" aria-label={`Show ${t("engines")} links`} aria-expanded="false">
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+            {cartCount > 0 && (
+              <a className="icon-btn cart-btn" href="/cart" aria-label={cartLabel} aria-current={current("/cart")}>
+                <CartIcon />
+                <span className="cart-btn__count tnum" aria-hidden="true">
+                  {cartCount}
+                </span>
+              </a>
+            )}
+            <a className="btn btn--red btn--sm header-cta" href="/contact?type=quote">
+              {t("cta")}
+            </a>
+            <button
+              className="icon-btn menu-button"
+              type="button"
+              aria-expanded={menu.open}
+              aria-controls="menu-sheet"
+              aria-label={t("open")}
+              onClick={(e) => menu.show(e.currentTarget)}
+            >
+              <Menu size={22} />
             </button>
-            <div className="nav__menu">
-              <div className="wrap grid">
-                <div className="menu-col span-3">
-                  <p className="t-label">{t("menuByMake")}</p>
-                  {makes.map((m) => (
-                    <a key={m.make} href={`/engines?make=${encodeURIComponent(m.make)}`}>
-                      {m.make}
-                      <span>{t("menuMakeHint", { count: m.count })}</span>
-                    </a>
-                  ))}
-                </div>
-                <div className="menu-col span-3">
-                  <p className="t-label">{t("menuSearch")}</p>
-                  <a href="/engines">
-                    {t("menuAll")}
-                    <span>{t("menuAllHint")}</span>
-                  </a>
-                  <a href="/#car">
-                    {t("menuCar")}
-                    <span>{t("menuCarHint")}</span>
-                  </a>
-                  <a href="/engines?fuel=diesel">
-                    {t("menuDiesel")}
-                    <span>{t("menuByFuel")}</span>
-                  </a>
-                  <a href="/engines?fuel=petrol">
-                    {t("menuPetrol")}
-                    <span>{t("menuByFuel")}</span>
-                  </a>
-                  <a href="/sourcing">
-                    {t("menuSourcing")}
-                    <span>{t("menuSourcingHint")}</span>
-                  </a>
-                </div>
-                <a className="menu-card span-3 start-10" href="/engines/b58b30b-bmw-3-0-b58-twinpower-turbo-em-0001">
-                  <div className="panel">
-                    <Image className="frame__img" src="/engines/em-0001/3.jpg" alt="" width={640} height={518} sizes="300px" />
-                  </div>
-                  <span className="t-card">{t("menuCardTitle")}</span>
-                  <span className="t-small muted">{t("menuCardLine")}</span>
+          </div>
+        </div>
+
+        <dialog id="menu-sheet" ref={menuRef} className="menu-sheet dialog-anim" aria-label={t("main")}>
+          <div className="wrap">
+            <div className="menu-sheet__head">
+              <Logo label={t("home")} />
+              <button className="icon-btn" type="button" aria-label={t("close")} onClick={menu.hide}>
+                <Close size={22} />
+              </button>
+            </div>
+            <nav aria-label={t("main")}>
+              {NAV.map((n, i) => (
+                <a key={n.href} href={n.href} aria-current={current(n.href)} style={{ ["--i" as string]: i }}>
+                  {t(n.key)}
+                  <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 </a>
-              </div>
+              ))}
+              {cartCount > 0 && (
+                <a href="/cart" aria-current={current("/cart")} style={{ ["--i" as string]: NAV.length }}>
+                  {cartLabel}
+                  <span aria-hidden="true">{String(cartCount).padStart(2, "0")}</span>
+                </a>
+              )}
+            </nav>
+            <div className="menu-sheet__cta" style={{ marginTop: 28, ["--i" as string]: NAV.length + 1 }}>
+              <a className="btn btn--red btn--block" href="/contact?type=quote">
+                {t("cta")}
+              </a>
             </div>
           </div>
-          <div className="nav__item">
-            <a className="nav__link" href="/grades">
-              {t("grades")}
-            </a>
-          </div>
-          <div className="nav__item">
-            <a className="nav__link" href="/delivery">
-              {t("delivery")}
-            </a>
-          </div>
-          <div className="nav__item">
-            <a className="nav__link" href="/sourcing">
-              {t("sourcing")}
-            </a>
-          </div>
-          <div className="nav__item">
-            <a className="nav__link" href="/trade-account">
-              {t("trade")}
-            </a>
-          </div>
-          <div className="nav__item">
-            <a className="nav__link" href="/contact">
-              {t("about")}
-            </a>
-          </div>
-        </nav>
-        <div className="nav__actions">
-          <a className="btn btn--primary" href="/engines">
-            {tc("mainAction")}
-          </a>
-        </div>
-        <button className="nav__toggle" type="button" aria-expanded="false" aria-label={tc("menu")}>
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </button>
-      </div>
-    </header>
+        </dialog>
+      </header>
+    </>
   );
 }
+
+const CartIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <path d="M2.5 3.5h2l1.6 9h9.4l1.5-6.5H5.4" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    <circle cx="7.5" cy="16" r="1.25" fill="currentColor" />
+    <circle cx="14.5" cy="16" r="1.25" fill="currentColor" />
+  </svg>
+);
