@@ -1,0 +1,23 @@
+EngineMarket
+Copyright (c) 2026 EngineMarket. All rights reserved.
+
+This software and its source code, documentation, designs, photographs and other content (together, the
+"Software") are proprietary and confidential.
+
+No licence is granted by making the Software available. Without the prior written permission of the copyright
+holder you may not copy, modify, merge, publish, distribute, sublicense, sell, host, or otherwise make the
+Software or any part of it available to anyone, or use it to operate a service.
+
+Permission, where given, is given in writing for a named party and purpose, and ends as that agreement says.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+Third-party components keep their own licences:
+- npm packages listed in package.json, under the licences in their packages;
+- the Manrope, Geist and Geist Mono typefaces in app/fonts, under the SIL Open Font License 1.1 (texts beside them).
+
+Note for the owner: "EngineMarket" above is the product name. Replace it with the registered name of the
+company that owns the software once that is confirmed (see LAUNCH_CHECKLIST.md, company identity), and have a
+lawyer review this text before the repository is shared with a third party.
