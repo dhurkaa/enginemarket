@@ -1,0 +1,14 @@
+.next/
+node_modules/
+.data/
+test-results/
+playwright-report/
+backups/
+public/
+media/
+data/
+docs/screenshots/
+package-lock.json
+next-env.d.ts
+*.md
+app/fonts/

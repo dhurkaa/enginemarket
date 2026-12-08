@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "db:setup": "node scripts/db.mjs setup",
@@ -20,7 +20,9 @@
     "media:build": "node scripts/media-build.mjs",
     "db:backup": "node scripts/backup.mjs",
     "db:restore": "node scripts/backup.mjs restore",
-    "media:cutouts": "node scripts/cutouts.mjs"
+    "media:cutouts": "node scripts/cutouts.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",
@@ -45,6 +47,7 @@
     "axe-core": "^4.14.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "prettier": "3.10.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.1"
