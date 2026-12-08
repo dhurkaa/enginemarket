@@ -4,15 +4,16 @@ import { getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
 import { getFacets, queryPublicStock } from "@/lib/inventory/repo";
 import { brandGroups, many, TYPE_GROUPS, TYPE_KEYS, typeCounts, type TypeKey } from "@/lib/inventory/groups";
-import { SORT_KEYS, type ListingKind, type SortKey } from "@/lib/inventory/types";
-import { formatEur } from "@/lib/format";
+import { FUELS, SORT_KEYS, type Fuel, type ListingKind, type SortKey } from "@/lib/inventory/types";
+import { summarise } from "@/lib/inventory/summary";
 import { carById, carName, carYears, matchCars } from "@/lib/inventory/cars";
 import { carResultsHref, withStock } from "@/lib/inventory/car-stock";
 import { JsonLd, breadcrumbLd } from "@/components/json-ld";
 import { Chevron, Close } from "@/components/icons";
-import { EngineCard } from "@/components/site-ui";
+import { EngineCard } from "@/components/engine-card";
+import { ShortlistStrip } from "@/components/shortlist";
 import { Finder } from "@/components/finder";
-import { CatalogFilters, CatalogProvider, LiveLink, ResultsRegion, SortControl } from "@/components/catalog-live";
+import { CatalogFilters, CatalogProvider, LiveLink, ResultsRegion, SortControl, ViewToggle, type FilterGroup } from "@/components/catalog-live";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,9 @@ function readQuery(p: Params) {
     car: one("car").slice(0, 120),
     brands: many(p.brand).slice(0, 12),
     types: many(p.type).filter((t): t is TypeKey => TYPE_KEYS.includes(t as TypeKey)),
+    fuels: many(p.fuel).filter((f): f is Fuel => FUELS.includes(f as Fuel)),
+    stock: many(p.stock).includes("in_stock"),
+    view: one("view") === "list" ? ("list" as const) : ("grid" as const),
     sort: SORT_KEYS.includes(sort) ? sort : ("relevance" as SortKey),
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
@@ -41,7 +45,10 @@ function toHref(q: Query, next: Partial<Query> = {}) {
   if (v.q && v.car) out.set("car", v.car);
   v.brands.forEach((b) => out.append("brand", b));
   v.types.forEach((t) => out.append("type", t));
+  v.fuels.forEach((f) => out.append("fuel", f));
+  if (v.stock) out.set("stock", "in_stock");
   if (v.sort !== "relevance") out.set("sort", v.sort);
+  if (v.view === "list") out.set("view", "list");
   if (v.page > 1) out.set("page", String(v.page));
   const s = out.toString();
   return s ? `/engines?${s}` : "/engines";
@@ -51,7 +58,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const t = await getTranslations("catalog");
   const q = readQuery(await searchParams);
   const title = q.q ? t("titleSearch", { q: q.q }) : t("title");
-  const filtered = Boolean(q.q || q.brands.length || q.types.length || q.page > 1);
+  const filtered = Boolean(q.q || q.brands.length || q.types.length || q.fuels.length || q.stock || q.view === "list" || q.page > 1);
   return {
     title,
     description: t("description"),
@@ -63,7 +70,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function CatalogPage({ searchParams }: Props) {
   const t = await getTranslations("catalog");
-  const tk = await getTranslations("kind");
+  const ts = await getTranslations("specs");
+  const tl = await getTranslations("shortlist");
   const q = readQuery(await searchParams);
   const facets = await getFacets();
   const brands = brandGroups(facets.makes);
@@ -75,6 +83,8 @@ export default async function CatalogPage({ searchParams }: Props) {
     q: q.q || undefined,
     makes: q.brands.length ? (makes.length ? makes : ["—"]) : undefined,
     kinds: kinds.length ? kinds : undefined,
+    fuels: q.fuels.length ? q.fuels : undefined,
+    availability: q.stock ? "in_stock" : undefined,
     sort: q.sort,
     page: q.page,
   });
@@ -91,6 +101,25 @@ export default async function CatalogPage({ searchParams }: Props) {
     ...(q.q ? [{ label: car ? carName(car.car) : t("searchChip", { q: q.q }), href: toHref(q, { q: "", car: "" }) }] : []),
     ...q.brands.map((b) => ({ label: brands.find((g) => g.key === b)?.label ?? b, href: toHref(q, { brands: q.brands.filter((x) => x !== b) }) })),
     ...q.types.map((k) => ({ label: typeLabel(k), href: toHref(q, { types: q.types.filter((x) => x !== k) }) })),
+    ...q.fuels.map((f) => ({ label: ts(`fuel.${f}`), href: toHref(q, { fuels: q.fuels.filter((x) => x !== f) }) })),
+    ...(q.stock ? [{ label: t("inStock"), href: toHref(q, { stock: false }) }] : []),
+  ];
+
+  // A filter is offered only when it splits the stock: a group with one possible answer is noise.
+  const splits = (n: number) => n > 0 && n < facets.total;
+  const groups: FilterGroup[] = [
+    { name: "brand", legend: t("manufacturer"), options: brands.map((b) => ({ value: b.key, label: b.label, count: b.count })) },
+    {
+      name: "type",
+      legend: t("productType"),
+      options: TYPE_KEYS.filter((k) => types[k] > 0 || q.types.includes(k)).map((k) => ({ value: k, label: typeLabel(k), count: types[k] })),
+    },
+    ...(facets.fuels.length > 1 || q.fuels.length
+      ? [{ name: "fuel", legend: t("fuelTitle"), options: facets.fuels.map((f) => ({ value: f.value, label: ts(`fuel.${f.value}`), count: f.count })) }]
+      : []),
+    ...(splits(facets.inStock) || q.stock
+      ? [{ name: "stock", legend: t("availabilityTitle"), options: [{ value: "in_stock", label: t("inStock"), count: facets.inStock }] }]
+      : []),
   ];
 
   return (
@@ -109,18 +138,22 @@ export default async function CatalogPage({ searchParams }: Props) {
           <p className="lead" data-seq style={{ ["--d" as string]: "240ms" }}>
             {t("lead")}
           </p>
+          <p className="page-head__meta label" data-seq="fade" style={{ ["--d" as string]: "280ms" }}>
+            {t("summary", { count: facets.total, makers: brands.map((b) => b.label.split(" / ")[0]).join(" · ") })}
+          </p>
           <div id="search" data-seq style={{ ["--d" as string]: "320ms", marginTop: 10, maxWidth: 710 }}>
-            <Finder id="catalog-q" variant="dark" defaultValue={car ? carName(car.car) : q.q} keep={{ brand: q.brands, type: q.types }} />
+            <Finder
+              id="catalog-q"
+              variant="dark"
+              defaultValue={car ? carName(car.car) : q.q}
+              keep={{ brand: q.brands, type: q.types, fuel: q.fuels, stock: q.stock ? ["in_stock"] : [], view: q.view === "list" ? ["list"] : [] }}
+            />
           </div>
         </header>
 
         <CatalogProvider>
           <div className="catalog">
-            <CatalogFilters
-              total={page.total}
-              brandOptions={brands.map((b) => ({ value: b.key, label: b.label }))}
-              typeOptions={TYPE_KEYS.filter((k) => types[k] > 0 || q.types.includes(k)).map((k) => ({ value: k, label: typeLabel(k) }))}
-            />
+            <CatalogFilters total={page.total} groups={groups} />
 
             <ResultsRegion labelledBy="results-h">
               {car && (
@@ -162,7 +195,10 @@ export default async function CatalogPage({ searchParams }: Props) {
                 <p id="results-h" role="status" className="tnum">
                   {page.total === 0 && cars.length > 0 ? t("carsMatch", { count: cars.length }) : t("results", { count: page.total })}
                 </p>
-                <SortControl value={q.sort} options={sorts.map((s) => ({ value: s, label: t(`sorts.${s}`) }))} />
+                <div className="results-bar__tools">
+                  <ViewToggle value={q.view} />
+                  <SortControl value={q.sort} options={sorts.map((s) => ({ value: s, label: t(`sorts.${s}`) }))} />
+                </div>
               </div>
 
               {active.length > 0 && (
@@ -194,17 +230,10 @@ export default async function CatalogPage({ searchParams }: Props) {
               ) : (
                 <>
                   <h2 className="sr-only">{t("listTitle")}</h2>
-                  <ul className="cards">
+                  <ul className={`cards${q.view === "list" ? " cards--list" : ""}`}>
                     {page.items.map((e, i) => (
-                      <li key={e.id} style={{ display: "grid" }} data-reveal>
-                        <EngineCard
-                          e={e}
-                          kindLabel={e.listingKind.value ? tk(e.listingKind.value) : null}
-                          familyLabel={(series) => t("family", { family: series })}
-                          noPhotoLabel={t("noPhoto")}
-                          priceLabel={e.price ? formatEur(e.price.amountEur) : null}
-                          eager={i < 3}
-                        />
+                      <li key={e.id} data-reveal>
+                        <EngineCard s={summarise(e)} eager={i < 3} />
                       </li>
                     ))}
                   </ul>
@@ -229,6 +258,7 @@ export default async function CatalogPage({ searchParams }: Props) {
             </ResultsRegion>
           </div>
         </CatalogProvider>
+        <ShortlistStrip list="recent" title={tl("recentTitle")} />
       </div>
     </main>
   );

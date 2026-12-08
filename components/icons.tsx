@@ -78,3 +78,26 @@ export const Chevron = ({ size = 12 }: P) => (
   </svg>
 );
 
+
+export const Bookmark = ({ size = 18, filled = false }: P & { filled?: boolean }) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill={filled ? "currentColor" : "none"} aria-hidden="true">
+    <path d="M5.5 3h9a.5.5 0 0 1 .5.5V17l-5-3.4L5 17V3.5a.5.5 0 0 1 .5-.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+  </svg>
+);
+export const Compare = ({ size = 18 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <rect x="2.75" y="4" width="5.5" height="12" rx="1" stroke="currentColor" strokeWidth="1.5" />
+    <rect x="11.75" y="4" width="5.5" height="12" rx="1" stroke="currentColor" strokeWidth="1.5" />
+  </svg>
+);
+export const Printer = ({ size = 18 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <path d="M6 7V3h8v4M6 14H3.5V8a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v6H14" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    <rect x="6" y="11.5" width="8" height="5.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+  </svg>
+);
+export const Plus = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);

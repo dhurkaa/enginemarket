@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Close, Filter } from "@/components/icons";
+import { Close, Filter, Grid, Rows } from "@/components/icons";
 import { useDialog } from "@/components/use-dialog";
 
 type Ctx = { pending: boolean; go: (href: string, opts?: { toResults?: boolean }) => void };
@@ -49,105 +49,90 @@ export function LiveLink({ href, toResults, children, ...rest }: React.AnchorHTM
   );
 }
 
-export type FilterOption = { value: string; label: string };
+export type FilterOption = { value: string; label: string; count?: number };
+/** One group of tick boxes. `name` is the URL parameter. */
+export type FilterGroup = { name: string; legend: string; options: FilterOption[] };
+type Chosen = Record<string, string[]>;
 
-function buildHref(params: URLSearchParams, brands: string[], types: string[]) {
+/** Parameters that are not filters and survive a filter change. */
+const KEEP = ["q", "sort", "view"];
+
+function buildHref(params: URLSearchParams, groups: FilterGroup[], chosen: Chosen) {
   const next = new URLSearchParams();
-  const q = params.get("q");
-  const sort = params.get("sort");
-  const car = params.get("car");
-  if (q) next.set("q", q);
-  if (q && car) next.set("car", car);
-  brands.forEach((b) => next.append("brand", b));
-  types.forEach((t) => next.append("type", t));
-  if (sort) next.set("sort", sort);
+  for (const k of KEEP) {
+    const v = params.get(k);
+    if (v) next.set(k, v);
+  }
+  if (next.get("q") && params.get("car")) next.set("car", params.get("car")!);
+  for (const g of groups) (chosen[g.name] ?? []).forEach((v) => next.append(g.name, v));
   const s = next.toString();
   return s ? `/engines?${s}` : "/engines";
 }
 
-function Fieldsets({
-  idPrefix,
-  brandOptions,
-  typeOptions,
-  brands,
-  types,
-  onChange,
-}: {
-  idPrefix: string;
-  brandOptions: FilterOption[];
-  typeOptions: FilterOption[];
-  brands: string[];
-  types: string[];
-  onChange: (name: "brand" | "type", value: string, on: boolean) => void;
-}) {
-  const t = useTranslations("catalog");
-  const group = (name: "brand" | "type", legend: string, opts: FilterOption[], selected: string[]) => (
-    <fieldset>
-      <legend>{legend}</legend>
-      {opts.map((o) => (
-        <label key={o.value} className="check" htmlFor={`${idPrefix}-${name}-${o.value}`}>
-          <input
-            id={`${idPrefix}-${name}-${o.value}`}
-            type="checkbox"
-            name={name}
-            value={o.value}
-            checked={selected.includes(o.value)}
-            onChange={(e) => onChange(name, o.value, e.target.checked)}
-          />
-          {o.label}
-        </label>
-      ))}
-    </fieldset>
-  );
+const readChosen = (params: URLSearchParams, groups: FilterGroup[]): Chosen => Object.fromEntries(groups.map((g) => [g.name, params.getAll(g.name)]));
+const toggled = (c: Chosen, name: string, v: string, on: boolean): Chosen => ({ ...c, [name]: on ? [...new Set([...(c[name] ?? []), v])] : (c[name] ?? []).filter((x) => x !== v) });
+
+function Fieldsets({ idPrefix, groups, chosen, onChange }: { idPrefix: string; groups: FilterGroup[]; chosen: Chosen; onChange: (name: string, value: string, on: boolean) => void }) {
   return (
     <>
-      {group("brand", t("manufacturer"), brandOptions, brands)}
-      {group("type", t("productType"), typeOptions, types)}
+      {groups.map((g) => (
+        <fieldset key={g.name}>
+          <legend>{g.legend}</legend>
+          {g.options.map((o) => (
+            <label key={o.value} className="check" htmlFor={`${idPrefix}-${g.name}-${o.value}`}>
+              <input
+                id={`${idPrefix}-${g.name}-${o.value}`}
+                type="checkbox"
+                name={g.name}
+                value={o.value}
+                checked={(chosen[g.name] ?? []).includes(o.value)}
+                onChange={(e) => onChange(g.name, o.value, e.target.checked)}
+              />
+              {o.label}
+              {o.count != null && (
+                <small className="data" aria-hidden="true">
+                  {o.count}
+                </small>
+              )}
+            </label>
+          ))}
+        </fieldset>
+      ))}
     </>
   );
 }
 
-export function CatalogFilters({ brandOptions, typeOptions, total }: { brandOptions: FilterOption[]; typeOptions: FilterOption[]; total: number }) {
+export function CatalogFilters({ groups, total }: { groups: FilterGroup[]; total: number }) {
   const t = useTranslations("catalog");
   const params = useSearchParams();
   const { go, pending } = useContext(CatalogCtx);
-  const urlBrands = params.getAll("brand");
-  const urlTypes = params.getAll("type");
-  const key = `${urlBrands.join(",")}|${urlTypes.join(",")}`;
+  const url = readChosen(params, groups);
+  const key = JSON.stringify(url);
 
-  const [brands, setBrands] = useState(urlBrands);
-  const [types, setTypes] = useState(urlTypes);
-  const [dBrands, setDBrands] = useState(urlBrands);
-  const [dTypes, setDTypes] = useState(urlTypes);
+  const [chosen, setChosen] = useState(url);
+  const [inDrawer, setInDrawer] = useState(url);
   const [synced, setSynced] = useState(key);
   if (synced !== key) {
     setSynced(key);
-    setBrands(urlBrands);
-    setTypes(urlTypes);
+    setChosen(url);
   }
   const [drawerRef, drawer] = useDialog();
-
-  const toggle = (list: string[], v: string, on: boolean) => (on ? [...new Set([...list, v])] : list.filter((x) => x !== v));
-  const count = urlBrands.length + urlTypes.length;
+  const count = Object.values(url).reduce((n, v) => n + v.length, 0);
+  const none: Chosen = {};
 
   return (
     <>
       <form className="filters filters--side" action="/engines" method="get" aria-labelledby="filters-h">
         <h2 id="filters-h">{t("filterTitle")}</h2>
-        {params.get("q") && <input type="hidden" name="q" value={params.get("q") ?? ""} />}
-        {params.get("sort") && <input type="hidden" name="sort" value={params.get("sort") ?? ""} />}
+        {KEEP.map((k) => params.get(k) && <input key={k} type="hidden" name={k} value={params.get(k) ?? ""} />)}
         <Fieldsets
           idPrefix="f"
-          brandOptions={brandOptions}
-          typeOptions={typeOptions}
-          brands={brands}
-          types={types}
+          groups={groups}
+          chosen={chosen}
           onChange={(name, v, on) => {
-            const nb = name === "brand" ? toggle(brands, v, on) : brands;
-            const nt = name === "type" ? toggle(types, v, on) : types;
-            setBrands(nb);
-            setTypes(nt);
-            go(buildHref(params, nb, nt));
+            const next = toggled(chosen, name, v, on);
+            setChosen(next);
+            go(buildHref(params, groups, next));
           }}
         />
         <div className="filters__actions">
@@ -156,7 +141,7 @@ export function CatalogFilters({ brandOptions, typeOptions, total }: { brandOpti
               {t("apply")}
             </button>
           </noscript>
-          <LiveLink className="btn btn--outline btn--sm" href={buildHref(params, [], [])}>
+          <LiveLink className="btn btn--outline btn--sm" href={buildHref(params, groups, none)}>
             {t("reset")}
           </LiveLink>
         </div>
@@ -169,8 +154,7 @@ export function CatalogFilters({ brandOptions, typeOptions, total }: { brandOpti
           aria-haspopup="dialog"
           aria-controls="filters-drawer"
           onClick={(e) => {
-            setDBrands(urlBrands);
-            setDTypes(urlTypes);
+            setInDrawer(url);
             drawer.show(e.currentTarget);
           }}
         >
@@ -189,31 +173,17 @@ export function CatalogFilters({ brandOptions, typeOptions, total }: { brandOpti
             </button>
           </div>
           <div className="drawer__body filters">
-            <Fieldsets
-              idPrefix="d"
-              brandOptions={brandOptions}
-              typeOptions={typeOptions}
-              brands={dBrands}
-              types={dTypes}
-              onChange={(name, v, on) => (name === "brand" ? setDBrands((b) => toggle(b, v, on)) : setDTypes((x) => toggle(x, v, on)))}
-            />
+            <Fieldsets idPrefix="d" groups={groups} chosen={inDrawer} onChange={(name, v, on) => setInDrawer((c) => toggled(c, name, v, on))} />
           </div>
           <div className="drawer__foot">
-            <button
-              type="button"
-              className="btn btn--outline"
-              onClick={() => {
-                setDBrands([]);
-                setDTypes([]);
-              }}
-            >
+            <button type="button" className="btn btn--outline" onClick={() => setInDrawer(none)}>
               {t("reset")}
             </button>
             <button
               type="button"
               className="btn btn--red"
               onClick={() => {
-                go(buildHref(params, dBrands, dTypes), { toResults: true });
+                go(buildHref(params, groups, inDrawer), { toResults: true });
                 drawer.hide();
               }}
             >
@@ -229,6 +199,29 @@ export function CatalogFilters({ brandOptions, typeOptions, total }: { brandOpti
   );
 }
 
+/** Grid or list. The choice is part of the address, so a shared link opens the same view. */
+export function ViewToggle({ value }: { value: "grid" | "list" }) {
+  const t = useTranslations("catalog");
+  const params = useSearchParams();
+  const href = (v: "grid" | "list") => {
+    const next = new URLSearchParams(params.toString());
+    if (v === "list") next.set("view", "list");
+    else next.delete("view");
+    const s = next.toString();
+    return s ? `/engines?${s}` : "/engines";
+  };
+  return (
+    <div className="view-toggle" role="group" aria-label={t("view")}>
+      <LiveLink href={href("grid")} aria-current={value === "grid" ? "true" : undefined} aria-label={t("viewGrid")} title={t("viewGrid")}>
+        <Grid size={18} />
+      </LiveLink>
+      <LiveLink href={href("list")} aria-current={value === "list" ? "true" : undefined} aria-label={t("viewList")} title={t("viewList")}>
+        <Rows size={18} />
+      </LiveLink>
+    </div>
+  );
+}
+
 export function SortControl({ options, value }: { options: FilterOption[]; value: string }) {
   const t = useTranslations("catalog");
   const params = useSearchParams();
@@ -241,13 +234,11 @@ export function SortControl({ options, value }: { options: FilterOption[]; value
   }
   return (
     <form className="sort" action="/engines" method="get">
-      {params.get("q") && <input type="hidden" name="q" value={params.get("q") ?? ""} />}
-      {params.getAll("brand").map((b) => (
-        <input key={b} type="hidden" name="brand" value={b} />
-      ))}
-      {params.getAll("type").map((k) => (
-        <input key={k} type="hidden" name="type" value={k} />
-      ))}
+      {[...params.entries()]
+        .filter(([k]) => k !== "sort" && k !== "page")
+        .map(([k, v]) => (
+          <input key={`${k}=${v}`} type="hidden" name={k} value={v} />
+        ))}
       <label htmlFor="sort">{t("sort")}</label>
       <span className="select-wrap">
         <select

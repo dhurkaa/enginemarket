@@ -193,6 +193,7 @@ export interface StockQuery {
   make?: string;
   makes?: string[];
   fuel?: Fuel;
+  fuels?: Fuel[];
   kind?: ListingKind;
   kinds?: ListingKind[];
   availability?: "in_stock";
@@ -214,4 +215,5 @@ export interface Facets {
   kinds: { value: ListingKind; count: number }[];
   hasPrices: boolean;
   total: number;
+  inStock: number;
 }

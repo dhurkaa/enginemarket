@@ -166,10 +166,11 @@ test.describe("Home", () => {
 
   test("the hero buttons go to the inventory and to sourcing", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Explore inventory" }).click();
+    const hero = page.locator(".home-hero");
+    await hero.getByRole("link", { name: "Explore inventory" }).click();
     await expect(page).toHaveURL(/\/engines$/);
     await page.goBack();
-    await page.getByRole("link", { name: "Request sourcing" }).click();
+    await hero.getByRole("link", { name: "Request sourcing" }).click();
     await expect(page).toHaveURL(/\/sourcing$/);
   });
 });
@@ -182,7 +183,7 @@ test.describe("Inventory", () => {
     const list = await cards(page);
     expect(list.length).toBe(api.total);
     expect(list.every((c) => c.code && c.maker && c.kind)).toBe(true);
-    await expect(page.locator("ul.cards img")).toHaveCount(api.total);
+    await expect(page.locator("#results ul.cards img")).toHaveCount(api.total);
   });
 
   test("a manufacturer filter applies on tick, lives in the URL and comes off with its chip", async ({ page, request }) => {
@@ -258,7 +259,7 @@ test.describe("Inventory", () => {
 
   test("the whole card opens the listing", async ({ page }) => {
     await page.goto(`/engines?q=${B58.code}`);
-    const photo = await page.locator("ul.cards > li").first().locator(".card__media").boundingBox();
+    const photo = await page.locator("#results ul.cards > li").first().locator(".card__media").boundingBox();
     await page.mouse.click(photo!.x + photo!.width / 2, photo!.y + photo!.height / 2);
     await expect(page).toHaveURL(new RegExp(`${B58.path}$`));
   });
@@ -274,7 +275,7 @@ test.describe("Inventory without JavaScript", () => {
 
   test("filters, sort and search still work as plain forms", async ({ page }) => {
     await page.goto("/engines");
-    await expect(page.locator("ul.cards > li").first()).toBeVisible();
+    await expect(page.locator("#results ul.cards > li").first()).toBeVisible();
     const apply = page.getByRole("button", { name: "Apply filters" });
     await expect(apply).toBeVisible();
     await page.getByRole("checkbox", { name: "BMW / BMW Group" }).check();
@@ -315,8 +316,8 @@ test.describe("Engine page", () => {
       "Product type": "Engine assembly",
       Mileage: "0 km",
       Condition: "New",
-      Availability: "Enquire for current stock",
     });
+    await expect(page.locator(".offer .status")).toHaveText("Enquire for current stock");
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(crumbs.getByRole("link", { name: "Engines" })).toHaveAttribute("href", "/engines");
     await crumbs.getByRole("link", { name: "BMW" }).click();
@@ -667,7 +668,8 @@ test.describe("Phone, 375 px", () => {
     const sheet = page.getByRole("dialog", { name: "Main" });
     await expect(sheet).toBeVisible();
     await expect(open).toHaveAttribute("aria-expanded", "true");
-    await expect(sheet.getByRole("link")).toHaveCount(1 + PAGES.length + 1);
+    // logo, the pages, Saved engines, and the quote button
+    await expect(sheet.getByRole("link")).toHaveCount(1 + PAGES.length + 2);
     await expect(sheet.getByRole("link", { name: /^Delivery/ })).toHaveAttribute("aria-current", "page");
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();

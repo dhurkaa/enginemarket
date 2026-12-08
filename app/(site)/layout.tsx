@@ -2,10 +2,12 @@ import { site } from "@/config/site";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { JsonLd } from "@/components/json-ld";
+import { CompareTray } from "@/components/shortlist";
 import "../site.css";
 import "../motion.css";
 import "../components.css";
 import "../commerce.css";
+import "../storefront.css";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,6 +27,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </div>
       <SiteFooter />
+      <CompareTray />
     </>
   );
 }

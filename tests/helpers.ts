@@ -55,7 +55,7 @@ export async function nextLeadPost(page: Page, act: () => Promise<void>): Promis
 
 export async function cards(page: Page) {
   await page.waitForLoadState("domcontentloaded");
-  const items = page.locator("ul.cards > li");
+  const items = page.locator("#results ul.cards > li");
   const n = await items.count();
   const out: { maker: string; code: string; kind: string }[] = [];
   for (let i = 0; i < n; i++) {

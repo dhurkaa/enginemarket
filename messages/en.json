@@ -20,7 +20,9 @@
   "cta": "Request a quote",
   "open": "Open menu",
   "close": "Close menu",
-  "cart": "{count, plural, one {Cart, # engine} other {Cart, # engines}}"
+  "cart": "{count, plural, one {Cart, # engine} other {Cart, # engines}}",
+  "saved": "{count, plural, =0 {Saved engines} one {Saved engines, # listing} other {Saved engines, # listings}}",
+  "savedMenu": "Saved engines"
  },
  "footer": {
   "tagline": "Engines, components and sourcing",
@@ -56,14 +58,62 @@
    "note": "Studio renders made from our photographs of these three engines. Each listing shows the original photographs.",
    "view": "View the listing"
   },
-  "byCar": "Or by car"
+  "byCar": "Or by car",
+  "finder": {
+   "title": "Know the car, not the code?",
+   "body": "Pick the car. We show the engine it was built with at the factory and what we hold for it.",
+   "confirm": "Versions differ by year, output and software. Send the VIN with your request and we confirm the exact engine before you order.",
+   "make": "Make",
+   "series": "Series",
+   "model": "Model",
+   "otherModels": "Other models",
+   "builtWith": "built with the {family}",
+   "listings": "{count, plural, one {# listing} other {# listings}}",
+   "source": "Ask us to source it"
+  },
+  "proof": {
+   "title": "Every value says where it comes from.",
+   "body": "A listing shows what we checked on the unit itself, what the supplier states and what the manufacturer publishes for the engine type. Each value is marked as one of the three. Anything still being checked stays off the page until it is confirmed.",
+   "example": "From the listing for {label}",
+   "verified": "verified on the unit",
+   "cta": "How we describe condition",
+   "open": "Open the listing"
+  },
+  "services": {
+   "title": "Beyond the stock list",
+   "caption": "BMW engine blocks on pallets",
+   "sourcing": {
+    "title": "Engine sourcing",
+    "line": "Tell us the engine code or the vehicle. We look for the engine or component through our sourcing network.",
+    "cta": "Request sourcing"
+   },
+   "trade": {
+    "title": "Trade accounts",
+    "line": "Trade supply for workshops and resellers. Every application is reviewed by hand and answered in writing.",
+    "cta": "Enquire about a trade account"
+   },
+   "delivery": {
+    "title": "Delivery across Europe",
+    "line": "We price the route with the carrier and reply with the cost, lead time and packaging. Nothing is quoted until it is confirmed.",
+    "cta": "Ask about delivery"
+   }
+  },
+  "faq": {
+   "more": "Grading and inspection"
+  },
+  "closing": {
+   "title": "Start with the code, or the car.",
+   "line": "Search the stock by engine code or by model. If it is not listed, tell us what you need and we look for it.",
+   "search": "Search the inventory",
+   "source": "Tell us what you need"
+  }
  },
  "catalog": {
   "title": "Engine inventory",
   "titleSearch": "“{q}” in the engine inventory",
-  "description": "Engine assemblies and components by engine code, with real photographs for every listing. Filter by manufacturer and product type.",
+  "description": "Engine assemblies and components by engine code, with real photographs for every listing. Filter by manufacturer, product type and fuel.",
   "h1": "Engine inventory",
-  "lead": "Search by engine code or by your car, with real photos for every listing.",
+  "lead": "Search by engine code or by your car. Every listing shows our own photographs and says where each value comes from.",
   "searchLabel": "Search by engine code",
   "searchHint": "Engine code or car, e.g. 340i",
   "search": "Search",
@@ -114,7 +164,23 @@
   "carEngine": "built with the {family}",
   "carCount": "{count, plural, one {# listing} other {# listings}}",
   "carSource": "Ask us to source it",
-  "carsMatch": "{count, plural, one {# car matches} other {# cars match}}, pick yours"
+  "carsMatch": "{count, plural, one {# car matches} other {# cars match}}, pick yours",
+  "priceOnRequest": "Price on request",
+  "stock": {
+   "available": "In stock",
+   "on_request": "Stock on request",
+   "reserved": "Reserved",
+   "sold": "Sold",
+   "unavailable": "Not available"
+  },
+  "fuelTitle": "Fuel",
+  "availabilityTitle": "Availability",
+  "inStock": "In stock now",
+  "view": "View",
+  "viewGrid": "Grid",
+  "viewList": "List",
+  "summary": "{count, plural, one {# listing} other {# listings}} from {makers}",
+  "allOnRequest": "Price and stock on request"
  },
  "pdp": {
   "engines": "Engines",
@@ -169,7 +235,21 @@
    "newTab": "(opens in a new tab)",
    "researched": "Researched December 2026. If a source disagrees with your car's documents, the documents win: tell us and we correct this page.",
    "partsNote": "This listing is parts for the {name}, not a complete engine. The figures above describe the engine they belong to. Tell us what you are building and we confirm which parts suit it."
-  }
+  },
+  "priceOnRequest": "Price on request",
+  "inclVat": "incl. VAT",
+  "print": "Print spec sheet",
+  "thisUnit": "This unit",
+  "sku": "SKU",
+  "legend": "Values without a note are verified on this unit. A note names the source of the others. The section below describes the engine type, not this unit.",
+  "assure": {
+   "delivery": "Ships from {country}. Delivery is priced per order with the carrier.",
+   "fit": "The fit for your vehicle is confirmed against the VIN before dispatch.",
+   "written": "What is included, the checks done and any cover are confirmed in writing with your quote."
+  },
+  "related": "Related listings",
+  "relatedAll": "All {maker} listings",
+  "printedFrom": "Specification sheet · {url}"
  },
  "gallery": {
   "label": "Photos of {title}",
@@ -604,8 +684,8 @@
   "waitDelivery": "We price delivery to this country by hand and confirm it before you pay.",
   "waitVat": "For a business outside Slovakia with a VAT ID, we confirm the VAT treatment before you pay.",
   "someGone": "{count, plural, one {One engine in your cart} other {# engines in your cart}} can no longer be ordered and {count, plural, one {is} other {are}} not included.",
-    "changed": "A price or availability changed while you were checking out, so nothing was ordered or charged.",
-    "changedReload": "See the current total"
+  "changed": "A price or availability changed while you were checking out, so nothing was ordered or charged.",
+  "changedReload": "See the current total"
  },
  "order": {
   "eyebrow": "Your order",
@@ -746,5 +826,49 @@
     "Buyers can take their review down at any time."
    ]
   }
+ },
+ "shortlist": {
+  "save": "Save {label}",
+  "unsave": "Remove {label} from saved",
+  "saveShort": "Save",
+  "savedShort": "Saved",
+  "compare": "Add {label} to the comparison",
+  "uncompare": "Remove {label} from the comparison",
+  "compareShort": "Compare",
+  "comparingShort": "In comparison",
+  "compareFullShort": "Comparison full",
+  "compareFull": "The comparison holds {max} listings. Remove one first.",
+  "trayLabel": "Comparison",
+  "trayCount": "Compare {count} of {max}",
+  "clear": "Clear",
+  "compareNow": "Compare",
+  "addOneMore": "Add one more",
+  "recentTitle": "Recently viewed",
+  "savedTitle": "Saved engines",
+  "savedAll": "All saved engines",
+  "savedCount": "{count, plural, one {# saved listing} other {# saved listings}}",
+  "clearSaved": "Remove all",
+  "loading": "Loading your saved engines",
+  "error": "Your saved engines could not be loaded. Try again in a moment.",
+  "savedLink": "{count, plural, =0 {Saved engines} one {Saved engines, # listing} other {Saved engines, # listings}}",
+  "savedMeta": "Saved engines",
+  "savedLead": "Kept in this browser, on this device. No account needed, and nothing is stored with us.",
+  "savedEmptyTitle": "Nothing saved yet.",
+  "savedEmptyLine": "Use the bookmark on any listing to keep it here while you compare options or wait for a quote.",
+  "savedBrowse": "Explore inventory",
+  "compareMeta": "Compare engines",
+  "compareH1": "Compare",
+  "compareLead": "Side by side, with the source of every value. Differences are marked.",
+  "compareEmptyTitle": "Choose two or three listings to compare.",
+  "compareEmptyLine": "Use the compare button on any listing in the inventory.",
+  "unit": "This unit",
+  "family": "Engine family, published figures",
+  "familyNote": "Published figures for the engine type, not measurements of these units.",
+  "remove": "Remove",
+  "quote": "Request a quote",
+  "openListing": "Open listing",
+  "differs": "differs",
+  "notStated": "Not stated",
+  "photo": "Photograph"
  }
 }

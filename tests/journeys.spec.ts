@@ -168,7 +168,7 @@ test.describe.serial("Direct ordering", () => {
   test("a buyer pays by card in the sandbox; the signed webhook marks the order paid and the engine sold", async ({ page }) => {
     await ownAddress(page);
     await page.goto(CARD.path);
-    await expect(page.locator(".pdp dl.spec")).toContainText("€9,840");
+    await expect(page.locator(".offer__price")).toContainText("€9,840");
     await page.getByRole("button", { name: "Add to cart" }).click();
     await expect(page).toHaveURL(/\/cart$/);
     await expect(page.getByRole("banner").getByRole("link", { name: "Cart, 1 engine" })).toBeVisible();
@@ -191,7 +191,7 @@ test.describe.serial("Direct ordering", () => {
     await expect(page.locator(".summary__total")).toContainText("€9,960");
 
     await page.goto(CARD.path);
-    await expect(page.locator(".pdp dl.spec")).toContainText("Sold");
+    await expect(page.locator(".offer .status")).toHaveText("Sold");
     await expect(page.getByRole("button", { name: "Add to cart" })).toHaveCount(0);
   });
 

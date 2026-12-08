@@ -224,14 +224,6 @@
   }
 }
 
-.card {
-  transition: border-color var(--t-card) var(--ease);
-}
-.card:hover,
-.card:focus-within {
-  border-color: #5b646c;
-}
-
 [data-updating] {
   transition: opacity var(--t-card) var(--ease);
 }

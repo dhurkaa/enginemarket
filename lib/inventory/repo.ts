@@ -164,6 +164,10 @@ function buildWhere(q: StockQuery, params: unknown[]): string {
     params.push(q.makes);
     where.push(`manufacturer = any($${params.length})`);
   }
+  if (q.fuels?.length) {
+    params.push(q.fuels);
+    where.push(`fuel = any($${params.length}) and field_status->>'fuel' in ('verified','client_stated','reference')`);
+  }
   if (q.kinds?.length) {
     params.push(q.kinds);
     where.push(`listing_kind = any($${params.length}) and field_status->>'listingKind' in ('verified','client_stated','reference')`);
@@ -203,7 +207,7 @@ export async function queryPublicStock(q: StockQuery): Promise<StockPage> {
 export async function getFacets(): Promise<Facets> {
   const db = await getDb();
   const base = `from engines where ${PUBLIC_WHERE} and stock_status <> 'sold'`;
-  const [makes, fuels, kinds, prices, total] = await Promise.all([
+  const [makes, fuels, kinds, prices, total, inStock] = await Promise.all([
     db.query<{ value: string; count: number }>(`select manufacturer as value, count(*)::int as count ${base} group by 1 order by 2 desc, 1`),
     db.query<{ value: Fuel; count: number }>(
       `select fuel as value, count(*)::int as count ${base} and fuel is not null and field_status->>'fuel' in ('verified','client_stated','reference') group by 1 order by 2 desc`,
@@ -213,8 +217,9 @@ export async function getFacets(): Promise<Facets> {
     ),
     db.query<{ n: number }>(`select count(*)::int as n ${base} and ${VERIFIED_PRICE}`),
     db.query<{ n: number }>(`select count(*)::int as n ${base}`),
+    db.query<{ n: number }>(`select count(*)::int as n ${base} and stock_status = 'available'`),
   ]);
-  return { makes: makes.rows, fuels: fuels.rows, kinds: kinds.rows, hasPrices: prices.rows[0].n > 0, total: total.rows[0].n };
+  return { makes: makes.rows, fuels: fuels.rows, kinds: kinds.rows, hasPrices: prices.rows[0].n > 0, total: total.rows[0].n, inStock: inStock.rows[0].n };
 }
 
 export async function getPublicEngineBySlug(slug: string): Promise<PublicEngine | null> {
@@ -229,6 +234,16 @@ export async function getPublicEngineById(id: string): Promise<PublicEngine | nu
   if (!rows.length) return null;
   const [e] = await publicView(db, await hydrate(db, rows));
   return e;
+}
+
+/** Public listings for a set of ids, in the order asked for. Unknown or unpublished ids are left out. */
+export async function getPublicEnginesByIds(ids: string[]): Promise<PublicEngine[]> {
+  const clean = [...new Set(ids.filter((id) => /^em-\d{4,9}$/.test(id)))].slice(0, 40);
+  if (!clean.length) return [];
+  const db = await getDb();
+  const { rows } = await db.query<EngineRow>(`select * from engines where id = any($1::text[]) and ${PUBLIC_WHERE}`, [clean]);
+  const found = await publicView(db, await hydrate(db, rows));
+  return clean.flatMap((id) => found.filter((e) => e.id === id));
 }
 
 export async function getFeatured(limit = 6): Promise<PublicEngine[]> {

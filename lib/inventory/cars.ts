@@ -96,3 +96,8 @@ export function matchCars(q: string, limit = 6): CarHit[] {
   const best = Math.max(0, ...hits.map((h) => h.score));
   return hits.filter((h) => h.score === best).slice(0, limit);
 }
+
+/** Every car in the fitted-at-the-factory data, for the step-by-step finder. */
+export function allCars(): CarHit[] {
+  return INDEX.map((x) => ({ car: x.car, id: x.id, family: x.family, searchCode: familySearchCode(x.family), score: 0 }));
+}

@@ -25,7 +25,23 @@
   --light-muted: #4f585e;
   --light-line: #c3cacd;
 
+  /* Status. Red is the brand and the primary action; it never means "error" or "sold". */
+  --ok: #5fc391;
+  --ok-tint: rgba(95, 195, 145, 0.12);
+  --warn: #e3ad55;
+  --warn-tint: rgba(227, 173, 85, 0.12);
+
+  /* The one photo stage: every cut-out stands on it, in cards, galleries and the hero. */
+  --stage: radial-gradient(72% 72% at 50% 46%, #2b3035 0%, #1b1f23 58%, #14171a 100%);
+
   --font: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  /* Identifiers and measured values: engine codes, SKUs, part numbers, figures. Monospaced with a slashed
+     zero, because codes mix 0/O and 8/B and are copied by hand into parts catalogues. */
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Spacing: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 72 · 112 */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px;  --s-4: 16px;  --s-5: 24px;  --s-6: 32px;  --s-7: 48px;  --s-8: 72px;  --s-9: 112px;
+  --section: clamp(56px, 8vw, 112px);
   --wrap: 1296px;
   --gutter: clamp(20px, 5vw, 72px);
   --header-h: 76px;
@@ -166,6 +182,24 @@ button {
 
 .tnum {
   font-variant-numeric: tabular-nums;
+}
+
+/* An identifier or a measured value. */
+.data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "zero" 1;
+  letter-spacing: -0.01em;
+}
+/* A field name on a data plate: small, upper case, quiet. Names things; never decorates. */
+.label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 .eyebrow {
@@ -1254,89 +1288,6 @@ button {
   border-color: var(--red-line);
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.card {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  overflow: hidden;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-card);
-  background: var(--panel);
-  transition:
-    border-color 0.2s var(--ease),
-    transform 0.2s var(--ease);
-}
-.card:hover {
-  border-color: #59616a;
-}
-.card__media {
-  position: relative;
-  aspect-ratio: 3 / 2;
-  background: #e8ebec;
-}
-.card__media img {
-  object-fit: contain;
-  padding: 10px 14px;
-}
-.card__media--photo img {
-  object-fit: cover;
-  padding: 0;
-}
-.card__kind {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 4px;
-  background: rgba(14, 16, 18, 0.88);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 800;
-}
-.card__body {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  padding: 18px 14px 20px;
-}
-.card__maker {
-  color: var(--ink-2);
-  font-size: 0.75rem;
-  font-weight: 800;
-}
-.card__code {
-  font-size: 1.3125rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.3;
-}
-.card__code a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.card__family {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  margin-bottom: 12px;
-}
-.card__noimg {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  color: #6b7479;
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
 .empty {
   display: grid;
   justify-items: start;
@@ -1356,11 +1307,6 @@ button {
   font-size: 0.875rem;
 }
 
-@media (max-width: 1180px) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 820px) {
   .catalog {
     grid-template-columns: 1fr;
@@ -1373,11 +1319,6 @@ button {
   }
   .filters legend {
     grid-column: 1 / -1;
-  }
-}
-@media (max-width: 540px) {
-  .cards {
-    grid-template-columns: 1fr;
   }
 }
 

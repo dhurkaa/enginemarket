@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand";
 import { Close, Menu, Search } from "@/components/icons";
 import { useDialog } from "@/components/use-dialog";
+import { SavedLink } from "@/components/shortlist";
 
 export const NAV = [
   { href: "/engines", key: "engines" },
@@ -66,6 +67,7 @@ export function SiteHeader() {
             <a className="icon-btn" href="/engines#search" aria-label={t("search")}>
               <Search size={22} />
             </a>
+            <SavedLink label={(count) => t("saved", { count })} />
             {cartCount > 0 && (
               <a className="icon-btn cart-btn" href="/cart" aria-label={cartLabel} aria-current={current("/cart")}>
                 <CartIcon />
@@ -105,14 +107,18 @@ export function SiteHeader() {
                   <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 </a>
               ))}
+              <a href="/saved" aria-current={current("/saved")} style={{ ["--i" as string]: NAV.length }}>
+                {t("savedMenu")}
+                <span aria-hidden="true">{String(NAV.length + 1).padStart(2, "0")}</span>
+              </a>
               {cartCount > 0 && (
-                <a href="/cart" aria-current={current("/cart")} style={{ ["--i" as string]: NAV.length }}>
+                <a href="/cart" aria-current={current("/cart")} style={{ ["--i" as string]: NAV.length + 1 }}>
                   {cartLabel}
                   <span aria-hidden="true">{String(cartCount).padStart(2, "0")}</span>
                 </a>
               )}
             </nav>
-            <div className="menu-sheet__cta" style={{ marginTop: 28, ["--i" as string]: NAV.length + 1 }}>
+            <div className="menu-sheet__cta" style={{ marginTop: 28, ["--i" as string]: NAV.length + 2 }}>
               <a className="btn btn--red btn--block" href="/contact?type=quote">
                 {t("cta")}
               </a>

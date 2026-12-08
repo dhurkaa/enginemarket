@@ -3,12 +3,16 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
 import { getFeatured, getPublicEngineById, queryPublicStock } from "@/lib/inventory/repo";
+import { carTree } from "@/lib/inventory/car-tree";
+import type { Verification } from "@/lib/inventory/types";
 import { cutoutFor } from "@/lib/cutouts";
-import { displayCode, enginePath, splitFamily } from "@/lib/format";
+import { brandPhoto } from "@/lib/brand-photos";
+import { displayCode, enginePath, formatCc, formatKm, splitFamily } from "@/lib/format";
 import { HERO_FILM, STUDIO_RENDERS } from "@/lib/renders";
 import { JsonLd } from "@/components/json-ld";
 import { Chevron } from "@/components/icons";
 import { Finder } from "@/components/finder";
+import { CarFinder } from "@/components/car-finder";
 import { HeroFilm } from "@/components/hero-film";
 import { ReviewCard, ReviewSummary } from "@/components/reviews";
 import { publishedReviews, reviewStats } from "@/lib/reviews/service";
@@ -27,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const POPULAR = ["B58B30B", "139580", "S58B30A", "N63B44D"];
 const BY_CAR = ["M340i", "X5", "C 43"];
+const ASK = ["checks", "documents", "included", "warranty"] as const;
 
 const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
 
@@ -34,12 +39,16 @@ export default async function HomePage() {
   const t = await getTranslations("home");
   const tr = await getTranslations("reviews");
   const tk = await getTranslations("kind");
-  const [[lead], stock, reviews, stats, studioEngines] = await Promise.all([
+  const tp = await getTranslations("pdp");
+  const ts = await getTranslations("specs");
+  const tst = await getTranslations("standards");
+  const [[lead], stock, reviews, stats, studioEngines, makes] = await Promise.all([
     getFeatured(1),
     queryPublicStock({ sort: "code" }),
     publishedReviews(3),
     reviewStats(),
     Promise.all(STUDIO_RENDERS.map((r) => getPublicEngineById(r.engineId))),
+    carTree(),
   ]);
   const cover = lead?.photos[0];
   const cut = cover ? cutoutFor(cover.url) : null;
@@ -47,6 +56,25 @@ export default async function HomePage() {
     const e = studioEngines[i];
     return e ? [{ ...r, e }] : [];
   });
+  const leadFamily = lead ? splitFamily(lead.family) : null;
+
+  // The featured listing's own values with their real sources: the proof is the page itself.
+  const sourceLabel = (s: Verification) => (s === "verified" ? t("proof.verified") : tp(`source.${s}`));
+  const proof: { label: string; value: string; status: Verification; data?: boolean }[] = [];
+  if (lead) {
+    proof.push({ label: tp("engineCode"), value: displayCode(lead.code), status: lead.codeStatus, data: true });
+    if (lead.listingKind.value) proof.push({ label: tp("productType"), value: tk(lead.listingKind.value), status: lead.listingKind.status });
+    if (lead.displacementCc.value != null) proof.push({ label: ts("displacement"), value: formatCc(lead.displacementCc.value), status: lead.displacementCc.status, data: true });
+    if (lead.fuel.value) proof.push({ label: ts("fuelLabel"), value: ts(`fuel.${lead.fuel.value}`), status: lead.fuel.status });
+    if (lead.mileageKm.value != null) proof.push({ label: ts("mileage"), value: formatKm(lead.mileageKm.value), status: lead.mileageKm.status, data: true });
+    if (lead.condition.value) proof.push({ label: ts("condition"), value: ts(`conditions.${lead.condition.value}`), status: lead.condition.status });
+  }
+  const pallets = brandPhoto("blocks-on-pallets");
+  const services = [
+    { key: "sourcing", href: "/sourcing" },
+    { key: "trade", href: "/workshops" },
+    { key: "delivery", href: "/delivery" },
+  ] as const;
 
   return (
     <main>
@@ -76,7 +104,7 @@ export default async function HomePage() {
                 <p className="code-chips">
                   <span>{t("popular")}</span>
                   {POPULAR.map((c) => (
-                    <a key={c} href={`/engines?q=${encodeURIComponent(c)}`}>
+                    <a key={c} className="data" href={`/engines?q=${encodeURIComponent(c)}`}>
                       {displayCode(c)}
                     </a>
                   ))}
@@ -125,8 +153,13 @@ export default async function HomePage() {
               {t("featured")}
             </small>
             <strong data-seq="fade" style={d(700)}>
-              {lead.manufacturer} {displayCode(lead.code)}
+              <span className="featured-tag__maker">{lead.manufacturer}</span> <span className="data">{displayCode(lead.code)}</span>
             </strong>
+            {leadFamily?.detail && (
+              <span className="featured-tag__detail" data-seq="fade" style={d(750)}>
+                {leadFamily.detail}
+              </span>
+            )}
           </a>
         )}
       </section>
@@ -142,13 +175,13 @@ export default async function HomePage() {
             </div>
             <ul className="studio__grid">
               {studio.map(({ e, src, spec }, i) => (
-                <li key={e.id} className="studio__item">
+                <li key={e.id} className="studio__item" data-reveal>
                   <a href={enginePath(e)}>
                     <span className="studio__media">
                       <Image src={src} alt="" fill sizes={i === 0 ? "(max-width: 1360px) 100vw, 1296px" : "(max-width: 700px) 100vw, 648px"} />
                     </span>
                     <span className="studio__text">
-                      <span className="studio__code">{displayCode(e.code)}</span>{" "}
+                      <span className="studio__code data">{displayCode(e.code)}</span>{" "}
                       <span className="studio__spec">
                         {e.manufacturer} · {spec}
                       </span>{" "}
@@ -161,6 +194,23 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+      )}
+
+      {makes.length > 0 && (
+        <section className="band home-finder" aria-labelledby="finder-h">
+          <div className="wrap home-finder__grid">
+            <div className="home-finder__copy" data-reveal>
+              <h2 id="finder-h" className="display display--sm">
+                {t("finder.title")}
+              </h2>
+              <p className="lead">{t("finder.body")}</p>
+              <p className="home-finder__small">{t("finder.confirm")}</p>
+            </div>
+            <div data-reveal>
+              <CarFinder makes={makes} />
+            </div>
           </div>
         </section>
       )}
@@ -183,7 +233,7 @@ export default async function HomePage() {
                 return (
                   <li key={e.id}>
                     <a href={enginePath(e)}>
-                      <span className="code-index__code">{displayCode(e.code)}</span>{" "}
+                      <span className="code-index__code data">{displayCode(e.code)}</span>{" "}
                       <span className="code-index__meta">
                         {e.manufacturer}
                         {series ? ` · ${t("index.family", { family: series })}` : ""}
@@ -197,6 +247,100 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {lead && proof.length > 0 && (
+        <section className="proof" aria-labelledby="proof-h">
+          <div className="wrap proof__grid">
+            <div className="proof__copy" data-reveal>
+              <h2 id="proof-h" className="display display--sm">
+                {t("proof.title")}
+              </h2>
+              <p className="lead">{t("proof.body")}</p>
+              <a className="link-red" href="/standards">
+                {t("proof.cta")}
+                <Chevron size={11} />
+              </a>
+            </div>
+            <div className="plate" data-reveal>
+              <div className="plate__head">
+                <p className="label">{t("proof.example", { label: `${lead.manufacturer} ${displayCode(lead.code)}` })}</p>
+                <p className="label">
+                  {tp("sku")} <span className="data">{lead.sku}</span>
+                </p>
+              </div>
+              <dl className="plate__rows">
+                {proof.map((r) => (
+                  <div key={r.label}>
+                    <dt>{r.label}</dt>
+                    <dd className={r.data ? "data" : undefined}>{r.value}</dd>
+                    <dd className="plate__source" data-source={r.status}>
+                      {sourceLabel(r.status)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <a className="plate__link" href={enginePath(lead)}>
+                {t("proof.open")}
+                <Chevron size={11} />
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="services" aria-labelledby="services-h">
+        <div className="wrap services__grid">
+          <figure className="services__photo" data-reveal="fade">
+            <Image src={pallets.url} alt={pallets.alt} fill sizes="(max-width: 900px) 100vw, 44vw" />
+            <figcaption>{t("services.caption")}</figcaption>
+          </figure>
+          <div>
+            <h2 id="services-h" className="display display--sm" data-reveal>
+              {t("services.title")}
+            </h2>
+            <ol className="services__list">
+              {services.map((s, i) => (
+                <li key={s.key} data-reveal>
+                  <a href={s.href}>
+                    <span className="services__n data" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="services__title">{t(`services.${s.key}.title`)}</span>
+                    <span className="services__line">{t(`services.${s.key}.line`)}</span>
+                    <span className="link-red">
+                      {t(`services.${s.key}.cta`)}
+                      <Chevron size={11} />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="band home-faq" aria-labelledby="faq-h">
+        <div className="wrap home-faq__grid">
+          <div data-reveal>
+            <h2 id="faq-h" className="display display--sm">
+              {tst("askTitle")}
+            </h2>
+            <p className="lead">{tst("askLine")}</p>
+            <a className="link-red" href="/standards">
+              {t("faq.more")}
+              <Chevron size={11} />
+            </a>
+          </div>
+          <div className="accordion" data-reveal>
+            {ASK.map((k) => (
+              <details key={k}>
+                <summary>{tst(`ask.${k}.q`)}</summary>
+                <div>{tst(`ask.${k}.a`)}</div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {stats.count > 0 && (
         <section className="section home-reviews" aria-labelledby="home-reviews-h">
@@ -223,6 +367,27 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <section className="closing" aria-labelledby="closing-h">
+        <div className="wrap closing__grid">
+          <div data-reveal>
+            <h2 id="closing-h" className="display display--sm">
+              {t("closing.title")}
+            </h2>
+            <p>{t("closing.line")}</p>
+          </div>
+          <div className="btn-row closing__actions" data-reveal>
+            <a className="btn btn--red arrow-nudge" href="/engines#search">
+              {t("closing.search")}
+              <Chevron size={11} />
+            </a>
+            <a className="btn btn--ink arrow-nudge" href="/sourcing">
+              {t("closing.source")}
+              <Chevron size={11} />
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
