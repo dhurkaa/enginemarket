@@ -85,6 +85,7 @@ The brief covers nine phases; most of 3–9 are not started. In priority order:
 
 | Phase | Item | State |
 |---|---|---|
+| 4 | Before screenshots (`node scripts/screenshots.mjs before`, docs/screenshots/before, 7 pages × 390/1440 px) | done |
 | 3 | Design-system documentation of the existing tokens (`app/site.css`, `app/motion.css`) | not started |
 | 4 | Catalogue: favourites, recently viewed, comparison, grid/list, recent searches | not started |
 | 4 | Engine page: sticky enquiry bar, printable spec sheet, related engines | not started |
