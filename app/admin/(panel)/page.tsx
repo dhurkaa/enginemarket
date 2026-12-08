@@ -2,29 +2,59 @@ import { requireAdmin } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { getDb } from "@/lib/db";
 import { mailerMode, salesInbox } from "@/lib/mailer";
-import { leadCounts, listLeads } from "@/lib/leads/service";
-import { reviewCounts } from "@/lib/reviews/service";
+import { cardProvider } from "@/lib/payments";
+import { listLeads } from "@/lib/leads/service";
+import { getOverview, getQueue, PERIODS, type Period } from "@/lib/admin/overview";
 import { site } from "@/config/site";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatEur } from "@/lib/format";
 
 export const metadata = { title: "Overview" };
 
-export default async function AdminHome({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+type Props = { searchParams: Promise<Record<string, string | undefined>> };
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export default async function AdminHome({ searchParams }: Props) {
   const sp = await searchParams;
   const user = await requireAdmin();
+  const may = (p: Parameters<typeof can>[1]) => can(user.role, p);
+  const days: Period = (PERIODS as readonly number[]).includes(Number(sp.days)) ? (Number(sp.days) as Period) : 30;
   const db = await getDb();
-  const attention = can(user.role, "orders.read") ? (await db.query<{ n: number }>("select count(*)::int as n from orders where cardinality(attention) > 0")).rows[0].n : 0;
-  const [counts, recent, inv, reviews] = await Promise.all([
-    leadCounts(),
-    listLeads({}),
-    db.query<{ publication: string; n: number; flagged: number }>(
-      "select publication, count(*)::int as n, count(*) filter (where jsonb_array_length(review_flags) > 0)::int as flagged from engines group by publication",
-    ),
-    reviewCounts(),
+  const [q, o, recent, inv] = await Promise.all([
+    getQueue(),
+    getOverview(days),
+    may("leads.read") ? listLeads({}) : Promise.resolve({ items: [] as Awaited<ReturnType<typeof listLeads>>["items"] }),
+    db.query<{ publication: string; n: number }>("select publication, count(*)::int as n from engines group by publication"),
   ]);
-  const byPub = Object.fromEntries(inv.rows.map((r) => [r.publication, r]));
-  const flagged = inv.rows.reduce((s, r) => s + r.flagged, 0);
+  const byPub = Object.fromEntries(inv.rows.map((r) => [r.publication, r.n]));
   const mode = mailerMode();
+  const card = cardProvider();
+
+  // What is waiting for a person, most pressing first. Rows with nothing waiting are left out.
+  const queue = [
+    { show: may("orders.read"), n: q.attention, label: "Money needs a decision", hint: "Paid late, paid twice, or a refund that did not go through", href: "/admin/orders?attention=1", urgent: true },
+    { show: may("orders.manage"), n: q.toConfirm, label: plural(q.toConfirm, "order to confirm", "orders to confirm"), hint: "Check the fit and price the delivery; the customer pays after that", href: "/admin/orders?status=pending_confirmation" },
+    { show: may("payments.record"), n: q.transfers, label: plural(q.transfers, "bank transfer to watch for", "bank transfers to watch for"), hint: "Record each one when the money is on the account", href: "/admin/orders?status=awaiting_payment" },
+    { show: may("orders.fulfil"), n: q.toShip, label: plural(q.toShip, "paid order to ship", "paid orders to ship"), hint: "Hand to the carrier and enter the tracking number", href: "/admin/orders?status=paid" },
+    { show: may("leads.read"), n: q.newLeads, label: plural(q.newLeads, "new enquiry", "new enquiries"), hint: "Not answered yet", href: "/admin/leads?status=new" },
+    { show: may("reviews.moderate"), n: q.reviews, label: plural(q.reviews, "review to check", "reviews to check"), hint: "Publish, or hold back for one of the four stated reasons", href: "/admin/reviews?status=pending" },
+    { show: may("inventory.read"), n: q.flagged, label: plural(q.flagged, "listing with open questions", "listings with open questions"), hint: "Values to confirm with the supplier or the catalogue", href: "/admin/inventory?flagged=1" },
+  ].filter((r) => r.show && r.n > 0);
+
+  const net = o.now.received - o.now.refunded;
+  const netBefore = o.before.received - o.before.refunded;
+  const kpis = [
+    { label: "Received", value: formatEur(o.now.received), before: formatEur(o.before.received) },
+    { label: "Refunded", value: formatEur(o.now.refunded), before: formatEur(o.before.refunded) },
+    { label: "Net", value: formatEur(net), before: formatEur(netBefore) },
+    { label: "Orders paid", value: String(o.now.ordersPaid), before: String(o.before.ordersPaid) },
+    { label: "Orders placed", value: String(o.now.ordersPlaced), before: String(o.before.ordersPlaced) },
+    { label: "Enquiries", value: String(o.now.enquiries), before: String(o.before.enquiries) },
+  ];
+  const peak = Math.max(1, ...o.series.map((d) => d.orders + d.enquiries));
+  const totalActivity = o.series.reduce((n, d) => n + d.orders + d.enquiries, 0);
+
   return (
     <div className="grid gap-8">
       <div className="admin-head">
@@ -32,141 +62,285 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <p className="label">Overview</p>
           <h1 className="h2">Today at {site.name}</h1>
         </div>
-        <a className="btn" href="/admin/inventory/new">
-          Add a listing
-        </a>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="seg" role="group" aria-label="Period">
+            {PERIODS.map((p) => (
+              <a key={p} href={p === 30 ? "/admin" : `/admin?days=${p}`} aria-current={p === days ? "true" : undefined}>
+                {p} days
+              </a>
+            ))}
+          </div>
+          {may("inventory.write") && (
+            <a className="btn" href="/admin/inventory/new">
+              Add a listing
+            </a>
+          )}
+        </div>
       </div>
 
       {sp.denied && (
         <p className="notice notice--alert" role="alert">
-          <span style={{ gridColumn: "1 / -1" }}>
-            Your role does not allow that ({sp.denied}). Ask an owner if you need it.
-          </span>
+          <span style={{ gridColumn: "1 / -1" }}>Your role does not allow that ({sp.denied}). Ask an owner if you need it.</span>
         </p>
       )}
-      {attention > 0 && (
-        <p className="notice notice--warn" role="status">
-          <span style={{ gridColumn: "1 / -1" }}>
-            <strong>
-              {attention} order{attention === 1 ? "" : "s"} need{attention === 1 ? "s" : ""} attention
-            </strong>{" "}
-            (money received late or twice, or a refund that did not go through).{" "}
-            <a className="link" href="/admin/orders?attention=1">
-              Open
-            </a>
-          </span>
-        </p>
-      )}
-
       {(mode === "console" || !salesInbox()) && (
         <div className="notice notice--warn" role="status">
           <span style={{ gridColumn: "1 / -1" }}>
-            <strong>Email is not configured.</strong> Enquiries are saved here, but no email reaches the business or the customer
+            <strong>Email is not configured.</strong> Enquiries and orders are saved here, but no email reaches the business or the customer
             {mode === "console" ? " (no RESEND_API_KEY or SMTP_HOST)" : ""}
             {!salesInbox() ? " (no MAIL_TO)" : ""}. See README, “Email”.
           </span>
         </div>
       )}
 
-      <section className="grid gap-3">
-        <h2 className="label">Enquiries by status</h2>
-        <div className="status-grid">
-          {(["new", "contacted", "quoted", "negotiating", "won", "lost"] as const).map((s) => (
-            <a key={s} href={`/admin/leads?status=${s}`}>
-              <span className="label">{s}</span>
-              <b className="tnum">{counts[s] ?? 0}</b>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section className="grid gap-3">
-        <h2 className="label">Inventory</h2>
-        <div className="status-grid">
-          {(["published", "review", "draft", "archived"] as const).map((p) => (
-            <a key={p} href={`/admin/inventory?publication=${p}`}>
-              <span className="label">{p}</span>
-              <b className="tnum">{byPub[p]?.n ?? 0}</b>
-            </a>
-          ))}
-          <a href="/admin/inventory?flagged=1">
-            <span className="label">Needs review</span>
-            <b className="tnum">{flagged}</b>
-          </a>
-        </div>
-      </section>
-
-      <section className="grid gap-3">
-        <h2 className="label">Buyer reviews</h2>
-        <div className="status-grid">
-          <a href="/admin/reviews?status=pending">
-            <span className="label">to check</span>
-            <b className="tnum">{reviews.pending ?? 0}</b>
-          </a>
-          <a href="/admin/reviews?status=published">
-            <span className="label">published</span>
-            <b className="tnum">{reviews.published ?? 0}</b>
-          </a>
-        </div>
-      </section>
-
-      <section className="admin-card">
-        <div className="flex items-center justify-between gap-4" style={{ marginBottom: 12 }}>
-          <h2 className="h4">Latest enquiries</h2>
-          <a className="link" href="/admin/leads">
-            All enquiries
-          </a>
-        </div>
-        {recent.items.length === 0 ? (
-          <p className="muted">No enquiries yet. Every form on the site lands here.</p>
+      <section aria-labelledby="queue-h" className="grid gap-3">
+        <h2 id="queue-h" className="label">
+          Waiting for you
+        </h2>
+        {queue.length === 0 ? (
+          <p className="queue-empty">Nothing is waiting. New orders, enquiries and reviews appear here as they arrive.</p>
         ) : (
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Received</th>
-                  <th>Type</th>
-                  <th>From</th>
-                  <th>Listing</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recent.items.slice(0, 8).map((l) => (
-                  <tr key={l.id}>
-                    <td className="tnum">{formatDateTime(l.createdAt)}</td>
-                    <td>{l.kind}</td>
-                    <td>
-                      <a className="link" href={`/admin/leads/${l.id}`}>
-                        {l.name}
-                      </a>
-                    </td>
-                    <td className="mono">{l.engineCode ?? "—"}</td>
-                    <td>
-                      <span className="chip chip--plain">{l.status}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="queue">
+            {queue.map((r) => (
+              <li key={r.href}>
+                <a href={r.href} data-urgent={r.urgent || undefined}>
+                  <b className="tnum">{r.n}</b>
+                  <span className="queue__label">{sentence(r.label.replace(/^\d+ /, ""))}</span>
+                  <span className="queue__hint">{r.hint}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
-      <section className="admin-card prose-sm grid gap-1">
-        <h2 className="h4">Switches</h2>
-        <p>
-          Binding reservations: <b>{site.features.reservations ? "on" : "off"}</b> (RESERVATIONS_ENABLED). Even when on, a hold is offered only on listings marked reservable, available and with a
-          verified price.
-        </p>
-        <p>
-          Condition grades shown publicly: <b>{site.features.gradesConfirmed ? "yes" : "no"}</b> (GRADES_CONFIRMED).
-        </p>
-        <p>
-          Email: <b>{mode}</b>
-          {salesInbox() ? ` → ${salesInbox()}` : ""}.
-        </p>
-      </section>
+      {may("reports.read") && (
+        <section aria-labelledby="money-h" className="grid gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="money-h" className="label">
+              Last {days} days
+            </h2>
+            <p className="muted" style={{ fontSize: "0.8125rem" }}>
+              Compared with the {days} days before. Awaiting payment now: <b className="tnum">{formatEur(o.openValue)}</b>
+            </p>
+          </div>
+          <dl className="kpis">
+            {kpis.map((k) => (
+              <div key={k.label}>
+                <dt className="label">{k.label}</dt>
+                <dd className="tnum">{k.value}</dd>
+                <dd className="kpis__before">before: {k.before}</dd>
+              </div>
+            ))}
+          </dl>
+          <figure className="admin-card activity">
+            <figcaption>
+              <span className="h4">Orders and enquiries per day</span>
+              <span className="activity__key">
+                <i data-k="orders" /> orders <i data-k="enquiries" /> enquiries
+              </span>
+            </figcaption>
+            {totalActivity === 0 ? (
+              <p className="muted">No orders or enquiries in this period.</p>
+            ) : (
+              <div className="bars" role="img" aria-label={`${o.now.ordersPlaced} orders and ${o.now.enquiries} enquiries in the last ${days} days. The busiest day had ${peak}.`}>
+                {o.series.map((d) => (
+                  <span key={d.day} title={`${d.day}: ${plural(d.orders, "order", "orders")}, ${plural(d.enquiries, "enquiry", "enquiries")}`}>
+                    <i data-k="enquiries" style={{ height: `${(d.enquiries / peak) * 100}%` }} />
+                    <i data-k="orders" style={{ height: `${(d.orders / peak) * 100}%` }} />
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="activity__axis tnum" aria-hidden="true">
+              <span>{o.series[0]?.day}</span>
+              <span>{o.series[o.series.length - 1]?.day}</span>
+            </div>
+          </figure>
+          {o.byCountry.length > 0 && (
+            <div className="admin-card">
+              <h3 className="h4" style={{ marginBottom: 12 }}>
+                Paid orders by delivery country
+              </h3>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Country</th>
+                    <th>Orders</th>
+                    <th>Total incl. VAT</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {o.byCountry.map((c) => (
+                    <tr key={c.country}>
+                      <td className="mono">{c.country}</td>
+                      <td className="tnum">{c.orders}</td>
+                      <td className="tnum">{formatEur(c.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        {may("orders.read") && (
+          <section className="admin-card" aria-labelledby="orders-h">
+            <div className="flex items-center justify-between gap-4" style={{ marginBottom: 12 }}>
+              <h2 id="orders-h" className="h4">
+                Latest orders
+              </h2>
+              <a className="link" href="/admin/orders">
+                All orders
+              </a>
+            </div>
+            {o.latestOrders.length === 0 ? (
+              <p className="muted">No orders yet. Listings can be ordered once they have a verified price and ordering is switched on in Settings.</p>
+            ) : (
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Customer</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {o.latestOrders.map((r) => (
+                      <tr key={r.id}>
+                        <td>
+                          <a className="link mono" href={`/admin/orders/${r.id}`}>
+                            {r.ref}
+                          </a>
+                          <br />
+                          <span className="muted mono" style={{ fontSize: "0.75rem" }}>
+                            {r.codes}
+                          </span>
+                        </td>
+                        <td>{r.name}</td>
+                        <td className="tnum">{r.total != null ? formatEur(r.total) : "to confirm"}</td>
+                        <td>
+                          <span className="chip chip--plain">{r.status.replace(/_/g, " ")}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+
+        {may("leads.read") && (
+          <section className="admin-card" aria-labelledby="leads-h" style={{ marginTop: 0 }}>
+            <div className="flex items-center justify-between gap-4" style={{ marginBottom: 12 }}>
+              <h2 id="leads-h" className="h4">
+                Latest enquiries
+              </h2>
+              <a className="link" href="/admin/leads">
+                All enquiries
+              </a>
+            </div>
+            {recent.items.length === 0 ? (
+              <p className="muted">No enquiries yet. Every form on the site lands here.</p>
+            ) : (
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Received</th>
+                      <th>From</th>
+                      <th>About</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recent.items.slice(0, 6).map((l) => (
+                      <tr key={l.id}>
+                        <td className="tnum">{formatDateTime(l.createdAt)}</td>
+                        <td>
+                          <a className="link" href={`/admin/leads/${l.id}`}>
+                            {l.name}
+                          </a>
+                        </td>
+                        <td>
+                          {l.kind}
+                          {l.engineCode && <span className="mono"> · {l.engineCode}</span>}
+                        </td>
+                        <td>
+                          <span className="chip chip--plain">{l.status}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+
+      {may("inventory.read") && (
+        <section className="grid gap-3" aria-labelledby="stock-h">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="stock-h" className="label">
+              Inventory
+            </h2>
+            <p className="muted" style={{ fontSize: "0.8125rem" }}>
+              {o.listedCount > 0 ? (
+                <>
+                  {plural(o.listedCount, "listing", "listings")} in stock at a verified price, together <b className="tnum">{formatEur(o.listedValue)}</b>
+                </>
+              ) : (
+                "No listing has a verified price yet, so nothing can be ordered online."
+              )}
+            </p>
+          </div>
+          <div className="status-grid">
+            {(["published", "review", "draft", "archived"] as const).map((p) => (
+              <a key={p} href={`/admin/inventory?publication=${p}`}>
+                <span className="label">{p}</span>
+                <b className="tnum">{byPub[p] ?? 0}</b>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {may("settings.read") && (
+        <section className="admin-card" aria-labelledby="system-h">
+          <div className="flex items-center justify-between gap-4" style={{ marginBottom: 12 }}>
+            <h2 id="system-h" className="h4">
+              System
+            </h2>
+            <a className="link" href="/admin/settings">
+              Launch status
+            </a>
+          </div>
+          <dl className="system">
+            <div>
+              <dt>Email</dt>
+              <dd>{mode === "console" ? "not sending (no provider configured)" : `sending via ${mode}`}{salesInbox() ? ` · sales inbox ${salesInbox()}` : ""}</dd>
+            </div>
+            <div>
+              <dt>Card payments</dt>
+              <dd>{card?.name === "stripe" ? "Stripe" : card?.name === "sandbox" ? "sandbox: test only, no money moves" : "not configured"}</dd>
+            </div>
+            <div>
+              <dt>Binding quote holds</dt>
+              <dd>{site.features.reservations ? "on" : "off"} (RESERVATIONS_ENABLED)</dd>
+            </div>
+            <div>
+              <dt>Condition grades on listings</dt>
+              <dd>{site.features.gradesConfirmed ? "shown" : "hidden until the grading policy is confirmed"} (GRADES_CONFIRMED)</dd>
+            </div>
+          </dl>
+        </section>
+      )}
     </div>
   );
 }

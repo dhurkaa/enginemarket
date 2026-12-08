@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { NextLinks, Steps } from "@/components/site-sections";
 import { brandPhoto } from "@/lib/brand-photos";
 import { PhotoHero } from "@/components/site-ui";
 import { SourcingRequest } from "@/components/sourcing-request";
@@ -13,6 +14,13 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function SourcingPage({ searchParams }: Props) {
   const t = await getTranslations("sourcing");
+  const tc = await getTranslations("common");
+  const link = (key: "sourcing" | "trade" | "delivery" | "standards" | "inventory", href: string) => ({
+    href,
+    title: tc(`links.${key}.title`),
+    text: tc(`links.${key}.text`),
+    cta: tc(`links.${key}.cta`),
+  });
   const sp = await searchParams;
   const one = (k: string, max: number) => (typeof sp[k] === "string" ? (sp[k] as string).slice(0, max) : "");
   const step = one("step", 1) === "2" ? 2 : 1;
@@ -33,6 +41,13 @@ export default async function SourcingPage({ searchParams }: Props) {
           </div>
         </div>
       </section>
+      <Steps
+        id="how-h"
+        title={t("howTitle")}
+        intro={t("howIntro")}
+        steps={(["1", "2", "3", "4"] as const).map((k) => ({ title: t(`steps.${k}.title`), text: t(`steps.${k}.text`) }))}
+      />
+      <NextLinks id="next-h" title={tc("next")} items={[link("inventory", "/engines"), link("delivery", "/delivery"), link("standards", "/standards")]} />
     </main>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { FactGrid, NextLinks, Steps } from "@/components/site-sections";
 import { brandPhoto } from "@/lib/brand-photos";
 import { Chevron } from "@/components/icons";
 import { LeadForm } from "@/components/lead-forms";
@@ -12,6 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WorkshopsPage() {
   const t = await getTranslations("workshops");
+  const tc = await getTranslations("common");
+  const link = (key: "sourcing" | "trade" | "delivery" | "standards" | "inventory", href: string) => ({
+    href,
+    title: tc(`links.${key}.title`),
+    text: tc(`links.${key}.text`),
+    cta: tc(`links.${key}.cta`),
+  });
   return (
     <main>
       <PhotoHero id="workshops-h" title={t("h1")} lead={t("lead")} photo={brandPhoto("i3-rex-workshop")} caption={t("caption")} position="70% 40%">
@@ -25,6 +33,13 @@ export default async function WorkshopsPage() {
           </a>
         </div>
       </PhotoHero>
+      <FactGrid
+        id="tools-h"
+        title={t("toolsTitle")}
+        intro={t("toolsIntro")}
+        items={(["search", "list", "saved", "sheet"] as const).map((k) => ({ title: t(`tools.${k}.title`), text: t(`tools.${k}.text`) }))}
+      />
+      <Steps id="how-h" title={t("howTitle")} steps={(["1", "2", "3"] as const).map((k) => ({ title: t(`steps.${k}.title`), text: t(`steps.${k}.text`) }))} />
       <section className="section section--form" id="apply" aria-labelledby="apply-h">
         <div className="wrap split-form">
           <div className="split-form__intro" data-reveal>
@@ -38,6 +53,7 @@ export default async function WorkshopsPage() {
           </div>
         </div>
       </section>
+      <NextLinks id="next-h" title={tc("next")} items={[link("inventory", "/engines"), link("sourcing", "/sourcing"), link("delivery", "/delivery")]} />
     </main>
   );
 }

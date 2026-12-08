@@ -94,6 +94,8 @@ and the current item.
 | Engine page | Offer panel with availability, price and actions above the fold; sticky gallery; SKU; source legend; related listings; print stylesheet for a specification sheet |
 | Homepage | Car finder (make → series → model → engine and stock), a real listing's values with their sources, services, questions before ordering, closing call to action |
 | Cart, checkout, order | Codes and money in the data face |
+| Inner pages | Sourcing, workshops, standards, delivery and about now explain how each service works (steps), with delivery countries from the checkout configuration and links to neighbouring pages |
+| Admin | Grouped, permission-aware navigation with counts; command palette (Ctrl K) with search across listings, orders and enquiries; overview rebuilt around what is waiting, with real figures for 7/30/90 days; brand accent instead of the old bronze; fits a phone |
 
 Tools: the redesign was done without UI UX Pro Max (not installed) and without 21st.dev (the connector is
 not authorised), using the project's own CSS system. No UI library was added.
@@ -102,8 +104,7 @@ not authorised), using the project's own CSS system. No UI library was added.
 
 | Phase | Item | State |
 |---|---|---|
-| 4 | Inner pages (sourcing, workshops, standards, delivery, about, contact) restyled to the new section rhythm | not started (they use the shared tokens and still look consistent) |
-| 4 | Admin restyle, dashboard metrics, command palette | not started |
+| 6 | Admin: gross profit and inventory cost (needs purchase costs in the data), saved filters, bulk actions, CSV export | not started |
 | 5 | Quotation workflow (admin quote → PDF → customer acceptance → payment) | not started |
 | 5 | Customer accounts and workshop (B2B) portal | not started |
 | 6 | CRM pipeline, invoices, CSV import/export | not started |
@@ -124,7 +125,7 @@ After the security work and the storefront redesign (2026-12-08, Windows, Node 2
 | `npm run typecheck` | clean | clean |
 | Vitest unit | 101 | 124 |
 | Vitest integration (PGlite) | — | 20 |
-| Playwright, production build | 85 / 85 | 107 / 107 (6 admin-security, 16 storefront journeys added) |
+| Playwright, production build | 85 / 85 | 114 / 114 (6 admin-security, 16 storefront, 7 admin and inner-page journeys added) |
 | axe, WCAG 2.2 AA, phone and desktop | 14 pages | 17 pages (list view, Saved, Compare added), no violations |
 | `npm audit` | 1 critical, 1 low (dev tooling) | 0 |
 

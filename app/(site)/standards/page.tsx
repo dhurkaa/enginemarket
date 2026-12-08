@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { FactGrid } from "@/components/site-sections";
 import { site } from "@/config/site";
 import { brandPhoto } from "@/lib/brand-photos";
 import { Info } from "@/components/icons";
@@ -22,6 +23,12 @@ export default async function StandardsPage() {
           {t("cta")}
         </a>
       </PhotoHero>
+      <FactGrid
+        id="marks-h"
+        title={t("marksTitle")}
+        intro={t("marksIntro")}
+        items={(["verified", "supplier", "reference"] as const).map((k) => ({ title: t(`marks.${k}.title`), text: t(`marks.${k}.text`) }))}
+      />
       <section className="section" aria-labelledby="grades-h">
         <div className="wrap" style={{ display: "grid", gap: 20 }}>
           <h2 id="grades-h" className="sr-only">

@@ -275,7 +275,27 @@
   "codeHint": "e.g. N63B44D",
   "vehicle": "Vehicle details",
   "vehicleHint": "Make, model and year",
-  "continue": "Continue enquiry"
+  "continue": "Continue enquiry",
+  "howTitle": "How sourcing works",
+  "howIntro": "For engines and components that are not in the inventory.",
+  "steps": {
+   "1": {
+    "title": "Send the code or the car",
+    "text": "The engine code if you know it. Otherwise the make, model and year, or the VIN."
+   },
+   "2": {
+    "title": "We look for the unit",
+    "text": "Through our sourcing network, for the engine or component that matches what you sent."
+   },
+   "3": {
+    "title": "A quote in writing",
+    "text": "By email: price, condition, what is included and delivery."
+   },
+   "4": {
+    "title": "Fit confirmed before dispatch",
+    "text": "We confirm the exact version against your VIN before anything is sent."
+   }
+  }
  },
  "workshops": {
   "metaTitle": "Trade accounts for workshops",
@@ -286,7 +306,42 @@
   "secondary": "Browse the catalogue",
   "caption": "BMW i3 REx · workshop photograph",
   "applyTitle": "Apply for a trade account",
-  "applyLine": "Tell us about your business and what you source. We review every application by hand and reply in writing with the terms we can offer."
+  "applyLine": "Tell us about your business and what you source. We review every application by hand and reply in writing with the terms we can offer.",
+  "howTitle": "How a trade account starts",
+  "steps": {
+   "1": {
+    "title": "Apply",
+    "text": "Tell us about the business, the VAT ID if you have one, and what you work on and source regularly."
+   },
+   "2": {
+    "title": "Reviewed by hand",
+    "text": "Every application is read by a person. Nothing is granted automatically."
+   },
+   "3": {
+    "title": "Terms in writing",
+    "text": "Trade terms, pricing and account access are confirmed to you in writing."
+   }
+  },
+  "toolsTitle": "Made for the counter",
+  "toolsIntro": "What the site already does for a workshop, without an account.",
+  "tools": {
+   "search": {
+    "title": "Search by code or by car",
+    "text": "B58B30B, 340i, G30 or C 43: each finds the engine it was built with and what we hold for it."
+   },
+   "list": {
+    "title": "List view and comparison",
+    "text": "Scan the stock in rows, then put up to three units side by side with the source of every value."
+   },
+   "saved": {
+    "title": "Saved engines",
+    "text": "Keep a shortlist in the browser while a customer decides. No sign-in."
+   },
+   "sheet": {
+    "title": "Printable spec sheets",
+    "text": "Every listing prints as a one-page specification sheet for the job file."
+   }
+  }
  },
  "standards": {
   "metaTitle": "Engine grading and inspection",
@@ -330,6 +385,22 @@
     "q": "What cover applies?",
     "a": "Any warranty or return terms are confirmed in writing with your quote for the specific unit and depend on its condition and correct installation. Nothing is implied until it is confirmed."
    }
+  },
+  "marksTitle": "How every value is marked",
+  "marksIntro": "On each listing a value is one of three things. Anything still being checked is not shown until it is confirmed.",
+  "marks": {
+   "verified": {
+    "title": "Verified on the unit",
+    "text": "Checked by us on the engine or component itself. Shown without a note."
+   },
+   "supplier": {
+    "title": "Supplier's statement",
+    "text": "What the supplier states. We confirm it against the documents before you order."
+   },
+   "reference": {
+    "title": "Manufacturer figure",
+    "text": "Published for the engine type, such as displacement. It describes the type, not this unit."
+   }
   }
  },
  "delivery": {
@@ -340,7 +411,29 @@
   "cta": "Ask about delivery",
   "caption": "BMW engine blocks on pallets",
   "requestTitle": "Ask what delivery costs",
-  "requestLine": "Tell us where the engine needs to go. We price the route with the carrier and reply with the cost, lead time and packaging; nothing is quoted until it is confirmed."
+  "requestLine": "Tell us where the engine needs to go. We price the route with the carrier and reply with the cost, lead time and packaging; nothing is quoted until it is confirmed.",
+  "howTitle": "How delivery is priced",
+  "steps": {
+   "1": {
+    "title": "Tell us where it goes",
+    "text": "The delivery address, and whether the site can unload a pallet."
+   },
+   "2": {
+    "title": "We price the route",
+    "text": "With the carrier, for this engine or component and this address."
+   },
+   "3": {
+    "title": "Cost, lead time, packaging",
+    "text": "You get all three in writing before you decide."
+   },
+   "4": {
+    "title": "Confirmed before it is charged",
+    "text": "Nothing is quoted until it is confirmed, and nothing is charged before that."
+   }
+  },
+  "countriesTitle": "Countries you can order to",
+  "countriesFrom": "Stock ships from {country}.",
+  "countriesNote": "Somewhere else? Ask: we check the route with the carrier."
  },
  "about": {
   "metaTitle": "About EngineMarket",
@@ -359,6 +452,21 @@
    "director": "Managing director",
    "email": "Email",
    "phone": "Phone"
+  },
+  "waysTitle": "How we list an engine",
+  "ways": {
+   "photos": {
+    "title": "Our own photographs",
+    "text": "Every listing shows our photographs of what is on offer. Renders are used only on the home page and are labelled."
+   },
+   "sources": {
+    "title": "Values with their source",
+    "text": "Each value is marked as verified on the unit, a supplier's statement or a manufacturer figure."
+   },
+   "written": {
+    "title": "Confirmed in writing",
+    "text": "Fitment, what is included and delivery are confirmed in writing before you order."
+   }
   }
  },
  "contact": {
@@ -870,5 +978,35 @@
   "differs": "differs",
   "notStated": "Not stated",
   "photo": "Photograph"
+ },
+ "common": {
+  "next": "Related",
+  "links": {
+   "sourcing": {
+    "title": "Engine sourcing",
+    "text": "Not in the inventory? Tell us the code or the car.",
+    "cta": "Request sourcing"
+   },
+   "trade": {
+    "title": "Trade accounts",
+    "text": "Trade supply for workshops and resellers.",
+    "cta": "Enquire about a trade account"
+   },
+   "delivery": {
+    "title": "Delivery across Europe",
+    "text": "Priced per order with the carrier.",
+    "cta": "Ask about delivery"
+   },
+   "standards": {
+    "title": "Grading and inspection",
+    "text": "How condition is described, and what to ask before ordering.",
+    "cta": "Read the guide"
+   },
+   "inventory": {
+    "title": "Engine inventory",
+    "text": "Search by engine code or by car.",
+    "cta": "Explore inventory"
+   }
+  }
  }
 }

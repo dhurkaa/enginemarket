@@ -8,6 +8,8 @@ export function Reveal() {
 
   useEffect(() => {
     const root = document.documentElement;
+    // Effects run once the page is interactive: tests (and CSS, if ever needed) can wait for this.
+    root.dataset.ready = "1";
     if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       root.classList.remove("reveal-armed");
       return;

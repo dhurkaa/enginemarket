@@ -86,6 +86,34 @@ Breakpoints in use: 1180 (cards 3 → 2), 980 (two columns → one, buy bar appe
 | Empty states `.empty` | catalogue, saved, compare | Say what happened and offer the next step (clear filters, request sourcing) |
 | Dialogs and drawers | `components/use-dialog.ts` | Native `<dialog>`: focus moves in, Escape closes, focus returns |
 
+## Inner pages
+
+Sourcing, workshops, standards, delivery and about share three sections (`components/site-sections.tsx`):
+
+| Section | Class | Use |
+|---|---|---|
+| Steps | `.steps` | How a service works, in the order it happens. Numerals in the data face; a band by default |
+| Fact grid | `.factgrid` | Two or three plain facts or tools, divided by hairlines, never boxed |
+| Related | `.nextlinks` | Rows linking to the neighbouring services at the foot of the page |
+
+Delivery lists the countries the checkout accepts straight from `config/site.ts`, so the page cannot drift
+from what can actually be ordered.
+
+## Admin
+
+Light, for long sessions with tables (`app/admin/admin.css`, Geist and Geist Mono). The same rules apply:
+figures and identifiers in the data face, hairlines instead of shadows, and the brand red only for the
+current navigation item, the focus ring, and counts that mean money needs a person. The primary button is
+ink, because red on an admin button reads as destructive.
+
+| Part | Where | Notes |
+|---|---|---|
+| Navigation | `app/admin/(panel)/layout.tsx`, `admin-nav.tsx` | Grouped (Sales, Stock, Business); only what the role may open; counts of what is waiting. Below 960 px it becomes a strip that scrolls sideways |
+| Command palette | `command-palette.tsx`, `GET /admin/search` | Ctrl K / ⌘ K. Pages filter as you type; from two characters it searches listings, orders and enquiries the role may read. Arrow keys, Enter, Escape |
+| Overview | `app/admin/(panel)/page.tsx`, `lib/admin/overview.ts` | "Waiting for you" first (rows with nothing waiting are left out), then money and activity for 7, 30 or 90 days against the period before, latest orders and enquiries, inventory, system. Every figure is counted from the database; an empty shop shows zeros |
+| Activity chart | `.bars` | One bar per day, orders on enquiries, with a text summary for screen readers |
+| Cards and tables | `.admin-card`, `.data-table` | A wide table scrolls inside its card; the page never scrolls sideways |
+
 ## Motion
 
 One system, driven by tokens (`--t-press` 160 ms … `--t-hero` 820 ms, `--ease`). Only `transform` and

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { FactGrid, NextLinks } from "@/components/site-sections";
 import { brandPhoto } from "@/lib/brand-photos";
 import { getSettings } from "@/lib/settings";
 import { Chevron } from "@/components/icons";
@@ -14,6 +15,13 @@ export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
   const t = await getTranslations("about");
+  const tc = await getTranslations("common");
+  const link = (key: "sourcing" | "trade" | "delivery" | "standards" | "inventory", href: string) => ({
+    href,
+    title: tc(`links.${key}.title`),
+    text: tc(`links.${key}.text`),
+    cta: tc(`links.${key}.cta`),
+  });
   const s = await getSettings();
   const c = s.company;
   const facts = [
@@ -38,6 +46,7 @@ export default async function AboutPage() {
           </a>
         </div>
       </PhotoHero>
+      <FactGrid id="ways-h" title={t("waysTitle")} items={(["photos", "sources", "written"] as const).map((k) => ({ title: t(`ways.${k}.title`), text: t(`ways.${k}.text`) }))} />
       {facts.length > 0 && (
         <section className="section" aria-labelledby="company-h" style={{ paddingTop: 48 }}>
           <div className="wrap split-form">
@@ -57,6 +66,7 @@ export default async function AboutPage() {
           </div>
         </section>
       )}
+      <NextLinks id="next-h" title={tc("next")} items={[link("inventory", "/engines"), link("sourcing", "/sourcing"), link("standards", "/standards")]} />
     </main>
   );
 }

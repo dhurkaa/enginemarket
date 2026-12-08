@@ -37,6 +37,8 @@ async function saveOrdering(page: Page, o: { confirm: boolean; rates: string }) 
 
 async function fillCheckout(page: Page, who: { email: string; country: string; method: "Card" | "Bank transfer" }) {
   const f = page.getByTestId("checkout-form");
+  // A person does not type into a form in the first instant after it appears; wait until it is interactive.
+  await page.locator("html[data-ready]").waitFor();
   await f.getByLabel("Your name").fill("Jana Novak");
   await f.getByLabel("Email address").fill(who.email);
   await f.getByLabel("Phone number").fill("+421 900 123 456");
