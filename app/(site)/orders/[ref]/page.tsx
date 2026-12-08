@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getSettings } from "@/lib/settings";
 import { formatDateTime, formatEur, formatIban } from "@/lib/format";
-import { getOrderForCustomer, type FullOrder, type OrderStatus } from "@/lib/orders/service";
+import { bankFor, getOrderForCustomer, type FullOrder, type OrderStatus } from "@/lib/orders/service";
 import { canReview, reviewForOrder } from "@/lib/reviews/service";
 import { shortName } from "@/lib/validation";
 import { OrderReview } from "@/components/reviews";
@@ -31,6 +31,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
   if (!o) notFound();
   const t = await getTranslations("order");
   const s = await getSettings();
+  // The account given with this order, so a later change of settings can never redirect its payment.
+  const bank = (await bankFor(o)) ?? s.bank;
   const locale = await getLocale();
   const review = await reviewForOrder(o.id);
   const country = new Intl.DisplayNames([locale], { type: "region" }).of(o.ship_country) ?? o.ship_country;
@@ -110,10 +112,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
                   <h2 className="h3">{t("next.payTransfer")}</h2>
                   <dl className="bank">
                     {[
-                      [t("bank.holder"), s.bank.holder],
-                      [t("bank.iban"), formatIban(s.bank.iban)],
-                      [t("bank.bic"), s.bank.bic],
-                      [t("bank.name"), s.bank.bankName],
+                      [t("bank.holder"), bank.holder],
+                      [t("bank.iban"), formatIban(bank.iban)],
+                      [t("bank.bic"), bank.bic],
+                      [t("bank.name"), bank.bankName],
                       [t("bank.amount"), formatEur(o.total_gross)],
                       [t("bank.reference"), o.ref],
                     ]

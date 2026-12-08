@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createHash } from "node:crypto";
 import { cookies, headers } from "next/headers";
+import { clientIpFrom, hashIp } from "@/lib/net";
 import { readBody, sameOrigin, serverError } from "@/lib/api";
 import { checkoutSchema } from "@/lib/validation";
 import { getDb } from "@/lib/db";
@@ -21,8 +21,7 @@ export async function POST(req: Request) {
 
   try {
     const h = await headers();
-    const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "local").trim();
-    const ipHash = createHash("sha256").update(`${process.env.SESSION_SECRET ?? "em"}:${ip}`).digest("hex").slice(0, 32);
+    const ipHash = hashIp(clientIpFrom(h));
     const db = await getDb();
     const recent = await db.query<{ n: number }>("select count(*)::int as n from orders where ip_hash = $1 and created_at > now() - interval '10 minutes'", [ipHash]);
     if (recent.rows[0].n >= MAX_PER_10_MIN) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": "600" } });
@@ -38,6 +37,7 @@ export async function POST(req: Request) {
       if (err.code === "unavailable") return NextResponse.json({ unavailable: err.detail }, { status: 409 });
       if (err.code === "invalid") return NextResponse.json({ errors: err.detail }, { status: 422 });
       if (err.code === "off") return NextResponse.json({ error: "ordering_off" }, { status: 503 });
+      if (err.code === "changed") return NextResponse.json({ error: "changed", detail: err.detail }, { status: 409 });
     }
     return serverError(err);
   }

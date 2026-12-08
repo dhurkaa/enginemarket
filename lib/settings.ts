@@ -3,6 +3,7 @@ import { cache } from "react";
 import { z } from "zod";
 import { site } from "@/config/site";
 import { getDb } from "@/lib/db";
+import { log } from "@/lib/log";
 
 const str = (max: number) => z.string().trim().max(max).default("");
 
@@ -38,8 +39,13 @@ export const settingsSchema = z.object({
       holdHours: z.number().int().min(1).max(336).default(72),
       shippingVatRate: z.number().min(0).max(0.99).default(0.23),
       rates: z.record(z.string().length(2), z.number().min(0)).default({}),
+      // Where the business is registered for VAT. Orders to other countries may need a person to check VAT.
+      homeCountry: z.string().length(2).default("SK"),
+      // Private buyers abroad: charge the home rate ("origin", fine below the EU distance-selling threshold)
+      // or hold the order so the team applies the destination rate ("confirm", needed once registered for OSS).
+      foreignConsumerVat: z.enum(["origin", "confirm"]).default("origin"),
     })
-    .default({ enabled: false, confirmBeforePayment: true, holdHours: 72, shippingVatRate: 0.23, rates: {} }),
+    .default({ enabled: false, confirmBeforePayment: true, holdHours: 72, shippingVatRate: 0.23, rates: {}, homeCountry: "SK", foreignConsumerVat: "origin" }),
 });
 export type Settings = z.output<typeof settingsSchema>;
 export type SettingsSection = keyof Settings;
@@ -76,7 +82,7 @@ export const getSettings = cache(async (): Promise<Settings> => {
     const parsed = settingsSchema.safeParse(merged);
     return parsed.success ? parsed.data : base;
   } catch (err) {
-    console.error("[settings]", err);
+    log.error("settings could not be read; using defaults", err);
     return base;
   }
 });

@@ -45,6 +45,8 @@ export default async function CheckoutPage() {
           methods={q.methods}
           holdHours={s.ordering.holdHours}
           unavailable={q.unavailable.length}
+          homeCountry={s.ordering.homeCountry}
+          foreignConsumersConfirmed={s.ordering.foreignConsumerVat === "confirm"}
         />
       </div>
     </main>

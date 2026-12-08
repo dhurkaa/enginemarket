@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { sandboxAllowed, sessionSecret, stripeAllowed } from "@/lib/env";
 
 export type CardProvider = "stripe" | "sandbox";
 
@@ -12,6 +13,16 @@ export interface CheckoutRequest {
   description: string;
   successUrl: string;
   cancelUrl: string;
+  /** When the provider's page must stop taking money (Stripe accepts 30 minutes to 24 hours ahead). */
+  expiresAt: Date;
+}
+
+/** What the provider says about a checkout page now: used to reconcile payments whose webhook never came. */
+export interface CheckoutState {
+  state: "open" | "paid" | "expired" | "unpaid_complete";
+  intentRef: string | null;
+  amountCents: number | null;
+  currency: string | null;
 }
 
 export interface PaymentEvent {
@@ -27,7 +38,11 @@ export interface Provider {
   name: CardProvider;
   createCheckout(r: CheckoutRequest): Promise<{ providerRef: string; url: string }>;
   verify(headers: Headers, raw: string): PaymentEvent | null | "invalid";
-  refund(intentRef: string, amountCents: number): Promise<{ id: string }>;
+  /** Idempotent on `key`: asking twice with the same key refunds once. */
+  refund(intentRef: string, amountCents: number, key: string): Promise<{ id: string }>;
+  /** Closes a checkout page so it can no longer take a payment. Resolves false if it was already completed. */
+  expireCheckout(providerRef: string): Promise<boolean>;
+  checkoutState(providerRef: string): Promise<CheckoutState | null>;
 }
 
 const safeEqual = (a: string, b: string) => {
@@ -42,20 +57,29 @@ function form(data: Record<string, string | number>) {
   return new URLSearchParams(Object.entries(data).map(([k, v]) => [k, String(v)])).toString();
 }
 
-async function stripeCall<T>(path: string, data: Record<string, string | number>, idempotencyKey?: string): Promise<T> {
+async function stripeCall<T>(path: string, data: Record<string, string | number> | null, idempotencyKey?: string): Promise<T> {
   const res = await fetch(`${STRIPE}${path}`, {
-    method: "POST",
+    method: data ? "POST" : "GET",
     headers: {
       Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
       "Content-Type": "application/x-www-form-urlencoded",
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
-    body: form(data),
+    body: data ? form(data) : undefined,
     signal: AbortSignal.timeout(15_000),
   });
   const body = (await res.json().catch(() => ({}))) as T & { error?: { message?: string } };
-  if (!res.ok) throw new Error(`Stripe ${path} answered ${res.status}: ${body.error?.message ?? "no message"}`);
+  if (!res.ok) throw new StripeError(res.status, `Stripe ${path.split("/").slice(0, 3).join("/")} answered ${res.status}: ${body.error?.message ?? "no message"}`);
   return body;
+}
+
+class StripeError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
 }
 
 export function verifyStripeSignature(header: string | null, raw: string, secret: string, now = Date.now()): boolean {
@@ -88,7 +112,7 @@ const stripe: Provider = {
         "payment_intent_data[metadata][order_ref]": r.ref,
         success_url: r.successUrl,
         cancel_url: r.cancelUrl,
-        expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
+        expires_at: Math.floor(r.expiresAt.getTime() / 1000),
       },
       r.paymentId,
     );
@@ -118,13 +142,33 @@ const stripe: Provider = {
         return null;
     }
   },
-  async refund(intentRef, amountCents) {
-    const r = await stripeCall<{ id: string }>("/refunds", { payment_intent: intentRef, amount: amountCents });
+  async refund(intentRef, amountCents, key) {
+    const r = await stripeCall<{ id: string }>("/refunds", { payment_intent: intentRef, amount: amountCents }, `refund-${key}`);
     return { id: r.id };
+  },
+  async expireCheckout(providerRef) {
+    try {
+      await stripeCall(`/checkout/sessions/${encodeURIComponent(providerRef)}/expire`, {});
+      return true;
+    } catch (err) {
+      // Stripe refuses to expire a session that is already complete or expired.
+      if (err instanceof StripeError && err.status === 400) return false;
+      throw err;
+    }
+  },
+  async checkoutState(providerRef) {
+    const s = await stripeCall<{ status: string; payment_status: string; payment_intent: string | null; amount_total: number | null; currency: string | null }>(
+      `/checkout/sessions/${encodeURIComponent(providerRef)}`,
+      null,
+    );
+    const base = { intentRef: s.payment_intent ?? null, amountCents: s.amount_total ?? null, currency: s.currency?.toUpperCase() ?? null };
+    if (s.status === "complete") return { ...base, state: s.payment_status === "paid" ? "paid" : "unpaid_complete" };
+    if (s.status === "expired") return { ...base, state: "expired" };
+    return { ...base, state: "open" };
   },
 };
 
-export const sandboxSecret = () => process.env.PAYMENTS_SANDBOX_SECRET ?? process.env.SESSION_SECRET ?? "engine-market-sandbox";
+export const sandboxSecret = () => process.env.PAYMENTS_SANDBOX_SECRET || sessionSecret();
 export const signSandbox = (raw: string) => createHmac("sha256", sandboxSecret()).update(raw).digest("hex");
 
 const sandbox: Provider = {
@@ -139,20 +183,29 @@ const sandbox: Provider = {
     const ev = JSON.parse(raw) as { id: string; outcome: PaymentEvent["outcome"]; ref: string; intent: string; amount: number; currency: string };
     return { eventId: ev.id, outcome: ev.outcome, providerRef: ev.ref, intentRef: ev.intent, amountCents: ev.amount, currency: ev.currency };
   },
-  async refund() {
-    return { id: `sbx_re_${randomBytes(6).toString("hex")}` };
+  async refund(_intent, _amount, key) {
+    if (process.env.PAYMENTS_SANDBOX_FAIL_REFUNDS === "true") throw new Error("sandbox: refund declined");
+    return { id: `sbx_re_${key.replace(/-/g, "").slice(0, 12)}` };
+  },
+  async expireCheckout() {
+    return true;
+  },
+  async checkoutState() {
+    return null;
   },
 };
 
+/** The provider new card payments go to. The sandbox is never offered in production. */
 export function cardProvider(): Provider | null {
-  if (process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET) return stripe;
-  if (process.env.PAYMENTS_SANDBOX === "true") return sandbox;
+  if (stripeAllowed()) return stripe;
+  if (sandboxAllowed()) return sandbox;
   return null;
 }
 
+/** The provider an existing payment belongs to (webhooks, refunds, reconciliation). */
 export function providerByName(name: string): Provider | null {
-  if (name === "stripe" && process.env.STRIPE_SECRET_KEY) return stripe;
-  if (name === "sandbox" && process.env.PAYMENTS_SANDBOX === "true") return sandbox;
+  if (name === "stripe" && process.env.STRIPE_SECRET_KEY && stripeAllowed()) return stripe;
+  if (name === "sandbox" && sandboxAllowed()) return sandbox;
   return null;
 }
 

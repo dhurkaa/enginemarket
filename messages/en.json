@@ -603,7 +603,9 @@
   "waitFit": "We confirm the fit for your vehicle before you pay.",
   "waitDelivery": "We price delivery to this country by hand and confirm it before you pay.",
   "waitVat": "For a business outside Slovakia with a VAT ID, we confirm the VAT treatment before you pay.",
-  "someGone": "{count, plural, one {One engine in your cart} other {# engines in your cart}} can no longer be ordered and {count, plural, one {is} other {are}} not included."
+  "someGone": "{count, plural, one {One engine in your cart} other {# engines in your cart}} can no longer be ordered and {count, plural, one {is} other {are}} not included.",
+    "changed": "A price or availability changed while you were checking out, so nothing was ordered or charged.",
+    "changedReload": "See the current total"
  },
  "order": {
   "eyebrow": "Your order",

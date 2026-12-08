@@ -18,6 +18,8 @@ export function CheckoutForm({
   methods,
   holdHours,
   unavailable,
+  homeCountry,
+  foreignConsumersConfirmed,
 }: {
   lines: Line[];
   rates: Record<string, number>;
@@ -26,11 +28,14 @@ export function CheckoutForm({
   methods: ("card" | "bank_transfer")[];
   holdHours: number;
   unavailable: number;
+  homeCountry: string;
+  foreignConsumersConfirmed: boolean;
 }) {
   const t = useTranslations("checkout");
   const tf = useTranslations("form");
   const locale = useLocale();
   const [gone, setGone] = useState<string[]>([]);
+  const [changed, setChanged] = useState(false);
   const form = useApiForm<typeof checkoutSchema, { ref: string; next: string }>({
     schema: checkoutSchema,
     endpoint: "/api/orders",
@@ -52,11 +57,18 @@ export function CheckoutForm({
       paymentMethod: methods[0] ?? "",
       terms: "",
       website: "",
+      // The total shown on this page: if a price changes before the order is placed, it is refused instead
+      // of charging an amount the buyer never saw.
+      expectedItemsCents: String(lines.reduce((s, l) => s + l.gross, 0)),
     },
     onSent: (r) => window.location.assign(r.next),
     handle: (status, body) => {
       if (status === 409 && Array.isArray(body.unavailable)) {
         setGone(body.unavailable as string[]);
+        return true;
+      }
+      if (status === 409 && body.error === "changed") {
+        setChanged(true);
         return true;
       }
       return false;
@@ -74,8 +86,9 @@ export function CheckoutForm({
   const itemsVat = lines.reduce((s, l) => s + l.vat, 0);
   const shipGross = rate != null ? Math.round(rate * 100) : null;
   const shipVat = shipGross != null ? shipGross - Math.round(shipGross / (1 + shippingVatRate)) : null;
-  const crossBorderB2B = form.values.customerType === "business" && form.values.vatId && country && country !== "SK";
-  const waits = confirmFirst || rate == null || Boolean(crossBorderB2B);
+  const abroad = Boolean(country) && country !== homeCountry;
+  const crossBorderVat = abroad && (form.values.customerType === "business" ? Boolean(form.values.vatId) : foreignConsumersConfirmed);
+  const waits = confirmFirst || rate == null || crossBorderVat;
   const sending = form.state === "sending" || form.state === "sent";
 
   return (
@@ -196,10 +209,18 @@ export function CheckoutForm({
         </dl>
         {waits && (
           <p className="form-note">
-            {crossBorderB2B ? t("waitVat") : rate == null && country ? t("waitDelivery") : confirmFirst ? t("waitFit") : null}
+            {crossBorderVat ? t("waitVat") : rate == null && country ? t("waitDelivery") : confirmFirst ? t("waitFit") : null}
           </p>
         )}
         {unavailable > 0 && <p className="line__warn">{t("someGone", { count: unavailable })}</p>}
+        {changed && (
+          <p className="notice-line notice-line--bad" role="alert">
+            {t("changed")}{" "}
+            <a className="link" href="/checkout">
+              {t("changedReload")}
+            </a>
+          </p>
+        )}
       </aside>
     </div>
   );

@@ -5,14 +5,15 @@ import { isSandbox, signSandbox } from "@/lib/payments";
 import { processWebhook } from "@/lib/payments/webhook";
 import { customerPath } from "@/lib/orders/service";
 import { toCents } from "@/lib/orders/pricing";
+import { readFields } from "@/lib/net";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   if (!isSandbox()) return NextResponse.json({ error: "sandbox disabled" }, { status: 404 });
-  const fd = await req.formData();
-  const ref = String(fd.get("ref") ?? "");
-  const outcome = String(fd.get("outcome") ?? "");
+  const fd = await readFields(req, 4 * 1024).catch(() => ({}) as Record<string, unknown>);
+  const ref = String(fd.ref ?? "");
+  const outcome = String(fd.outcome ?? "");
   if (!/^sbx_[0-9a-f]+$/.test(ref) || !["succeeded", "failed", "cancel"].includes(outcome)) return NextResponse.json({ error: "bad request" }, { status: 400 });
 
   const db = await getDb();

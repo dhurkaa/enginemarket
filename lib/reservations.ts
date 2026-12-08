@@ -26,40 +26,49 @@ export async function activeHold(db: Queryable, engineId: string): Promise<{ ref
   return { ref: rows[0].ref, ends_at: e instanceof Date ? e.toISOString() : String(e) };
 }
 
+/**
+ * Takes the unit for a quote hold. Quote holds and orders share one record of who holds a unit
+ * (`allocations`, one row per engine), always written while the engine row is locked, so a unit on hold
+ * cannot be bought online and a unit in an open order cannot be put on hold.
+ */
+async function takeUnit(tx: Queryable, engineId: string, leadId: string | null, hours: number) {
+  const locked = await tx.query("select id from engines where id = $1 for update", [engineId]);
+  if (!locked.rows.length) throw new ReservationConflict("not_found");
+  await tx.query(
+    "delete from allocations a using reservations r where a.reservation_id = r.id and a.engine_id = $1 and (r.status <> 'active' or r.ends_at <= now())",
+    [engineId],
+  );
+  const held = await activeHold(tx, engineId);
+  if (held) throw new ReservationConflict("held", held.ends_at);
+  const taken = await tx.query("select 1 from allocations where engine_id = $1", [engineId]);
+  if (taken.rows.length) throw new ReservationConflict("held", null);
+  const ref = newRef("R");
+  const { rows } = await tx.query<{ id: string; ends_at: Date | string }>(
+    "insert into reservations (ref, engine_id, lead_id, ends_at) values ($1, $2, $3, now() + make_interval(hours => $4)) returning id, ends_at",
+    [ref, engineId, leadId, hours],
+  );
+  await tx.query("insert into allocations (engine_id, reservation_id) values ($1, $2)", [engineId, rows[0].id]);
+  const e = rows[0].ends_at;
+  return { ref, until: e instanceof Date ? e.toISOString() : String(e) };
+}
+
 export async function createReservation(engineId: string, leadId: string | null, hours = site.features.reservationHours) {
   const engine = await getEngineForAdmin(engineId);
   if (!engine) throw new ReservationConflict("not_found");
+  if (!canReserve(engine, null)) throw new ReservationConflict("not_reservable");
   const db = await getDb();
-  return db.transaction(async (tx) => {
-    const locked = await tx.query("select id from engines where id = $1 for update", [engineId]);
-    if (!locked.rows.length) throw new ReservationConflict("not_found");
-    const held = await activeHold(tx, engineId);
-    if (held) throw new ReservationConflict("held", held.ends_at);
-    if (!canReserve(engine, null)) throw new ReservationConflict("not_reservable");
-    const ref = newRef("R");
-    const { rows } = await tx.query<{ ends_at: Date | string }>(
-      `insert into reservations (ref, engine_id, lead_id, ends_at) values ($1, $2, $3, now() + make_interval(hours => $4)) returning ends_at`,
-      [ref, engineId, leadId, hours],
-    );
-    const e = rows[0].ends_at;
-    return { ref, until: e instanceof Date ? e.toISOString() : String(e) };
-  });
+  return db.transaction((tx) => takeUnit(tx, engineId, leadId, hours));
 }
 
 export async function holdUnchecked(engineId: string, hours = site.features.reservationHours) {
   const db = await getDb();
-  return db.transaction(async (tx) => {
-    const locked = await tx.query("select id from engines where id = $1 for update", [engineId]);
-    if (!locked.rows.length) throw new ReservationConflict("not_found");
-    const held = await activeHold(tx, engineId);
-    if (held) throw new ReservationConflict("held", held.ends_at);
-    const ref = newRef("R");
-    await tx.query("insert into reservations (ref, engine_id, ends_at) values ($1, $2, now() + make_interval(hours => $3))", [ref, engineId, hours]);
-    return ref;
-  });
+  return (await db.transaction((tx) => takeUnit(tx, engineId, null, hours))).ref;
 }
 
 export async function cancelReservation(ref: string) {
   const db = await getDb();
-  await db.query("update reservations set status = 'cancelled' where ref = $1 and status = 'active'", [ref]);
+  await db.transaction(async (tx) => {
+    const r = await tx.query<{ id: string }>("update reservations set status = 'cancelled' where ref = $1 and status = 'active' returning id", [ref]);
+    if (r.rows.length) await tx.query("delete from allocations where reservation_id = $1", [r.rows[0].id]);
+  });
 }

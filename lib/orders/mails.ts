@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db";
 import { formatDateTime, formatEur, formatIban } from "@/lib/format";
 import { lines, salesInbox, sendMail } from "@/lib/mailer";
 import { getSettings } from "@/lib/settings";
-import { customerLink, type FullOrder } from "./service";
+import { bankFor, customerLink, type FullOrder } from "./service";
 
 export type OrderMail = "placed" | "confirmed" | "paid" | "shipped" | "delivered" | "cancelled" | "expired" | "refunded";
 
@@ -18,13 +18,14 @@ function summary(o: FullOrder) {
   ].join("\n");
 }
 
-export async function notify(kind: OrderMail, o: FullOrder, note = "") {
+export async function notify(kind: OrderMail, o: FullOrder, note = "", extra: { amountEur?: number } = {}) {
   const s = await getSettings();
   const link = customerLink(o);
-  const bank =
-    o.payment_method === "bank_transfer" && o.total_gross != null && s.bank.iban
-      ? lines({ "Account holder": s.bank.holder, IBAN: formatIban(s.bank.iban), BIC: s.bank.bic, Bank: s.bank.bankName, Amount: formatEur(o.total_gross), Reference: o.ref })
-      : "";
+  // The account given when the order was placed or confirmed, never one changed later.
+  const account = o.payment_method === "bank_transfer" && o.total_gross != null ? await bankFor(o) : null;
+  const bank = account
+    ? lines({ "Account holder": account.holder, IBAN: formatIban(account.iban), BIC: account.bic, Bank: account.bankName, Amount: formatEur(o.total_gross!), Reference: o.ref })
+    : "";
   const pay =
     o.status === "awaiting_payment"
       ? o.payment_method === "card"
@@ -72,7 +73,13 @@ ${link}#review`,
       subject: `Order ${o.ref} has expired`,
       body: [`The hold on order ${o.ref} has run out before payment, so the engine has been released. Reply to this mail if you still want it.`],
     },
-    refunded: { subject: `Refund for ${o.ref}`, body: [`We have refunded ${money(o.total_gross)} for order ${o.ref}. Card refunds usually show within 5–10 working days.`, note] },
+    refunded: {
+      subject: `Refund for ${o.ref}`,
+      body: [
+        `We have refunded ${money(extra.amountEur ?? o.refunded_total ?? o.total_gross)} for order ${o.ref}. Card refunds usually show within 5–10 working days.`,
+        note,
+      ],
+    },
   };
 
   const c = customer[kind];

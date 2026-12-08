@@ -212,6 +212,9 @@ export const checkoutSchema = z
     terms: z.union([z.literal(true), z.literal("true"), z.literal("on")], { message: "terms" }).transform(() => true as const),
     website: z.string().max(0, "trap").optional().default(""),
     startedAt: z.coerce.number().int().nonnegative().optional().default(0),
+    // The items total the buyer was shown, in cents. If prices change before the order is placed, the order is
+    // refused and the buyer sees the new total instead of being charged something they did not see.
+    expectedItemsCents: z.coerce.number().int().nonnegative().optional(),
   })
   .refine((v) => v.customerType === "private" || v.company.length >= 2, { message: "company", path: ["company"] });
 export type CheckoutForm = z.output<typeof checkoutSchema>;
