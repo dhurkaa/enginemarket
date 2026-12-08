@@ -2,8 +2,10 @@ import "server-only";
 import { site } from "@/config/site";
 import { getDb } from "@/lib/db";
 import { getEngineForAdmin } from "@/lib/inventory/repo";
-import { lines, salesInbox, sendMail, type MailOutcome } from "@/lib/mailer";
-import { createReservation, newRef, ReservationConflict } from "@/lib/reservations";
+import { lines, salesInbox, type MailOutcome } from "@/lib/mailer";
+import { deliverOutbox, enqueueMail } from "@/lib/outbox";
+import { canReserve } from "@/lib/inventory/rules";
+import { newRef, ReservationConflict, reserveIn } from "@/lib/reservations";
 import { LEAD_KINDS, type LeadInput, type LeadKind } from "@/lib/validation";
 import { formatDateTime } from "@/lib/format";
 import { hashIp } from "@/lib/net";
@@ -14,6 +16,8 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 export interface RequestMeta {
   ip: string;
   userAgent: string;
+  /** For tests: where enquiry references come from. */
+  newRef?: () => string;
 }
 
 export type IntakeResult =
@@ -66,96 +70,124 @@ export async function intakeLead(input: LeadInput, meta: RequestMeta): Promise<I
   );
   if (dupe.rows.length) return { ok: true, ref: dupe.rows[0].ref, duplicate: true, reservation: null, reservationRefused: null };
 
-  const ref = newRef("Q");
   const url = engine ? `${site.url}/engines/${engine.slug}` : null;
-  const vehicle = "vehicle" in input && input.vehicle ? input.vehicle : input.kind === "compatibility" ? [input.make, input.model, input.year].filter(Boolean).join(" ") : null;
+  const vehicle =
+    "vehicle" in input && input.vehicle ? input.vehicle : input.kind === "compatibility" ? [input.make, input.model, input.year].filter(Boolean).join(" ") || null : null;
   const details: Record<string, unknown> = {};
   for (const k of ["topic", "volume", "businessType", "partType", "engineCode", "destination", "tailLift", "make", "model", "year"] as const) {
     if (k in input && (input as Record<string, unknown>)[k]) details[k] = (input as Record<string, unknown>)[k];
   }
+  const wantsHold = input.kind === "quote" && input.reserve && engine != null && canReserve(engine, null);
+  const holdRefusedUpfront = input.kind === "quote" && input.reserve && engine != null && !wantsHold ? "not_reservable" : null;
 
-  const inserted = await db.query<{ id: string }>(
-    `insert into leads (ref, kind, customer_type, name, email, phone, country, company, vat_id, engine_id, engine_code, engine_url,
-        vin, vehicle, message, details, consent_at, ip_hash, user_agent)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16, now(), $17, $18) returning id`,
-    [
-      ref,
-      input.kind,
-      "customerType" in input ? input.customerType : input.kind === "trade" ? "business" : null,
-      input.name,
-      input.email,
-      ("phone" in input && input.phone) || null,
-      ("country" in input && input.country) || null,
-      ("company" in input && input.company) || null,
-      ("vatId" in input && input.vatId) || null,
-      engineId,
-      engine?.code ?? null,
-      url,
-      ("vin" in input && input.vin) || null,
-      vehicle,
-      input.message || null,
-      JSON.stringify(details),
-      ipHash,
-      meta.userAgent.slice(0, 300),
-    ],
-  );
-  const leadId = inserted.rows[0].id;
+  // The enquiry, its hold and both mails are stored in one transaction: either all of them exist or none.
+  const write = (ref: string) =>
+    db.transaction(async (tx) => {
+      const inserted = await tx.query<{ id: string }>(
+        `insert into leads (ref, kind, customer_type, name, email, phone, country, company, vat_id, engine_id, engine_code, engine_url,
+            vin, vehicle, message, details, consent_at, ip_hash, user_agent)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16, now(), $17, $18) returning id`,
+        [
+          ref,
+          input.kind,
+          "customerType" in input ? input.customerType : input.kind === "trade" ? "business" : null,
+          input.name,
+          input.email,
+          ("phone" in input && input.phone) || null,
+          ("country" in input && input.country) || null,
+          ("company" in input && input.company) || null,
+          ("vatId" in input && input.vatId) || null,
+          engineId,
+          engine?.code ?? null,
+          url,
+          ("vin" in input && input.vin) || null,
+          vehicle,
+          input.message || null,
+          JSON.stringify(details),
+          ipHash,
+          meta.userAgent.slice(0, 300),
+        ],
+      );
+      const leadId = inserted.rows[0].id;
 
-  let reservation: { ref: string; until: string } | null = null;
-  let reservationRefused: string | null = null;
-  if (input.kind === "quote" && input.reserve && engine) {
+      let reservation: { ref: string; until: string } | null = null;
+      let reservationRefused: string | null = holdRefusedUpfront;
+      if (wantsHold && engine) {
+        try {
+          reservation = await reserveIn(tx, engine.id, leadId);
+        } catch (err) {
+          // Refused by a rule, not by the database: the transaction is still good and the enquiry is kept.
+          if (err instanceof ReservationConflict) reservationRefused = err.reason;
+          else throw err;
+        }
+      }
+
+      const engineLine = engine ? `${engine.manufacturer} ${engine.code}${engine.family ? ` (${engine.family})` : ""}, ${engine.id}` : undefined;
+      await enqueueMail(tx, {
+        entity: "lead",
+        entityId: leadId,
+        kind: "received",
+        audience: "business",
+        to: salesInbox(),
+        replyTo: input.email,
+        subject: `[${ref}] ${labelOf(input)}${engine ? `: ${engine.manufacturer} ${engine.code}` : ""} from ${input.name}`,
+        text: lines({
+          Reference: ref,
+          Type: labelOf(input),
+          Engine: engineLine,
+          "Listing URL": url,
+          Reservation: reservation ? `${reservation.ref}, held until ${formatDateTime(reservation.until)}` : undefined,
+          Name: input.name,
+          Email: input.email,
+          Phone: "phone" in input ? input.phone : undefined,
+          Country: "country" in input ? input.country : undefined,
+          "Customer type": "customerType" in input ? input.customerType : undefined,
+          Company: "company" in input ? input.company : undefined,
+          "VAT ID": "vatId" in input ? input.vatId : undefined,
+          VIN: "vin" in input ? input.vin : undefined,
+          Vehicle: vehicle,
+          ...Object.fromEntries(Object.entries(details).map(([k, v]) => [k, String(v)])),
+          Message: input.message,
+          Admin: `${site.url}/admin/leads/${leadId}`,
+        }),
+      });
+      await enqueueMail(tx, {
+        entity: "lead",
+        entityId: leadId,
+        kind: "received",
+        audience: "customer",
+        to: input.email,
+        subject: `${site.name}: we received your ${labelOf(input).toLowerCase()} (${ref})`,
+        text: [
+          `Hello ${input.name},`,
+          "",
+          `Thank you. We have your ${labelOf(input).toLowerCase()}${engine ? ` for ${engine.manufacturer} ${engine.code}` : ""}. Your reference is ${ref}.`,
+          reservation ? `The listing is held for you until ${formatDateTime(reservation.until)} (hold ${reservation.ref}).` : "",
+          "A member of our team will reply by email. Availability, price and fitment are confirmed in writing before anything is ordered.",
+          "",
+          `${site.name} · ${site.url}`,
+        ]
+          .filter((l) => l !== "")
+          .join("\n"),
+      });
+      return { reservation, reservationRefused };
+    });
+
+  // A reference is 32 random bits; if it is taken, the whole transaction is tried again with a new one.
+  const draw = meta.newRef ?? (() => newRef("Q"));
+  for (let attempt = 1; ; attempt++) {
+    const ref = draw();
     try {
-      reservation = await createReservation(engine.id, leadId);
+      const { reservation, reservationRefused } = await write(ref);
+      await deliverOutbox();
+      return { ok: true, ref, duplicate: false, reservation, reservationRefused };
     } catch (err) {
-      if (err instanceof ReservationConflict) reservationRefused = err.reason;
-      else throw err;
+      const e = err as { code?: string; message?: string; constraint?: string };
+      const taken = (e?.code === "23505" || /duplicate key/i.test(e?.message ?? "")) && (e.constraint === "leads_ref_key" || (e.message ?? "").includes("leads_ref_key"));
+      if (attempt < 5 && taken) continue;
+      throw err;
     }
   }
-
-  const engineLine = engine ? `${engine.manufacturer} ${engine.code}${engine.family ? ` (${engine.family})` : ""}, ${engine.id}` : undefined;
-  const business = await sendMail({
-    to: salesInbox(),
-    replyTo: input.email,
-    subject: `[${ref}] ${labelOf(input)}${engine ? `: ${engine.manufacturer} ${engine.code}` : ""} from ${input.name}`,
-    text: lines({
-      Reference: ref,
-      Type: labelOf(input),
-      Engine: engineLine,
-      "Listing URL": url,
-      Reservation: reservation ? `${reservation.ref}, held until ${formatDateTime(reservation.until)}` : undefined,
-      Name: input.name,
-      Email: input.email,
-      Phone: "phone" in input ? input.phone : undefined,
-      Country: "country" in input ? input.country : undefined,
-      "Customer type": "customerType" in input ? input.customerType : undefined,
-      Company: "company" in input ? input.company : undefined,
-      "VAT ID": "vatId" in input ? input.vatId : undefined,
-      VIN: "vin" in input ? input.vin : undefined,
-      Vehicle: vehicle,
-      ...Object.fromEntries(Object.entries(details).map(([k, v]) => [k, String(v)])),
-      Message: input.message,
-      Admin: `${site.url}/admin/leads/${leadId}`,
-    }),
-  });
-  const customer = await sendMail({
-    to: input.email,
-    subject: `${site.name}: we received your ${labelOf(input).toLowerCase()} (${ref})`,
-    text: [
-      `Hello ${input.name},`,
-      "",
-      `Thank you. We have your ${labelOf(input).toLowerCase()}${engine ? ` for ${engine.manufacturer} ${engine.code}` : ""}. Your reference is ${ref}.`,
-      reservation ? `The listing is held for you until ${formatDateTime(reservation.until)} (hold ${reservation.ref}).` : "",
-      "A member of our team will reply by email. Availability, price and fitment are confirmed in writing before anything is ordered.",
-      "",
-      `${site.name} · ${site.url}`,
-    ]
-      .filter((l) => l !== "")
-      .join("\n"),
-  });
-  const notify: Record<string, MailOutcome> = { business, customer };
-  await db.query("update leads set notify = $2 where id = $1", [leadId, JSON.stringify(notify)]);
-
-  return { ok: true, ref, duplicate: false, reservation, reservationRefused };
 }
 
 export interface LeadRow {

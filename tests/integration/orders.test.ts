@@ -5,6 +5,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/lib/db";
 import type { PaymentEvent } from "@/lib/payments";
+import { sumCents } from "@/lib/orders/pricing";
 
 type Svc = typeof import("@/lib/orders/service");
 let svc: Svc;
@@ -51,12 +52,12 @@ async function place(id: string, over: Partial<Parameters<Svc["placeOrder"]>[0]>
 
 const order = async (id: string) => (await svc.getOrderById(id))!;
 const openPayment = async (orderId: string) => (await order(orderId)).payments.find((p) => p.status === "pending")!;
-const ev = (p: { provider_ref: string | null; amount: number }, outcome: PaymentEvent["outcome"] = "succeeded", over: Partial<PaymentEvent> = {}): PaymentEvent => ({
+const ev = (p: { provider_ref: string | null; amount_cents: number }, outcome: PaymentEvent["outcome"] = "succeeded", over: Partial<PaymentEvent> = {}): PaymentEvent => ({
   eventId: `evt_test_${++n}`,
   outcome,
   providerRef: p.provider_ref,
   intentRef: `sbx_pi_${p.provider_ref}`,
-  amountCents: Math.round(p.amount * 100),
+  amountCents: p.amount_cents,
   currency: "EUR",
   ...over,
 });
@@ -124,7 +125,7 @@ describe("checkout sessions (audit 1)", () => {
   it("enforces one open checkout per order in the database itself", async () => {
     await sellable("em-0003");
     const o = await place("em-0003");
-    await expect(db.query("insert into payments (order_id, provider, status, amount) values ($1, 'sandbox', 'pending', 1)", [o.id])).rejects.toThrow();
+    await expect(db.query("insert into payments (order_id, provider, status, amount_cents) values ($1, 'sandbox', 'pending', 1)", [o.id])).rejects.toThrow();
   });
 });
 
@@ -206,7 +207,7 @@ describe("payment, cancellation and expiry racing (audit 3, 4, 5, 6)", () => {
     let after = await order(o.id);
     expect(after.status).toBe("cancelled");
     expect(after.attention).toEqual(["refund_due"]);
-    await svc.refundOrder(o.id, "finance@example.test", { amountEur: null, restock: false, note: "" });
+    await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: false, note: "" });
     after = await order(o.id);
     expect(after.attention).toEqual([]);
     expect(after.refunds.map((r) => r.status)).toEqual(["succeeded"]);
@@ -247,7 +248,7 @@ describe("payment, cancellation and expiry racing (audit 3, 4, 5, 6)", () => {
     let after = await order(o.id);
     expect(after.status).toBe("paid");
     expect(after.attention).toContain("duplicate_payment");
-    await svc.refundOrder(o.id, "finance@example.test", { amountEur: null, restock: false, note: "", paymentId: first.id });
+    await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: false, note: "", paymentId: first.id });
     after = await order(o.id);
     expect(after.status).toBe("paid");
     expect(after.attention).toEqual([]);
@@ -259,18 +260,18 @@ describe("refunds (audit 7, 27)", () => {
     await sellable("em-0002", 1000);
     const o = await place("em-0002");
     await pay(o.id);
-    const total = (await order(o.id)).total_gross!;
-    await svc.refundOrder(o.id, "finance@example.test", { amountEur: 100, restock: false, note: "damaged bracket" });
+    const total = (await order(o.id)).total_gross_cents!;
+    await svc.refundOrder(o.id, "finance@example.test", { amountCents: 10000, restock: false, note: "damaged bracket" });
     let after = await order(o.id);
     expect(after.status).toBe("paid");
-    expect(after.refunded_total).toBe(100);
+    expect(after.refunded_total_cents).toBe(10000);
     expect(after.payments[0].status).toBe("partially_refunded");
-    await expect(svc.refundOrder(o.id, "finance@example.test", { amountEur: total, restock: false, note: "" })).rejects.toMatchObject({ code: "invalid" });
-    await svc.refundOrder(o.id, "finance@example.test", { amountEur: null, restock: true, note: "" });
+    await expect(svc.refundOrder(o.id, "finance@example.test", { amountCents: total, restock: false, note: "" })).rejects.toMatchObject({ code: "invalid" });
+    await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: true, note: "" });
     after = await order(o.id);
     expect(after.status).toBe("refunded");
-    expect(after.refunded_total).toBeCloseTo(total, 2);
-    expect(after.refunds.reduce((s, r) => s + (r.status === "succeeded" ? r.amount : 0), 0)).toBeCloseTo(total, 2);
+    expect(after.refunded_total_cents).toBe(total);
+    expect(sumCents(after.refunds.filter((r) => r.status === "succeeded").map((r) => r.amount_cents))).toBe(total);
     expect((await db.query("select 1 from allocations where order_id = $1", [o.id])).rows).toHaveLength(0);
   });
 
@@ -280,16 +281,16 @@ describe("refunds (audit 7, 27)", () => {
     await pay(o.id);
     process.env.PAYMENTS_SANDBOX_FAIL_REFUNDS = "true";
     try {
-      await expect(svc.refundOrder(o.id, "finance@example.test", { amountEur: null, restock: false, note: "" })).rejects.toMatchObject({ code: "payment" });
+      await expect(svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: false, note: "" })).rejects.toMatchObject({ code: "payment" });
     } finally {
       delete process.env.PAYMENTS_SANDBOX_FAIL_REFUNDS;
     }
     let after = await order(o.id);
     expect(after.status).toBe("paid");
-    expect(after.refunded_total).toBe(0);
+    expect(after.refunded_total_cents).toBe(0);
     expect(after.refunds.map((r) => r.status)).toEqual(["failed"]);
     expect(after.attention).toContain("refund_failed");
-    await svc.refundOrder(o.id, "finance@example.test", { amountEur: null, restock: false, note: "" });
+    await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: false, note: "" });
     after = await order(o.id);
     expect(after.status).toBe("refunded");
     expect(after.attention).toEqual([]);
@@ -299,15 +300,15 @@ describe("refunds (audit 7, 27)", () => {
     await sellable("em-0004");
     const o = await place("em-0004");
     await pay(o.id);
-    const total = (await order(o.id)).total_gross!;
+    const total = (await order(o.id)).total_gross_cents!;
     await Promise.allSettled([
-      svc.refundOrder(o.id, "a@example.test", { amountEur: null, restock: false, note: "" }),
-      svc.refundOrder(o.id, "b@example.test", { amountEur: null, restock: false, note: "" }),
+      svc.refundOrder(o.id, "a@example.test", { amountCents: null, restock: false, note: "" }),
+      svc.refundOrder(o.id, "b@example.test", { amountCents: null, restock: false, note: "" }),
     ]);
     const after = await order(o.id);
     const succeeded = after.refunds.filter((r) => r.status === "succeeded");
     expect(succeeded).toHaveLength(1);
-    expect(succeeded[0].amount).toBeCloseTo(total, 2);
+    expect(succeeded[0].amount_cents).toBe(total);
   });
 
   it("books a refund made in the provider's dashboard from the webhook", async () => {
@@ -316,7 +317,7 @@ describe("refunds (audit 7, 27)", () => {
     const p = await pay(o.id);
     await svc.applyPaymentEvent("sandbox", ev(p, "refunded", { providerRef: null, amountCents: 5000 }));
     const after = await order(o.id);
-    expect(after.refunded_total).toBe(50);
+    expect(after.refunded_total_cents).toBe(5000);
     expect(after.payments[0].status).toBe("partially_refunded");
     expect(after.refunds[0].actor).toBe("provider:sandbox");
   });
@@ -365,4 +366,282 @@ describe("bank transfers (audit 28)", () => {
     await svc.markPaidByTransfer(o.id, "finance@example.test", `stmt-${n++}`);
     expect((await order(o.id)).status).toBe("paid");
   });
+});
+
+describe("money is whole cents (item 6)", () => {
+  it("stores and returns integers, and the total is the sum of its parts", async () => {
+    await sellable("em-0001", 1999.99);
+    const o = await order((await place("em-0001")).id);
+    for (const v of [
+      o.items_gross_cents,
+      o.items_vat_cents,
+      o.shipping_gross_cents,
+      o.shipping_vat_cents,
+      o.total_gross_cents,
+      o.items[0].unit_gross_cents,
+      o.payments[0].amount_cents,
+    ]) {
+      expect(Number.isInteger(v)).toBe(true);
+    }
+    expect(o.items_gross_cents).toBe(199999);
+    expect(o.shipping_gross_cents).toBe(10000);
+    expect(o.total_gross_cents).toBe(209999);
+    expect(o.payments[0].amount_cents).toBe(209999);
+    const cols = await db.query<{ column_name: string; data_type: string }>(
+      "select column_name, data_type from information_schema.columns where table_name in ('orders','order_items','payments','refunds') and column_name like '%cents'",
+    );
+    expect(cols.rows.length).toBe(11);
+    expect(cols.rows.every((c) => c.data_type === "integer")).toBe(true);
+    await svc.cancelOrder(o.id, "customer", "");
+  });
+
+  it("refuses a refund that is not a whole number of cents", async () => {
+    await sellable("em-0002", 500);
+    const o = await place("em-0002");
+    await pay(o.id);
+    await expect(svc.refundOrder(o.id, "finance@example.test", { amountCents: 10.5, restock: false, note: "" })).rejects.toMatchObject({ code: "invalid" });
+    await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: true, note: "" });
+  });
+});
+
+describe("mail outbox (item 7)", () => {
+  const mails = async (orderId: string) =>
+    (
+      await db.query<{ kind: string; audience: string; status: string; attempts: number; to_addr: string; last_error: string | null }>(
+        "select kind, audience, status, attempts, to_addr, last_error from mail_outbox where entity = 'order' and entity_id = $1 order by created_at, audience",
+        [orderId],
+      )
+    ).rows;
+
+  it("queues the customer and team mails with the order, and records what happened to each", async () => {
+    await sellable("em-0003");
+    const o = await place("em-0003");
+    const queued = await mails(o.id);
+    expect(queued.map((m) => `${m.kind}:${m.audience}`).sort()).toEqual(["placed:business", "placed:customer"]);
+    // No mail provider in tests: nothing can be sent, and that is recorded rather than retried forever.
+    expect(queued.every((m) => m.status === "skipped")).toBe(true);
+    const events = (await order(o.id)).events.filter((e) => e.type === "mail_placed");
+    expect(events.map((e) => Object.keys(e.data)[0]).sort()).toEqual(["business", "customer"]);
+    await svc.cancelOrder(o.id, "customer", "");
+    expect((await mails(o.id)).filter((m) => m.kind === "cancelled")).toHaveLength(2);
+  });
+
+  it("queues nothing when the order itself is not stored", async () => {
+    await sellable("em-0004");
+    const before = (await db.query<{ n: number }>("select count(*)::int as n from mail_outbox")).rows[0].n;
+    await db.query("update engines set stock_status = 'reserved' where id = 'em-0004'");
+    await expect(place("em-0004")).rejects.toMatchObject({ code: "unavailable" });
+    expect((await db.query<{ n: number }>("select count(*)::int as n from mail_outbox")).rows[0].n).toBe(before);
+  });
+
+  it("a mail written in a transaction that fails is not left behind", async () => {
+    const { enqueueMail } = await import("@/lib/outbox");
+    await expect(
+      db.transaction(async (tx) => {
+        await enqueueMail(tx, { entity: "system", entityId: null, kind: "probe", audience: "business", to: "team@example.test", subject: "probe", text: "probe" });
+        throw new Error("crash before commit");
+      }),
+    ).rejects.toThrow("crash before commit");
+    expect((await db.query("select 1 from mail_outbox where kind = 'probe'")).rows).toHaveLength(0);
+  });
+
+  it("retries a mail the provider refused, with a growing wait, and gives up after six attempts", async () => {
+    const { enqueueMail, deliverOutbox, MAX_ATTEMPTS } = await import("@/lib/outbox");
+    await sellable("em-0005");
+    const o = await place("em-0005");
+    // A mail server that refuses connections: nothing leaves this machine.
+    process.env.SMTP_HOST = "127.0.0.1";
+    process.env.SMTP_PORT = "9";
+    try {
+      await enqueueMail(db, { entity: "order", entityId: o.id, kind: "retry_probe", audience: "customer", to: "buyer@example.test", subject: "probe", text: "probe" });
+      const first = await deliverOutbox();
+      expect(first.retrying).toBe(1);
+      let row = (await mails(o.id)).find((m) => m.kind === "retry_probe")!;
+      expect(row).toMatchObject({ status: "pending", attempts: 1 });
+      expect(row.last_error).toBeTruthy();
+      // Not due yet: a second run leaves it alone.
+      expect((await deliverOutbox()).retrying).toBe(0);
+      // Last attempt.
+      await db.query("update mail_outbox set attempts = $2, next_attempt_at = now() where entity_id = $1 and kind = 'retry_probe'", [o.id, MAX_ATTEMPTS - 1]);
+      expect((await deliverOutbox()).failed).toBe(1);
+      row = (await mails(o.id)).find((m) => m.kind === "retry_probe")!;
+      expect(row).toMatchObject({ status: "failed", attempts: MAX_ATTEMPTS });
+      const failed = (await order(o.id)).events.find((e) => e.type === "mail_retry_probe")!;
+      expect((failed.data.customer as { delivered: boolean }).delivered).toBe(false);
+    } finally {
+      process.env.SMTP_HOST = "";
+      delete process.env.SMTP_PORT;
+    }
+    await svc.cancelOrder(o.id, "customer", "");
+  });
+
+  it("an enquiry and its two mails are stored together, and the outcome shows on the enquiry", async () => {
+    const { intakeLead } = await import("@/lib/leads/service");
+    const { leadSchemas } = await import("@/lib/validation");
+    const input = leadSchemas.contact.parse({
+      kind: "contact",
+      topic: "general",
+      name: "Jana Novak",
+      email: `jana.${Date.now()}@garage.example`,
+      phone: "",
+      message: "Do you have this engine?",
+      consent: true,
+      website: "",
+      startedAt: Date.now() - 60_000,
+    });
+    const r = await intakeLead(input, { ip: "203.0.113.50", userAgent: "vitest" });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const lead = (await db.query<{ id: string; notify: Record<string, { delivered: boolean; mode: string }> }>("select id, notify from leads where ref = $1", [r.ref])).rows[0];
+    const queued = (
+      await db.query<{ audience: string; status: string }>("select audience, status from mail_outbox where entity = 'lead' and entity_id = $1 order by audience", [lead.id])
+    ).rows;
+    expect(queued.map((m) => m.audience)).toEqual(["business", "customer"]);
+    expect(Object.keys(lead.notify).sort()).toEqual(["business", "customer"]);
+    expect(lead.notify.customer.delivered).toBe(false);
+  });
+});
+
+describe("money that needs a decision reaches the team (item 3)", () => {
+  it("mails the team once when a payment arrives after cancellation", async () => {
+    await sellable("em-0017");
+    const o = await place("em-0017");
+    const p = await openPayment(o.id);
+    await svc.cancelOrder(o.id, "customer", "");
+    await svc.applyPaymentEvent("sandbox", ev(p));
+    const alerts = (
+      await db.query<{ subject: string; body: string; audience: string }>("select subject, body, audience from mail_outbox where entity_id = $1 and kind = 'alert_refund_due'", [
+        o.id,
+      ])
+    ).rows;
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].audience).toBe("business");
+    expect(alerts[0].subject).toContain("money received after the order closed");
+    expect(alerts[0].body).toContain(`/admin/orders/${o.id}`);
+    await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: false, note: "" });
+  });
+
+  it("mails the team when a refund is refused", async () => {
+    await sellable("em-0019");
+    const o = await place("em-0019");
+    await pay(o.id);
+    process.env.PAYMENTS_SANDBOX_FAIL_REFUNDS = "true";
+    try {
+      await expect(svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: false, note: "" })).rejects.toMatchObject({ code: "payment" });
+    } finally {
+      delete process.env.PAYMENTS_SANDBOX_FAIL_REFUNDS;
+    }
+    expect((await db.query("select 1 from mail_outbox where entity_id = $1 and kind = 'alert_refund_failed'", [o.id])).rows).toHaveLength(1);
+    await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: true, note: "" });
+  });
+});
+
+describe("references (item 9)", () => {
+  it("draws a new order reference when the first is taken, without holding or mailing twice", async () => {
+    await sellable("em-0020");
+    const first = await place("em-0020");
+    await svc.cancelOrder(first.id, "customer", "");
+    await sellable("em-0020");
+    const refs = [first.ref, first.ref, "EM-0A1B2C3D"];
+    const r = await svc.placeOrder(buyer({ email: "retry@example.test" }), ["em-0020"], { ...meta, newRef: () => refs.shift()! });
+    expect(r.ref).toBe("EM-0A1B2C3D");
+    const o = (await db.query<{ id: string }>("select id from orders where ref = $1", [r.ref])).rows[0];
+    expect((await db.query("select 1 from allocations where engine_id = 'em-0020'")).rows).toHaveLength(1);
+    expect((await db.query("select 1 from mail_outbox where entity_id = $1 and kind = 'placed'", [o.id])).rows).toHaveLength(2);
+    expect((await db.query("select 1 from orders where ref = $1", [first.ref])).rows).toHaveLength(1);
+    await svc.cancelOrder(o.id, "customer", "");
+  });
+
+  it("gives up after five collisions and leaves the engine free", async () => {
+    await sellable("em-0021");
+    const taken = (await db.query<{ ref: string }>("select ref from orders limit 1")).rows[0].ref;
+    let draws = 0;
+    await expect(svc.placeOrder(buyer(), ["em-0021"], { ...meta, newRef: () => (draws++, taken) })).rejects.toThrow();
+    expect(draws).toBe(5);
+    expect((await db.query("select 1 from allocations where engine_id = 'em-0021'")).rows).toHaveLength(0);
+    expect((await db.query<{ stock_status: string }>("select stock_status from engines where id = 'em-0021'")).rows[0].stock_status).toBe("available");
+  });
+
+  it("draws a new enquiry reference when the first is taken", async () => {
+    const { intakeLead } = await import("@/lib/leads/service");
+    const { leadSchemas } = await import("@/lib/validation");
+    const body = (tag: string) =>
+      leadSchemas.contact.parse({
+        kind: "contact",
+        topic: "general",
+        name: "Jana Novak",
+        email: `ref.${tag}.${Date.now()}@garage.example`,
+        phone: "",
+        message: "Question about delivery.",
+        consent: true,
+        website: "",
+        startedAt: Date.now() - 60_000,
+      });
+    const a = await intakeLead(body("a"), { ip: "203.0.113.61", userAgent: "vitest" });
+    if (!a.ok) throw new Error("first enquiry refused");
+    const refs = [a.ref, "Q-0A1B2C3D"];
+    const b = await intakeLead(body("b"), { ip: "203.0.113.62", userAgent: "vitest", newRef: () => refs.shift()! });
+    expect(b).toMatchObject({ ok: true, ref: "Q-0A1B2C3D" });
+  });
+});
+
+describe("races, many rounds (done-when)", () => {
+  const ROUNDS = Number(process.env.RACE_ROUNDS ?? 6);
+  const BUYERS = Number(process.env.RACE_BUYERS ?? 15);
+
+  it(`${ROUNDS} rounds of ${BUYERS} buyers for one engine: exactly one winner each round, no errors`, async () => {
+    for (let round = 0; round < ROUNDS; round++) {
+      await sellable("em-0024");
+      const results = await Promise.allSettled(Array.from({ length: BUYERS }, (_, i) => place("em-0024", { email: `race.${round}.${i}@example.test` })));
+      const won = results.filter((r) => r.status === "fulfilled");
+      const lost = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+      expect(won, `round ${round}`).toHaveLength(1);
+      for (const l of lost) expect((l.reason as { code?: string }).code, `round ${round}`).toBe("unavailable");
+      expect((await db.query("select 1 from allocations where engine_id = 'em-0024'")).rows).toHaveLength(1);
+      await svc.cancelOrder((won[0] as PromiseFulfilledResult<{ id: string }>).value.id, "customer", "");
+    }
+  }, 300_000);
+
+  it("the expiry sweep and the payment notification at the same moment: the order ends paid and still holds its engine", async () => {
+    for (let round = 0; round < 6; round++) {
+      await sellable("em-0001");
+      const o = await place("em-0001", { email: `sweep.${round}@example.test` });
+      const p = await openPayment(o.id);
+      await db.query("update orders set expires_at = now() - interval '1 second' where id = $1", [o.id]);
+      const tasks = [svc.expireStale(true), svc.applyPaymentEvent("sandbox", ev(p))];
+      if (round % 2) tasks.reverse();
+      const settled = await Promise.allSettled(tasks);
+      expect(
+        settled.every((r) => r.status === "fulfilled"),
+        `round ${round}`,
+      ).toBe(true);
+      const after = await order(o.id);
+      expect(after.status, `round ${round}`).toBe("paid");
+      expect(after.attention).toEqual([]);
+      expect((await db.query("select 1 from allocations where engine_id = 'em-0001' and order_id = $1", [o.id])).rows).toHaveLength(1);
+      await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: true, note: "" });
+    }
+  }, 120_000);
+
+  it("a transfer recorded and a cancellation at the same moment: one of them wins, cleanly", async () => {
+    for (let round = 0; round < 4; round++) {
+      await sellable("em-0002");
+      const o = await place("em-0002", { paymentMethod: "bank_transfer", email: `transfer.${round}@example.test` });
+      const tasks = [svc.markPaidByTransfer(o.id, "finance@example.test", `stmt-race-${round}-${Date.now()}`), svc.cancelOrder(o.id, "customer", "")];
+      if (round % 2) tasks.reverse();
+      const settled = await Promise.allSettled(tasks);
+      expect(settled.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      const after = await order(o.id);
+      const held = (await db.query("select 1 from allocations where order_id = $1", [o.id])).rows.length;
+      if (after.status === "paid") {
+        expect(held).toBe(1);
+        expect(after.payments.filter((x) => x.status === "succeeded")).toHaveLength(1);
+        await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: true, note: "" });
+      } else {
+        expect(after.status).toBe("cancelled");
+        expect(held).toBe(0);
+        expect(after.payments.filter((x) => x.status === "succeeded")).toHaveLength(0);
+      }
+    }
+  }, 120_000);
 });

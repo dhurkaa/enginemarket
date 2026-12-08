@@ -33,6 +33,7 @@ export async function getQueue(): Promise<Queue> {
   return { toConfirm, transfers, toShip, attention, newLeads, reviews, flagged };
 }
 
+/** Money figures are whole cents. */
 export interface Money {
   received: number;
   refunded: number;
@@ -47,8 +48,8 @@ async function moneyBetween(fromDays: number, toDays: number): Promise<Money> {
   const p = [fromDays, toDays];
   const sum = async (sql: string) => Number((await db.query<{ v: number | null }>(sql, p)).rows[0].v ?? 0);
   const [received, refunded, ordersPlaced, ordersPaid, enquiries] = await Promise.all([
-    sum(`select coalesce(sum(amount), 0)::float8 as v from payments where status in ('succeeded','partially_refunded','refunded') and ${range("created_at")}`),
-    sum(`select coalesce(sum(amount), 0)::float8 as v from refunds where status = 'succeeded' and ${range("created_at")}`),
+    sum(`select coalesce(sum(amount_cents), 0)::float8 as v from payments where status in ('succeeded','partially_refunded','refunded') and ${range("created_at")}`),
+    sum(`select coalesce(sum(amount_cents), 0)::float8 as v from refunds where status = 'succeeded' and ${range("created_at")}`),
     sum(`select count(*)::float8 as v from orders where ${range("created_at")}`),
     sum(`select count(*)::float8 as v from orders where paid_at is not null and ${range("paid_at")}`),
     sum(`select count(*)::float8 as v from leads where status <> 'spam' and ${range("created_at")}`),
@@ -66,7 +67,7 @@ export interface Overview {
   days: Period;
   now: Money;
   before: Money;
-  /** Total of orders confirmed and waiting to be paid, right now. */
+  /** Total of orders confirmed and waiting to be paid, right now, in cents. */
   openValue: number;
   /** Published, in-stock listings at verified prices: what the stock on the site adds up to. */
   listedValue: number;
@@ -81,7 +82,7 @@ export async function getOverview(days: Period): Promise<Overview> {
   const [now, before, open, listed, orderDays, leadDays, byCountry, latest] = await Promise.all([
     moneyBetween(days, 0),
     moneyBetween(days * 2, days),
-    db.query<{ v: number }>("select coalesce(sum(total_gross), 0)::float8 as v from orders where status = 'awaiting_payment'"),
+    db.query<{ v: number }>("select coalesce(sum(total_gross_cents), 0)::float8 as v from orders where status = 'awaiting_payment'"),
     db.query<{ v: number; n: number }>(
       `select coalesce(sum(price_eur), 0)::float8 as v, count(*)::int as n from engines
         where publication = 'published' and is_example = false and stock_status = 'available'
@@ -96,12 +97,12 @@ export async function getOverview(days: Period): Promise<Overview> {
       [days],
     ),
     db.query<{ country: string; orders: number; total: number }>(
-      `select ship_country as country, count(*)::int as orders, coalesce(sum(total_gross), 0)::float8 as total from orders
+      `select ship_country as country, count(*)::int as orders, coalesce(sum(total_gross_cents), 0)::float8 as total from orders
         where paid_at is not null and paid_at > now() - make_interval(days => $1) group by 1 order by 3 desc limit 6`,
       [days],
     ),
     db.query<{ id: string; ref: string; name: string; status: string; total: number | null; created_at: Date | string; codes: string | null }>(
-      `select o.id, o.ref, o.name, o.status, o.total_gross::float8 as total, o.created_at,
+      `select o.id, o.ref, o.name, o.status, o.total_gross_cents as total, o.created_at,
               (select string_agg(code, ', ' order by i.position) from order_items i where i.order_id = o.id) as codes
          from orders o order by o.created_at desc limit 6`,
     ),

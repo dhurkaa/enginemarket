@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { isSandbox } from "@/lib/payments";
-import { formatEur } from "@/lib/format";
+import { formatCents } from "@/lib/orders/pricing";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Test payment", robots: { index: false, follow: false } };
@@ -13,8 +13,8 @@ export default async function SandboxPay({ params }: { params: Promise<{ id: str
   if (!/^sbx_[0-9a-f]+$/.test(id)) notFound();
   const db = await getDb();
   const p = (
-    await db.query<{ amount: number; status: string; ref: string }>(
-      "select p.amount::float8 as amount, p.status, o.ref from payments p join orders o on o.id = p.order_id where p.provider = 'sandbox' and p.provider_ref = $1",
+    await db.query<{ amount_cents: number; status: string; ref: string }>(
+      "select p.amount_cents, p.status, o.ref from payments p join orders o on o.id = p.order_id where p.provider = 'sandbox' and p.provider_ref = $1",
       [id],
     )
   ).rows[0];
@@ -27,7 +27,7 @@ export default async function SandboxPay({ params }: { params: Promise<{ id: str
             TEST PAYMENT — sandbox mode. No card is charged and no money moves.
           </p>
           <div className="form-card__head">
-            <h1>Pay {formatEur(p.amount)}</h1>
+            <h1>Pay {formatCents(p.amount_cents)}</h1>
             <p>Order {p.ref}</p>
           </div>
           {p.status !== "pending" ? (
@@ -36,7 +36,7 @@ export default async function SandboxPay({ params }: { params: Promise<{ id: str
             <form action="/api/payments/sandbox" method="post" className="sandbox__actions">
               <input type="hidden" name="ref" value={id} />
               <button className="btn btn--red btn--block" type="submit" name="outcome" value="succeeded">
-                Pay {formatEur(p.amount)} (test)
+                Pay {formatCents(p.amount_cents)} (test)
               </button>
               <button className="btn btn--outline btn--block" type="submit" name="outcome" value="failed">
                 Decline the card (test)

@@ -4,7 +4,6 @@ import { getDb } from "@/lib/db";
 import { isSandbox, signSandbox } from "@/lib/payments";
 import { processWebhook } from "@/lib/payments/webhook";
 import { customerPath } from "@/lib/orders/service";
-import { toCents } from "@/lib/orders/pricing";
 import { readFields } from "@/lib/net";
 
 export const dynamic = "force-dynamic";
@@ -18,8 +17,8 @@ export async function POST(req: Request) {
 
   const db = await getDb();
   const p = (
-    await db.query<{ amount: number; order_id: string; ref: string; token_enc: string }>(
-      "select p.amount::float8 as amount, p.order_id, o.ref, o.token_enc from payments p join orders o on o.id = p.order_id where p.provider = 'sandbox' and p.provider_ref = $1",
+    await db.query<{ amount_cents: number; order_id: string; ref: string; token_enc: string }>(
+      "select p.amount_cents, p.order_id, o.ref, o.token_enc from payments p join orders o on o.id = p.order_id where p.provider = 'sandbox' and p.provider_ref = $1",
       [ref],
     )
   ).rows[0];
@@ -35,7 +34,7 @@ export async function POST(req: Request) {
     outcome: outcome === "succeeded" ? "succeeded" : "failed",
     ref,
     intent: `sbx_pi_${ref.slice(4)}`,
-    amount: toCents(p.amount),
+    amount: p.amount_cents,
     currency: "EUR",
   });
   const headers = new Headers({ "x-sandbox-signature": signSandbox(raw) });

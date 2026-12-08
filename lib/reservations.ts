@@ -49,6 +49,11 @@ async function takeUnit(tx: Queryable, engineId: string, leadId: string | null, 
   return { ref, until: e instanceof Date ? e.toISOString() : String(e) };
 }
 
+/** Takes a quote hold inside the caller's transaction (the enquiry and its hold are stored together). */
+export async function reserveIn(tx: Queryable, engineId: string, leadId: string | null, hours = site.features.reservationHours) {
+  return takeUnit(tx, engineId, leadId, hours);
+}
+
 export async function createReservation(engineId: string, leadId: string | null, hours = site.features.reservationHours) {
   const engine = await getEngineForAdmin(engineId);
   if (!engine) throw new ReservationConflict("not_found");

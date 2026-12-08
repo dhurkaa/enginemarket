@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { parseRates, priceItem, priceShipping, toCents, totals } from "@/lib/orders/pricing";
+import { centsToDecimal, formatCents, parseEuros, parseRates, priceItem, priceShipping, remainingCents, shippingFromCents, sumCents, toCents, totals } from "@/lib/orders/pricing";
 import { verifyStripeSignature } from "@/lib/payments";
 import { checkoutSchema, reviewSchema, shortName } from "@/lib/validation";
 import { displayCode, formatIban, splitFamily } from "@/lib/format";
@@ -146,5 +146,37 @@ describe("reviews", () => {
     expect(shortName("Jana Nováková")).toBe("Jana N.");
     expect(shortName("  Peter  van der  berg ")).toBe("Peter B.");
     expect(shortName("Cher")).toBe("Cher");
+  });
+});
+
+describe("cents", () => {
+  it("reads amounts as people type them, into whole cents", () => {
+    expect(parseEuros("120")).toBe(12000);
+    expect(parseEuros("120,5")).toBe(12050);
+    expect(parseEuros("1 234,50")).toBe(123450);
+    expect(parseEuros("€ 99.99")).toBe(9999);
+    expect(parseEuros("0")).toBe(0);
+    // 0.1 + 0.2 style traps never arise: nothing is multiplied as a fraction.
+    expect(parseEuros("0.07")).toBe(7);
+    expect(parseEuros("1999.99")).toBe(199999);
+  });
+
+  it("refuses what is not an amount", () => {
+    for (const bad of ["", "abc", "-5", "1.234", "12.5.0", "1e3", "5,", "12,345"]) expect(parseEuros(bad), bad).toBeNull();
+  });
+
+  it("formats order money with its cents, always", () => {
+    expect(formatCents(123000)).toBe("€1,230.00");
+    expect(formatCents(7)).toBe("€0.07");
+    expect(centsToDecimal(12050)).toBe("120.50");
+  });
+
+  it("adds, subtracts and splits VAT in cents", () => {
+    expect(sumCents([199999, 12050])).toBe(212049);
+    expect(remainingCents(212049, 7)).toBe(212042);
+    expect(remainingCents(500, null)).toBe(500);
+    expect(shippingFromCents(12300, 0.23)).toEqual({ gross: 12300, vat: 2300 });
+    expect(() => shippingFromCents(12.5, 0.23)).toThrow();
+    expect(priceShipping(123, 0.23)).toEqual(shippingFromCents(12300, 0.23));
   });
 });

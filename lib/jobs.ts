@@ -2,14 +2,14 @@ import "server-only";
 import { getDb } from "@/lib/db";
 import { log } from "@/lib/log";
 import { providerByName } from "@/lib/payments";
-import { toCents } from "@/lib/orders/pricing";
-import { applyPaymentEvent, expireStale, settleRefund } from "@/lib/orders/service";
+import { applyPaymentEvent, expireStale, flagRefundUnknown, settleRefund } from "@/lib/orders/service";
+import { deliverOutbox } from "@/lib/outbox";
 
 // Scheduled work. Run by a cron calling POST /api/jobs/<name> with the JOBS_SECRET (see docs/OPERATIONS.md).
 // Each job is safe to run twice at once and safe to re-run after a crash: every effect goes through the same
 // idempotent paths as live traffic.
 
-export const JOBS = ["reconcile", "expire", "retention", "all"] as const;
+export const JOBS = ["reconcile", "expire", "mail", "retention", "all"] as const;
 export type JobName = (typeof JOBS)[number];
 
 async function recorded<T extends Record<string, unknown>>(job: string, fn: () => Promise<T>): Promise<T> {
@@ -42,8 +42,8 @@ export async function reconcilePayments() {
     let checked = 0;
     let applied = 0;
     const open = (
-      await db.query<{ id: string; provider: string; provider_ref: string; amount: number; status: string }>(
-        `select id, provider, provider_ref, amount::float8 as amount, status from payments
+      await db.query<{ id: string; provider: string; provider_ref: string; status: string }>(
+        `select id, provider, provider_ref, status from payments
           where status in ('pending','superseded') and provider = 'stripe' and provider_ref is not null
             and created_at < now() - make_interval(mins => $1) and created_at > now() - interval '3 days'
           order by created_at limit 100`,
@@ -86,8 +86,8 @@ export async function reconcilePayments() {
     let retried = 0;
     let flagged = 0;
     const stuck = (
-      await db.query<{ id: string; order_id: string; amount: number; provider: string; intent_ref: string | null; age_h: number }>(
-        `select r.id, r.order_id, r.amount::float8 as amount, p.provider, p.intent_ref, extract(epoch from now() - r.created_at) / 3600 as age_h
+      await db.query<{ id: string; order_id: string; amount_cents: number; provider: string; intent_ref: string | null; age_h: number }>(
+        `select r.id, r.order_id, r.amount_cents, p.provider, p.intent_ref, extract(epoch from now() - r.created_at) / 3600 as age_h
            from refunds r join payments p on p.id = r.payment_id
           where r.status = 'pending' and r.created_at < now() - interval '10 minutes'
           order by r.created_at limit 50`,
@@ -102,21 +102,12 @@ export async function reconcilePayments() {
         }
         const provider = providerByName(r.provider);
         if (provider && r.intent_ref && Number(r.age_h) < REFUND_RETRY_HOURS) {
-          const done = await provider.refund(r.intent_ref, toCents(r.amount), r.id);
+          const done = await provider.refund(r.intent_ref, r.amount_cents, r.id);
           await settleRefund(r.id, done.id, "system:reconcile");
           retried++;
         } else {
-          await db.transaction(async (tx) => {
-            await tx.query("select id from orders where id = $1 for update", [r.order_id]);
-            await tx.query(
-              "update orders set attention = case when 'refund_unknown' = any(attention) then attention else array_append(attention, 'refund_unknown') end where id = $1",
-              [r.order_id],
-            );
-            await tx.query("insert into order_events (order_id, actor, type, data) values ($1, 'system:reconcile', 'refund_unknown', $2)", [
-              r.order_id,
-              JSON.stringify({ refund: r.id }),
-            ]);
-          });
+          // Flags the order and mails the team, in one transaction.
+          await flagRefundUnknown(r.order_id, r.id);
           flagged++;
         }
       } catch (err) {
@@ -147,6 +138,9 @@ export async function retentionJob() {
     await count("rateEvents", "delete from rate_events where at < now() - interval '2 days'");
     await count("expiredSessions", "delete from admin_sessions where expires_at < now() or last_seen_at < now() - interval '1 day'");
     await count("webhookEvents", "delete from webhook_events where received_at < now() - interval '90 days'");
+    // Delivered and abandoned mails hold names, addresses and order links: their outcome stays on the order
+    // or enquiry, the mail text itself goes after 90 days.
+    await count("oldMails", "delete from mail_outbox where status <> 'pending' and created_at < now() - interval '90 days'");
     await count("jobRuns", "delete from job_runs where started_at < now() - interval '90 days'");
     await count("spamLeads", "delete from leads where status = 'spam' and created_at < now() - interval '30 days'");
     const ipDays = Number(process.env.RETENTION_IP_DAYS ?? 90);
@@ -170,9 +164,15 @@ export async function retentionJob() {
   });
 }
 
+/** Sends mails that are due: new ones a request did not get to, and retries of failed attempts. */
+export async function mailJob() {
+  return recorded("mail", async () => ({ ...(await deliverOutbox(100)) }));
+}
+
 export async function runJob(name: JobName) {
   if (name === "reconcile") return { reconcile: await reconcilePayments() };
   if (name === "expire") return { expire: await expireJob() };
+  if (name === "mail") return { mail: await mailJob() };
   if (name === "retention") return { retention: await retentionJob() };
-  return { expire: await expireJob(), reconcile: await reconcilePayments(), retention: await retentionJob() };
+  return { expire: await expireJob(), reconcile: await reconcilePayments(), mail: await mailJob(), retention: await retentionJob() };
 }

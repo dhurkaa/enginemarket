@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import { getOrderById, type Attention } from "@/lib/orders/service";
+import { outboxFor } from "@/lib/outbox";
 import { requirePermission } from "@/lib/auth";
 import { can as allowed, type Permission } from "@/lib/permissions";
 import { getSettings } from "@/lib/settings";
-import { formatDateTime, formatEur } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
+import { centsToDecimal, formatCents, remainingCents } from "@/lib/orders/pricing";
 import { orderAction } from "../../../order-actions";
 
 export const metadata = { title: "Order" };
@@ -25,6 +27,25 @@ const ATTENTION_TEXT: Record<Attention, string> = {
   refund_unknown: "A refund was started but its result is unknown and can no longer be retried safely. Check the provider dashboard, then resolve with a note.",
 };
 
+type Outcome = { mode?: string; delivered?: boolean; error?: string };
+/** What happened to a mail, in words: "to the customer: sent", "to the team: not sent, mail not configured". */
+function mailOutcome(data: Record<string, unknown>): string {
+  return (["customer", "business"] as const)
+    .filter((a) => data[a])
+    .map((a) => {
+      const o = data[a] as Outcome;
+      const what = o.delivered
+        ? "sent"
+        : o.mode === "console"
+          ? "not sent, mail not configured"
+          : o.error?.startsWith("no recipient")
+            ? "not sent, no inbox configured (MAIL_TO)"
+            : `failed${o.error ? `: ${o.error}` : ""}`;
+      return `${a === "customer" ? "to the customer" : "to the team"}: ${what}`;
+    })
+    .join("; ");
+}
+
 export default async function OrderAdminPage({ params, searchParams }: Props) {
   const { id } = await params;
   const sp = await searchParams;
@@ -33,6 +54,8 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
   const may = (p: Permission) => allowed(user.role, p);
   const o = await getOrderById(id);
   if (!o) notFound();
+  const mails = await outboxFor("order", o.id);
+  const waiting = mails.filter((m) => m.status === "pending");
   const s = await getSettings();
   const rate = s.ordering.rates[o.ship_country];
   const rows: [string, string | null][] = [
@@ -55,7 +78,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
     ["Cancel reason", o.cancel_reason],
   ];
   const can = (...st: string[]) => st.includes(o.status);
-  const left = (p: (typeof o.payments)[number]) => Math.round((p.amount - (p.refunded_amount ?? 0)) * 100) / 100;
+  const left = (p: (typeof o.payments)[number]) => remainingCents(p.amount_cents, p.refunded_cents);
   const refundable = o.payments.filter((p) => ["succeeded", "partially_refunded"].includes(p.status) && left(p) > 0);
   const moneyFlags = o.attention.filter((a) => ["refund_due", "duplicate_payment", "payment_mismatch", "refund_failed"].includes(a));
   const canRefund = refundable.length > 0 && (can("paid", "shipped", "delivered") || moneyFlags.length > 0);
@@ -87,6 +110,15 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
       {sp.error && (
         <p className="notice notice--alert" role="alert">
           <span style={{ gridColumn: "1 / -1" }}>{sp.error}</span>
+        </p>
+      )}
+
+      {waiting.length > 0 && (
+        <p className="notice notice--warn" role="status">
+          <span style={{ gridColumn: "1 / -1" }}>
+            {waiting.length === 1 ? "One mail for this order is" : `${waiting.length} mails for this order are`} still waiting to be sent
+            {waiting.some((m) => m.error) ? ` (last error: ${waiting.find((m) => m.error)?.error})` : ""}. They are retried automatically.
+          </span>
         </p>
       )}
 
@@ -144,20 +176,20 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                       </a>
                     </td>
                     <td className="mono">{i.sku}</td>
-                    <td className="tnum">{formatEur(i.unit_gross)}</td>
+                    <td className="tnum">{formatCents(i.unit_gross_cents)}</td>
                     <td className="tnum">
-                      {formatEur(i.unit_vat)} ({Math.round(i.vat_rate * 1000) / 10} %)
+                      {formatCents(i.unit_vat_cents)} ({Math.round(i.vat_rate * 1000) / 10} %)
                     </td>
                   </tr>
                 ))}
                 <tr>
                   <td colSpan={2}>Delivery</td>
-                  <td className="tnum">{o.shipping_gross != null ? formatEur(o.shipping_gross) : "to confirm"}</td>
-                  <td className="tnum">{o.shipping_vat != null ? formatEur(o.shipping_vat) : ""}</td>
+                  <td className="tnum">{o.shipping_gross_cents != null ? formatCents(o.shipping_gross_cents) : "to confirm"}</td>
+                  <td className="tnum">{o.shipping_vat_cents != null ? formatCents(o.shipping_vat_cents) : ""}</td>
                 </tr>
                 <tr>
                   <th colSpan={2}>Total</th>
-                  <th className="tnum">{o.total_gross != null ? formatEur(o.total_gross) : "—"}</th>
+                  <th className="tnum">{o.total_gross_cents != null ? formatCents(o.total_gross_cents) : "—"}</th>
                   <td />
                 </tr>
               </tbody>
@@ -202,8 +234,8 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                       <td className="tnum">{formatDateTime(p.created_at)}</td>
                       <td>{p.provider}</td>
                       <td className="mono">{p.intent_ref ?? p.provider_ref ?? "—"}</td>
-                      <td className="tnum">{formatEur(p.amount)}</td>
-                      <td className="tnum">{p.refunded_amount ? formatEur(p.refunded_amount) : "—"}</td>
+                      <td className="tnum">{formatCents(p.amount_cents)}</td>
+                      <td className="tnum">{p.refunded_cents ? formatCents(p.refunded_cents) : "—"}</td>
                       <td>
                         <span className={`chip ${["succeeded"].includes(p.status) ? "chip--plain" : p.status === "pending" ? "chip--warn" : "chip--plain"}`}>
                           {p.status.replace("_", " ")}
@@ -234,7 +266,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                     <tr key={r.id}>
                       <td className="tnum">{formatDateTime(r.created_at)}</td>
                       <td>{r.actor}</td>
-                      <td className="tnum">{formatEur(r.amount)}</td>
+                      <td className="tnum">{formatCents(r.amount_cents)}</td>
                       <td>
                         <span className={`chip ${r.status === "failed" ? "chip--warn" : "chip--plain"}`}>{r.status}</span>
                       </td>
@@ -244,7 +276,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                 </tbody>
               </table>
               <p className="muted" style={{ fontSize: "0.8125rem", marginTop: 8 }}>
-                Refunded in total: {formatEur(o.refunded_total)}
+                Refunded in total: {formatCents(o.refunded_total_cents)}
               </p>
             </section>
           )}
@@ -258,18 +290,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                   <span>
                     <b>{e.type.replace(/_/g, " ")}</b>
                     {e.to_status && e.from_status !== e.to_status ? ` → ${e.to_status}` : ""} · {e.actor}
-                    {e.type.startsWith("mail_") && (
-                      <span className="muted">
-                        {" "}
-                        (customer:{" "}
-                        {(e.data.customer as { mode?: string; delivered?: boolean })?.delivered
-                          ? "sent"
-                          : (e.data.customer as { mode?: string })?.mode === "console"
-                            ? "not sent, mail not configured"
-                            : "failed"}
-                        )
-                      </span>
-                    )}
+                    {e.type.startsWith("mail_") && <span className="muted"> ({mailOutcome(e.data)})</span>}
                     {e.type === "paid_after_close" && <b style={{ color: "#b42318" }}> Money received after the order closed: refund it.</b>}
                     {e.type === "duplicate_payment" && <b style={{ color: "#b42318" }}> A second payment for an order already paid: refund it.</b>}
                     {e.type === "refund_failed" && <b style={{ color: "#b42318" }}> {String(e.data.error ?? "")}</b>}
@@ -307,13 +328,13 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
             </form>
           )}
 
-          {(can("awaiting_payment") || (can("expired") && o.total_gross != null)) && o.payment_method === "bank_transfer" && may("payments.record") && (
+          {(can("awaiting_payment") || (can("expired") && o.total_gross_cents != null)) && o.payment_method === "bank_transfer" && may("payments.record") && (
             <form action={orderAction} className="admin-card grid gap-3">
               <input type="hidden" name="id" value={o.id} />
               <input type="hidden" name="op" value="paid" />
               <h2 className="h4">Bank transfer received</h2>
               <p className="prose-sm">
-                Only after the money is on the account: {o.total_gross != null ? formatEur(o.total_gross) : ""} with reference {o.ref}.
+                Only after the money is on the account: {o.total_gross_cents != null ? formatCents(o.total_gross_cents) : ""} with reference {o.ref}.
                 {o.status === "expired" ? " The hold has run out: the payment is accepted only if the engine is still free." : ""}
               </p>
               <div className="field">
@@ -399,7 +420,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                   <select id="rpayment" name="payment" className="select">
                     {refundable.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {formatDateTime(p.created_at)} · {p.provider} · {formatEur(left(p))} left
+                        {formatDateTime(p.created_at)} · {p.provider} · {formatCents(left(p))} left
                       </option>
                     ))}
                   </select>
@@ -409,8 +430,8 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
               )}
               <div className="field">
                 <label htmlFor="ramount">Amount in euros</label>
-                <input id="ramount" name="amount" className="input input--mono" inputMode="decimal" placeholder={String(left(refundable[0]))} />
-                <span className="field__hint">Leave empty to refund everything left on the payment ({formatEur(left(refundable[0]))}).</span>
+                <input id="ramount" name="amount" className="input input--mono" inputMode="decimal" placeholder={centsToDecimal(left(refundable[0]))} />
+                <span className="field__hint">Leave empty to refund everything left on the payment ({formatCents(left(refundable[0]))}).</span>
               </div>
               {can("paid", "shipped", "delivered") && (
                 <label className="check">

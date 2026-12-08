@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { appEnv, checkConfig } from "@/lib/env";
 import { cardProvider } from "@/lib/payments";
 import { mailerMode } from "@/lib/mailer";
+import { outboxCounts } from "@/lib/outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   let db = "up";
   let jobs: unknown = undefined;
+  let mailQueue: unknown = undefined;
   const secret = process.env.JOBS_SECRET ?? "";
   const detailed = secret.length >= 24 && req.headers.get("authorization") === `Bearer ${secret}`;
   try {
@@ -20,6 +22,7 @@ export async function GET(req: Request) {
     await d.query("select 1");
     if (detailed) {
       jobs = (await d.query("select distinct on (job) job, started_at, finished_at, ok from job_runs order by job, started_at desc")).rows;
+      mailQueue = await outboxCounts();
     }
   } catch {
     db = "down";
@@ -27,7 +30,7 @@ export async function GET(req: Request) {
   const body: Record<string, unknown> = { ok: db === "up", db };
   if (detailed) {
     const cfg = checkConfig();
-    Object.assign(body, { env: appEnv(), payments: cardProvider()?.name ?? "none", mail: mailerMode(), config: { errors: cfg.errors, warnings: cfg.warnings }, jobs });
+    Object.assign(body, { env: appEnv(), payments: cardProvider()?.name ?? "none", mail: mailerMode(), config: { errors: cfg.errors, warnings: cfg.warnings }, jobs, mailQueue });
   }
   return NextResponse.json(body, { status: db === "up" ? 200 : 503, headers: { "Cache-Control": "no-store" } });
 }

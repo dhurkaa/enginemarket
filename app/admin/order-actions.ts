@@ -6,8 +6,9 @@ import { requirePermission, requireSession, stepUpFresh } from "@/lib/auth";
 import { audit, getDb } from "@/lib/db";
 import { site } from "@/config/site";
 import { getSettings, saveSettings, settingsSchema } from "@/lib/settings";
-import { parseRates } from "@/lib/orders/pricing";
-import { salesInbox, sendMail } from "@/lib/mailer";
+import { formatCents, parseEuros, parseRates } from "@/lib/orders/pricing";
+import { salesInbox } from "@/lib/mailer";
+import { deliverOutbox, enqueueMail } from "@/lib/outbox";
 import { formatIban } from "@/lib/format";
 import { can, type Permission } from "@/lib/permissions";
 import { log } from "@/lib/log";
@@ -48,9 +49,9 @@ export async function orderAction(fd: FormData) {
   let msg = "Saved.";
   try {
     if (op === "confirm") {
-      const amount = Number(str(fd, "shipping").replace(",", "."));
-      if (!Number.isFinite(amount) || amount < 0) redirect(back(path, { error: "Enter the confirmed delivery price in euros (0 or more)." }));
-      await confirmOrder(id, user.email, amount, str(fd, "note").slice(0, 1000));
+      const shippingCents = parseEuros(str(fd, "shipping"));
+      if (shippingCents == null) redirect(back(path, { error: "Enter the confirmed delivery price in euros (0 or more), for example 120 or 120,50." }));
+      await confirmOrder(id, user.email, shippingCents, str(fd, "note").slice(0, 1000));
       msg = "Order confirmed. The customer has been sent the payment step.";
     } else if (op === "paid") {
       await markPaidByTransfer(id, user.email, str(fd, "reference").slice(0, 120));
@@ -69,17 +70,17 @@ export async function orderAction(fd: FormData) {
       msg = "Order cancelled and the engine released.";
     } else if (op === "refund") {
       if (str(fd, "confirm") !== "REFUND") redirect(back(path, { error: "Type REFUND to confirm the refund." }));
-      const raw = str(fd, "amount").replace(",", ".");
-      const amountEur = raw === "" ? null : Number(raw);
-      if (amountEur != null && !(Number.isFinite(amountEur) && amountEur > 0))
+      const raw = str(fd, "amount");
+      const amountCents = raw === "" ? null : parseEuros(raw);
+      if (raw !== "" && !(amountCents != null && amountCents > 0))
         redirect(back(path, { error: "Enter the refund amount in euros, or leave it empty to refund everything left." }));
       await refundOrder(id, user.email, {
-        amountEur,
+        amountCents,
         restock: fd.get("restock") === "on",
         note: str(fd, "note").slice(0, 300),
         paymentId: str(fd, "payment") || undefined,
       });
-      msg = amountEur == null ? "Refunded in full." : `Refunded €${amountEur.toFixed(2)}.`;
+      msg = amountCents == null ? "Refunded in full." : `Refunded ${formatCents(amountCents)}.`;
     } else if (op === "resolve") {
       const flag = str(fd, "flag") as Attention;
       const note = str(fd, "note").slice(0, 300);
@@ -112,7 +113,10 @@ async function announceBankChange(actor: string, from: string, to: string) {
     "If you did not expect this change, sign in, put the correct account back, and remove the account that made it.",
     `${site.url}/admin/settings`,
   ].join("\n");
-  for (const to of recipients) await sendMail({ to, subject: `${site.name}: bank account for transfers changed`, text });
+  // Queued, so a mail provider hiccup cannot swallow the warning: it is retried until it is delivered.
+  for (const to of recipients)
+    await enqueueMail(db, { entity: "system", entityId: null, kind: "bank_changed", audience: "business", to, subject: `${site.name}: bank account for transfers changed`, text });
+  await deliverOutbox();
 }
 
 export async function settingsAction(fd: FormData) {

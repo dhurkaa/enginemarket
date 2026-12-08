@@ -18,8 +18,7 @@ export function priceItem(amountEur: number, vatIncluded: boolean, rate: number)
 
 export function priceShipping(grossEur: number, rate: number): { gross: number; vat: number } {
   if (!(grossEur >= 0)) throw new Error("A delivery price cannot be negative.");
-  const gross = toCents(grossEur);
-  return { gross, vat: gross - Math.round(gross / (1 + rate)) };
+  return shippingFromCents(toCents(grossEur), rate);
 }
 
 export interface Totals {
@@ -59,3 +58,33 @@ export function parseRates(text: string): { rates: Record<string, number>; error
   }
   return { rates, errors };
 }
+
+// --- Cents ------------------------------------------------------------------------------------------------
+// Order, payment and refund amounts are whole cents in the database and in every type. The helpers below
+// are the only arithmetic done on them outside SQL.
+
+export const sumCents = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
+
+/** What is left of a payment after the refunds booked on it. */
+export const remainingCents = (amountCents: number, refundedCents: number | null | undefined) => amountCents - (refundedCents ?? 0);
+
+/** VAT contained in a gross delivery price given in cents. */
+export function shippingFromCents(grossCents: number, rate: number): { gross: number; vat: number } {
+  if (!Number.isInteger(grossCents) || grossCents < 0) throw new Error("A delivery price is a whole number of cents, zero or more.");
+  return { gross: grossCents, vat: grossCents - Math.round(grossCents / (1 + rate)) };
+}
+
+/** Reads an amount typed by a person ("1 234,50", "120", "99.9") as cents. Null when it is not an amount. */
+export function parseEuros(text: string): number | null {
+  const t = text.trim().replace(/\s|€/g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+  const [whole, frac = ""] = t.split(".");
+  const cents = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+const centsFormat = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** "€1,230.00". Order money always shows its cents. */
+export const formatCents = (cents: number) => centsFormat.format(cents / 100);
+/** "12.50": for messages that state a bound. */
+export const centsToDecimal = (cents: number) => (cents / 100).toFixed(2);

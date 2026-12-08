@@ -1,31 +1,51 @@
 import "server-only";
 import { site } from "@/config/site";
-import { getDb } from "@/lib/db";
-import { formatDateTime, formatEur, formatIban } from "@/lib/format";
-import { lines, salesInbox, sendMail } from "@/lib/mailer";
-import { getSettings } from "@/lib/settings";
-import { bankFor, customerLink, type FullOrder } from "./service";
+import { formatDateTime, formatIban } from "@/lib/format";
+import { lines, salesInbox } from "@/lib/mailer";
+import type { QueuedMail } from "@/lib/outbox";
+import type { Settings } from "@/lib/settings";
+import { formatCents } from "./pricing";
+import type { Attention, BankSnapshot, FullOrder } from "./service";
+
+// What each order mail says. Pure: given the order as it now stands, it returns the mails to queue. The
+// order service queues them in the same transaction as the change (lib/outbox.ts).
 
 export type OrderMail = "placed" | "confirmed" | "paid" | "shipped" | "delivered" | "cancelled" | "expired" | "refunded";
 
-const money = (v: number | null) => (v == null ? "to be confirmed" : formatEur(v));
+const money = (cents: number | null) => (cents == null ? "to be confirmed" : formatCents(cents));
 
 function summary(o: FullOrder) {
   return [
-    ...o.items.map((i) => `  ${i.title} (${i.sku})  ${formatEur(i.unit_gross)}`),
-    `  Delivery to ${o.ship_country}  ${money(o.shipping_gross)}`,
-    `  Total incl. VAT  ${money(o.total_gross)}`,
+    ...o.items.map((i) => `  ${i.title} (${i.sku})  ${formatCents(i.unit_gross_cents)}`),
+    `  Delivery to ${o.ship_country}  ${money(o.shipping_gross_cents)}`,
+    `  Total incl. VAT  ${money(o.total_gross_cents)}`,
   ].join("\n");
 }
 
-export async function notify(kind: OrderMail, o: FullOrder, note = "", extra: { amountEur?: number } = {}) {
-  const s = await getSettings();
-  const link = customerLink(o);
-  // The account given when the order was placed or confirmed, never one changed later.
-  const account = o.payment_method === "bank_transfer" && o.total_gross != null ? await bankFor(o) : null;
-  const bank = account
-    ? lines({ "Account holder": account.holder, IBAN: formatIban(account.iban), BIC: account.bic, Bank: account.bankName, Amount: formatEur(o.total_gross!), Reference: o.ref })
-    : "";
+export interface MailContext {
+  /** The customer's private order link. */
+  link: string;
+  /** The account this order was told to pay into (kept with the order), or null. */
+  bank: BankSnapshot | null;
+  settings: Settings;
+  note?: string;
+  /** For "refunded": the amount of this refund. */
+  refundCents?: number;
+}
+
+export function orderMails(kind: OrderMail, o: FullOrder, ctx: MailContext): QueuedMail[] {
+  const { link, note = "" } = ctx;
+  const bank =
+    o.payment_method === "bank_transfer" && o.total_gross_cents != null && ctx.bank
+      ? lines({
+          "Account holder": ctx.bank.holder,
+          IBAN: formatIban(ctx.bank.iban),
+          BIC: ctx.bank.bic,
+          Bank: ctx.bank.bankName,
+          Amount: formatCents(o.total_gross_cents),
+          Reference: o.ref,
+        })
+      : "";
   const pay =
     o.status === "awaiting_payment"
       ? o.payment_method === "card"
@@ -51,7 +71,7 @@ export async function notify(kind: OrderMail, o: FullOrder, note = "", extra: { 
     },
     paid: {
       subject: `Payment received for ${o.ref}`,
-      body: [`We have received ${money(o.total_gross)} for order ${o.ref}. We now prepare it for dispatch and write again with tracking.`, `Your order page: ${link}`],
+      body: [`We have received ${money(o.total_gross_cents)} for order ${o.ref}. We now prepare it for dispatch and write again with tracking.`, `Your order page: ${link}`],
     },
     shipped: {
       subject: `Order ${o.ref} is on its way`,
@@ -78,33 +98,68 @@ ${link}#review`,
     },
     refunded: {
       subject: `Refund for ${o.ref}`,
-      body: [`We have refunded ${money(extra.amountEur ?? o.refunded_total ?? o.total_gross)} for order ${o.ref}. Card refunds usually show within 5–10 working days.`, note],
+      body: [`We have refunded ${money(ctx.refundCents ?? o.refunded_total_cents)} for order ${o.ref}. Card refunds usually show within 5–10 working days.`, note],
     },
   };
 
   const c = customer[kind];
-  const customerOutcome = await sendMail({
-    to: o.email,
-    replyTo: s.contact.email || undefined,
-    subject: `${site.name}: ${c.subject}`,
-    text: [`Hello ${o.name},`, "", ...c.body.filter(Boolean).flatMap((b) => [b, ""]), `${site.name} · ${site.url}`].join("\n"),
-  });
-  const salesOutcome = await sendMail({
+  return [
+    {
+      entity: "order",
+      entityId: o.id,
+      kind,
+      audience: "customer",
+      to: o.email,
+      replyTo: ctx.settings.contact.email || null,
+      subject: `${site.name}: ${c.subject}`,
+      text: [`Hello ${o.name},`, "", ...c.body.filter(Boolean).flatMap((b) => [b, ""]), `${site.name} · ${site.url}`].join("\n"),
+    },
+    {
+      entity: "order",
+      entityId: o.id,
+      kind,
+      audience: "business",
+      to: salesInbox(),
+      replyTo: o.email,
+      subject: `[${o.ref}] ${kind}: ${o.items.map((i) => i.code).join(", ")} for ${o.name}`,
+      text: [
+        lines({ Order: o.ref, Status: o.status, Customer: `${o.name} <${o.email}> ${o.phone}`, Company: o.company, "VAT ID": o.vat_id, Country: o.ship_country }),
+        "",
+        summary(o),
+        note ? `\nNote: ${note}` : "",
+        `\nAdmin: ${site.url}/admin/orders/${o.id}`,
+      ].join("\n"),
+    },
+  ];
+}
+
+const ALERT: Record<Attention, { subject: string; line: string }> = {
+  refund_due: {
+    subject: "money received after the order closed",
+    line: "A payment arrived for an order that was already cancelled, expired or refunded. The money must be returned: decide and refund it in the admin.",
+  },
+  duplicate_payment: { subject: "paid twice", line: "A second payment arrived for an order that is already paid. Refund the extra payment in the admin." },
+  payment_mismatch: {
+    subject: "payment amount does not match",
+    line: "The payment provider reported an amount or currency that does not match the order. It has not been treated as paid. Check the provider's dashboard, then refund or resolve it in the admin.",
+  },
+  refund_failed: { subject: "refund refused by the payment provider", line: "A refund did not go through. Nothing was booked. Check the provider's dashboard and try again." },
+  refund_unknown: {
+    subject: "refund result unknown",
+    line: "A refund was started but its result is unknown and it can no longer be retried safely. Check the provider's dashboard, then resolve it in the admin.",
+  },
+};
+
+/** Tells the team that money on an order needs a person. Queued with the flag, in the same transaction. */
+export function moneyAlertMail(o: Pick<FullOrder, "id" | "ref" | "name" | "status">, flag: Attention, detail: Record<string, string | number | null | undefined> = {}): QueuedMail {
+  const a = ALERT[flag];
+  return {
+    entity: "order",
+    entityId: o.id,
+    kind: `alert_${flag}`,
+    audience: "business",
     to: salesInbox(),
-    replyTo: o.email,
-    subject: `[${o.ref}] ${kind}: ${o.items.map((i) => i.code).join(", ")} for ${o.name}`,
-    text: [
-      lines({ Order: o.ref, Status: o.status, Customer: `${o.name} <${o.email}> ${o.phone}`, Company: o.company, "VAT ID": o.vat_id, Country: o.ship_country }),
-      "",
-      summary(o),
-      note ? `\nNote: ${note}` : "",
-      `\nAdmin: ${site.url}/admin/orders/${o.id}`,
-    ].join("\n"),
-  });
-  const db = await getDb();
-  await db.query("insert into order_events (order_id, actor, type, data) values ($1, 'system', $2, $3)", [
-    o.id,
-    `mail_${kind}`,
-    JSON.stringify({ customer: customerOutcome, sales: salesOutcome }),
-  ]);
+    subject: `[${o.ref}] Needs a decision: ${a.subject}`,
+    text: [a.line, "", lines({ Order: o.ref, Customer: o.name, "Order status": o.status, ...detail }), "", `Admin: ${site.url}/admin/orders/${o.id}`].join("\n"),
+  };
 }

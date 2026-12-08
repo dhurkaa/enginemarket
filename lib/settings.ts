@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import { site } from "@/config/site";
-import { getDb } from "@/lib/db";
+import { getDb, type Queryable } from "@/lib/db";
 import { log } from "@/lib/log";
 
 const str = (max: number) => z.string().trim().max(max).default("");
@@ -67,21 +67,29 @@ const defaults = (): Settings =>
     },
   });
 
-export const getSettings = cache(async (): Promise<Settings> => {
+/**
+ * Reads the settings through a given connection. Code that is inside a transaction must use this (or read
+ * the settings before the transaction starts): on the embedded database a second connection would wait for
+ * the transaction it is called from.
+ */
+export async function readSettings(q: Queryable): Promise<Settings> {
   const base = defaults();
+  const { rows } = await q.query<{ key: string; value: unknown }>("select key, value from settings");
+  const stored = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const merged: Record<string, unknown> = {};
+  for (const k of Object.keys(base) as SettingsSection[]) {
+    merged[k] = { ...base[k], ...((stored[k] as object) ?? {}) };
+  }
+  const parsed = settingsSchema.safeParse(merged);
+  return parsed.success ? parsed.data : base;
+}
+
+export const getSettings = cache(async (): Promise<Settings> => {
   try {
-    const db = await getDb();
-    const { rows } = await db.query<{ key: string; value: unknown }>("select key, value from settings");
-    const stored = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-    const merged: Record<string, unknown> = {};
-    for (const k of Object.keys(base) as SettingsSection[]) {
-      merged[k] = { ...base[k], ...((stored[k] as object) ?? {}) };
-    }
-    const parsed = settingsSchema.safeParse(merged);
-    return parsed.success ? parsed.data : base;
+    return await readSettings(await getDb());
   } catch (err) {
     log.error("settings could not be read; using defaults", err);
-    return base;
+    return defaults();
   }
 });
 

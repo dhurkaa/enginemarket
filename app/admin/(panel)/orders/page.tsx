@@ -1,6 +1,7 @@
 import { requirePermission } from "@/lib/auth";
 import { listOrders, orderCounts, ORDER_STATUSES } from "@/lib/orders/service";
-import { formatDateTime, formatEur } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
+import { formatCents } from "@/lib/orders/pricing";
 
 export const metadata = { title: "Orders" };
 export const dynamic = "force-dynamic";
@@ -110,7 +111,7 @@ export default async function OrdersPage({ searchParams }: Props) {
                     </span>
                   </td>
                   <td className="mono">{o.codes}</td>
-                  <td className="tnum">{o.total_gross != null ? formatEur(o.total_gross) : `${formatEur(o.items_gross)} + delivery`}</td>
+                  <td className="tnum">{o.total_gross_cents != null ? formatCents(o.total_gross_cents) : `${formatCents(o.items_gross_cents)} + delivery`}</td>
                   <td>{o.payment_method === "card" ? "Card" : "Transfer"}</td>
                   <td>
                     <span className={`chip ${o.status === "pending_confirmation" || o.status === "paid" ? "chip--warn" : "chip--plain"}`}>{LABEL[o.status]}</span>

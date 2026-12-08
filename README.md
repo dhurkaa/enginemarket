@@ -107,6 +107,15 @@ not about the order, buyer's request), and a low rating is not one of them. `/re
 reviews with the rules they are collected by, as EU consumer law requires. There is no review markup for
 search engines: Google ignores a shop's own reviews of itself.
 
+**Money.** Every amount on an order, payment or refund is a whole number of cents, in the database
+(`*_cents` integer columns) and in the code. Listing prices are entered in euros and become cents in one
+place, `lib/orders/pricing.ts`, which also holds the only arithmetic done on money outside SQL.
+
+**Mail.** Order and enquiry mails are written to `mail_outbox` in the same transaction as the change they
+report and delivered straight after it (`lib/outbox.ts`). A mail the provider refuses is retried with a
+growing wait, up to six attempts; `POST /api/jobs/mail` (part of `/api/jobs/all`) drives the retries. The
+admin shows what happened to each mail on the order or enquiry.
+
 **Payments.** Card payments go through Stripe Checkout (hosted page; no card data here). Webhooks are
 verified by signature and applied idempotently (`webhook_events`); an amount that differs from the order is
 never treated as paid. Bank transfers are marked received by the team. Refunds go back through Stripe or are

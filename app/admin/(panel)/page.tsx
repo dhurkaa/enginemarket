@@ -5,8 +5,10 @@ import { mailerMode, salesInbox } from "@/lib/mailer";
 import { cardProvider } from "@/lib/payments";
 import { listLeads } from "@/lib/leads/service";
 import { getOverview, getQueue, PERIODS, type Period } from "@/lib/admin/overview";
+import { outboxCounts } from "@/lib/outbox";
 import { site } from "@/config/site";
 import { formatDateTime, formatEur } from "@/lib/format";
+import { formatCents, remainingCents } from "@/lib/orders/pricing";
 
 export const metadata = { title: "Overview" };
 
@@ -28,6 +30,7 @@ export default async function AdminHome({ searchParams }: Props) {
     db.query<{ publication: string; n: number }>("select publication, count(*)::int as n from engines group by publication"),
   ]);
   const byPub = Object.fromEntries(inv.rows.map((r) => [r.publication, r.n]));
+  const mail = await outboxCounts();
   const mode = mailerMode();
   const card = cardProvider();
 
@@ -79,12 +82,12 @@ export default async function AdminHome({ searchParams }: Props) {
     },
   ].filter((r) => r.show && r.n > 0);
 
-  const net = o.now.received - o.now.refunded;
-  const netBefore = o.before.received - o.before.refunded;
+  const net = remainingCents(o.now.received, o.now.refunded);
+  const netBefore = remainingCents(o.before.received, o.before.refunded);
   const kpis = [
-    { label: "Received", value: formatEur(o.now.received), before: formatEur(o.before.received) },
-    { label: "Refunded", value: formatEur(o.now.refunded), before: formatEur(o.before.refunded) },
-    { label: "Net", value: formatEur(net), before: formatEur(netBefore) },
+    { label: "Received", value: formatCents(o.now.received), before: formatCents(o.before.received) },
+    { label: "Refunded", value: formatCents(o.now.refunded), before: formatCents(o.before.refunded) },
+    { label: "Net", value: formatCents(net), before: formatCents(netBefore) },
     { label: "Orders paid", value: String(o.now.ordersPaid), before: String(o.before.ordersPaid) },
     { label: "Orders placed", value: String(o.now.ordersPlaced), before: String(o.before.ordersPlaced) },
     { label: "Enquiries", value: String(o.now.enquiries), before: String(o.before.enquiries) },
@@ -158,7 +161,7 @@ export default async function AdminHome({ searchParams }: Props) {
               Last {days} days
             </h2>
             <p className="muted" style={{ fontSize: "0.8125rem" }}>
-              Compared with the {days} days before. Awaiting payment now: <b className="tnum">{formatEur(o.openValue)}</b>
+              Compared with the {days} days before. Awaiting payment now: <b className="tnum">{formatCents(o.openValue)}</b>
             </p>
           </div>
           <dl className="kpis">
@@ -212,7 +215,7 @@ export default async function AdminHome({ searchParams }: Props) {
                     <tr key={c.country}>
                       <td className="mono">{c.country}</td>
                       <td className="tnum">{c.orders}</td>
-                      <td className="tnum">{formatEur(c.total)}</td>
+                      <td className="tnum">{formatCents(c.total)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -259,7 +262,7 @@ export default async function AdminHome({ searchParams }: Props) {
                           </span>
                         </td>
                         <td>{r.name}</td>
-                        <td className="tnum">{r.total != null ? formatEur(r.total) : "to confirm"}</td>
+                        <td className="tnum">{r.total != null ? formatCents(r.total) : "to confirm"}</td>
                         <td>
                           <span className="chip chip--plain">{r.status.replace(/_/g, " ")}</span>
                         </td>
@@ -364,6 +367,14 @@ export default async function AdminHome({ searchParams }: Props) {
               <dd>
                 {mode === "console" ? "not sending (no provider configured)" : `sending via ${mode}`}
                 {salesInbox() ? ` · sales inbox ${salesInbox()}` : ""}
+              </dd>
+            </div>
+            <div>
+              <dt>Mail queue</dt>
+              <dd>
+                {mail.pending === 0 && mail.failed === 0
+                  ? "empty: every mail has been sent or recorded as not sendable"
+                  : `${mail.pending} waiting to be sent or retried, ${mail.failed} given up after six attempts (see the order or enquiry for the error)`}
               </dd>
             </div>
             <div>

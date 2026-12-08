@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getSettings } from "@/lib/settings";
-import { formatDateTime, formatEur, formatIban } from "@/lib/format";
+import { formatDateTime, formatIban } from "@/lib/format";
+import { formatCents, sumCents } from "@/lib/orders/pricing";
 import { bankFor, getOrderForCustomer, type FullOrder, type OrderStatus } from "@/lib/orders/service";
 import { canReview, reviewForOrder } from "@/lib/reviews/service";
 import { shortName } from "@/lib/validation";
@@ -105,21 +106,21 @@ export default async function OrderPage({ params, searchParams }: Props) {
                   {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at) })}</p>}
                 </>
               )}
-              {o.status === "awaiting_payment" && o.payment_method === "card" && o.total_gross != null && (
+              {o.status === "awaiting_payment" && o.payment_method === "card" && o.total_gross_cents != null && (
                 <>
                   <h2 className="h3">{t("next.payCard")}</h2>
                   <form action={`/api/orders/${o.ref}`} method="post">
                     <input type="hidden" name="t" value={token} />
                     <input type="hidden" name="action" value="pay" />
                     <button className="btn btn--red" type="submit">
-                      {t("payNow", { amount: formatEur(o.total_gross) })}
+                      {t("payNow", { amount: formatCents(o.total_gross_cents) })}
                     </button>
                   </form>
                   <p className="form-note">{t("cardNote")}</p>
                   {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at) })}</p>}
                 </>
               )}
-              {o.status === "awaiting_payment" && o.payment_method === "bank_transfer" && o.total_gross != null && (
+              {o.status === "awaiting_payment" && o.payment_method === "bank_transfer" && o.total_gross_cents != null && (
                 <>
                   <h2 className="h3">{t("next.payTransfer")}</h2>
                   <dl className="bank">
@@ -128,7 +129,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
                       [t("bank.iban"), formatIban(bank.iban)],
                       [t("bank.bic"), bank.bic],
                       [t("bank.name"), bank.bankName],
-                      [t("bank.amount"), formatEur(o.total_gross)],
+                      [t("bank.amount"), formatCents(o.total_gross_cents)],
                       [t("bank.reference"), o.ref],
                     ]
                       .filter(([, v]) => v)
@@ -230,22 +231,22 @@ export default async function OrderPage({ params, searchParams }: Props) {
                     {i.title}
                     <small className="muted"> · {i.sku}</small>
                   </span>
-                  <span className="tnum">{formatEur(i.unit_gross)}</span>
+                  <span className="tnum">{formatCents(i.unit_gross_cents)}</span>
                 </li>
               ))}
             </ul>
             <dl>
               <div className="summary__small">
                 <dt>{t("vatIncl")}</dt>
-                <dd className="tnum">{formatEur(o.items_vat + (o.shipping_vat ?? 0))}</dd>
+                <dd className="tnum">{formatCents(sumCents([o.items_vat_cents, o.shipping_vat_cents ?? 0]))}</dd>
               </div>
               <div>
                 <dt>{t("delivery")}</dt>
-                <dd className="tnum">{o.shipping_gross != null ? formatEur(o.shipping_gross) : t("toConfirm")}</dd>
+                <dd className="tnum">{o.shipping_gross_cents != null ? formatCents(o.shipping_gross_cents) : t("toConfirm")}</dd>
               </div>
               <div className="summary__total">
                 <dt>{t("total")}</dt>
-                <dd className="tnum">{o.total_gross != null ? formatEur(o.total_gross) : t("toConfirm")}</dd>
+                <dd className="tnum">{o.total_gross_cents != null ? formatCents(o.total_gross_cents) : t("toConfirm")}</dd>
               </div>
             </dl>
             <p className="form-note">{t("keepLink")}</p>
