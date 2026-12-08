@@ -2,12 +2,13 @@
 
 import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { moderateReview, ReviewError } from "@/lib/reviews/service";
 import { REJECT_REASONS, type RejectReason } from "@/lib/validation";
+import { log } from "@/lib/log";
 
 export async function reviewAction(fd: FormData) {
-  const user = await requireAdmin();
+  const user = await requirePermission("reviews.moderate");
   const id = String(fd.get("id") ?? "");
   const op = String(fd.get("op") ?? "");
   const back = String(fd.get("back") ?? "pending");
@@ -20,7 +21,7 @@ export async function reviewAction(fd: FormData) {
   } catch (err) {
     unstable_rethrow(err);
     if (err instanceof ReviewError) go("error", "The review has changed in the meantime (the buyer may have taken it down). Reload the page.");
-    console.error("[admin/reviews]", err);
+    log.error("admin review action failed", err);
     go("error", "Something failed on the server; nothing was changed. Try again.");
   }
   revalidatePath("/", "layout");

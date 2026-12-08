@@ -1,3 +1,4 @@
+import { requirePermission } from "@/lib/auth";
 import { listLeads, LEAD_STATUSES } from "@/lib/leads/service";
 import { LEAD_KINDS } from "@/lib/validation";
 import { formatDateTime } from "@/lib/format";
@@ -8,6 +9,7 @@ export const metadata = { title: "Enquiries" };
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
 export default async function LeadsPage({ searchParams }: Props) {
+  await requirePermission("leads.read");
   const sp = await searchParams;
   const page = await listLeads({ status: sp.status, kind: sp.kind, q: sp.q?.slice(0, 80), page: Number(sp.page) || 1 });
   const qs = (p: Record<string, string | undefined>) => {

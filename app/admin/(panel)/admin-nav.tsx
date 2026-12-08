@@ -2,25 +2,28 @@
 
 import { usePathname } from "next/navigation";
 
-const ITEMS = [
-  { href: "/admin", label: "Overview", exact: true },
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/leads", label: "Enquiries" },
-  { href: "/admin/reviews", label: "Reviews" },
-  { href: "/admin/inventory", label: "Inventory" },
-  { href: "/admin/inventory/new", label: "Add a listing", exact: true },
-  { href: "/admin/settings", label: "Settings" },
-];
+export interface NavItem {
+  href: string;
+  label: string;
+  exact?: boolean;
+  badge?: number;
+}
 
-export function AdminNav() {
+/** Items are chosen on the server from the user's permissions; this only marks the current page. */
+export function AdminNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   return (
     <nav aria-label="Admin">
-      {ITEMS.map((i) => {
+      {items.map((i) => {
         const active = i.exact ? path === i.href : path.startsWith(i.href) && !(i.href === "/admin/inventory" && path === "/admin/inventory/new");
         return (
           <a key={i.href} href={i.href} aria-current={active ? "page" : undefined}>
             {i.label}
+            {i.badge ? (
+              <span className="nav-badge" aria-label={`${i.badge} need attention`}>
+                {i.badge}
+              </span>
+            ) : null}
           </a>
         );
       })}

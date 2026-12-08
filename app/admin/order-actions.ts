@@ -2,31 +2,60 @@
 
 import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
-import { audit } from "@/lib/db";
+import { requirePermission, requireSession, stepUpFresh } from "@/lib/auth";
+import { audit, getDb } from "@/lib/db";
 import { site } from "@/config/site";
-import { saveSettings, settingsSchema } from "@/lib/settings";
+import { getSettings, saveSettings, settingsSchema } from "@/lib/settings";
 import { parseRates } from "@/lib/orders/pricing";
-import { cancelOrder, confirmOrder, deliverOrder, markPaidByTransfer, OrderError, refundOrder, shipOrder } from "@/lib/orders/service";
+import { salesInbox, sendMail } from "@/lib/mailer";
+import { formatIban } from "@/lib/format";
+import { can, type Permission } from "@/lib/permissions";
+import { log } from "@/lib/log";
+import {
+  ATTENTION,
+  cancelOrder,
+  confirmOrder,
+  deliverOrder,
+  markPaidByTransfer,
+  OrderError,
+  refundOrder,
+  resolveAttention,
+  shipOrder,
+  type Attention,
+} from "@/lib/orders/service";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const back = (path: string, params: Record<string, string>) => `${path}?${new URLSearchParams(params).toString()}`;
 
 function explain(err: unknown): string {
   if (err instanceof OrderError) {
-    if (err.code === "state") return `That step is not possible from the order's current status (${String(err.detail ?? "")}). Reload the page.`;
-    if (err.code === "payment") return `Payment provider: ${String(err.detail ?? "not available")}.`;
+    if (err.code === "state") return `That step is not possible from the order's current state (${String(err.detail ?? "")}). Reload the page.`;
+    if (err.code === "payment") return `Payment provider: ${String(err.detail ?? "not available")}. Nothing was booked; the order is flagged.`;
     if (err.code === "not_found") return "The order no longer exists.";
+    if (err.code === "unavailable") return `Not possible: ${String(err.detail ?? "the units are no longer free")}.`;
+    if (err.code === "invalid") return `Check the amount: ${JSON.stringify(err.detail)}.`;
   }
-  console.error("[admin/orders]", err);
+  log.error("admin order action failed", err);
   return "Something failed on the server; nothing was changed. Try again.";
 }
 
+const OP_PERMISSION: Record<string, Permission> = {
+  confirm: "orders.manage",
+  cancel: "orders.manage",
+  paid: "payments.record",
+  ship: "orders.fulfil",
+  deliver: "orders.fulfil",
+  refund: "payments.refund",
+  resolve: "payments.refund",
+};
+
 export async function orderAction(fd: FormData) {
-  const user = await requireAdmin();
   const id = str(fd, "id");
   const op = str(fd, "op");
   const path = `/admin/orders/${id}`;
+  const permission = OP_PERMISSION[op];
+  if (!permission) redirect(back(path, { error: "Unknown action." }));
+  const user = await requirePermission(permission);
   let msg = "Saved.";
   try {
     if (op === "confirm") {
@@ -51,10 +80,23 @@ export async function orderAction(fd: FormData) {
       msg = "Order cancelled and the engine released.";
     } else if (op === "refund") {
       if (str(fd, "confirm") !== "REFUND") redirect(back(path, { error: "Type REFUND to confirm the refund." }));
-      await refundOrder(id, user.email, fd.get("restock") === "on", str(fd, "note").slice(0, 300));
-      msg = "Refunded.";
-    } else {
-      redirect(back(path, { error: "Unknown action." }));
+      const raw = str(fd, "amount").replace(",", ".");
+      const amountEur = raw === "" ? null : Number(raw);
+      if (amountEur != null && !(Number.isFinite(amountEur) && amountEur > 0)) redirect(back(path, { error: "Enter the refund amount in euros, or leave it empty to refund everything left." }));
+      await refundOrder(id, user.email, {
+        amountEur,
+        restock: fd.get("restock") === "on",
+        note: str(fd, "note").slice(0, 300),
+        paymentId: str(fd, "payment") || undefined,
+      });
+      msg = amountEur == null ? "Refunded in full." : `Refunded €${amountEur.toFixed(2)}.`;
+    } else if (op === "resolve") {
+      const flag = str(fd, "flag") as Attention;
+      const note = str(fd, "note").slice(0, 300);
+      if (!(ATTENTION as readonly string[]).includes(flag)) redirect(back(path, { error: "Unknown flag." }));
+      if (note.length < 5) redirect(back(path, { error: "Say how it was resolved (at least a few words)." }));
+      await resolveAttention(id, user.email, flag, note);
+      msg = "Flag cleared, with your note in the history.";
     }
   } catch (err) {
     unstable_rethrow(err);
@@ -64,10 +106,33 @@ export async function orderAction(fd: FormData) {
   redirect(back(path, { saved: msg }));
 }
 
+const maskIban = (iban: string) => (iban ? `${formatIban(iban).slice(0, 4)} … ${iban.slice(-4)}` : "(none)");
+
+/** Tells every owner and the sales inbox that the account customers pay into has changed. */
+async function announceBankChange(actor: string, from: string, to: string) {
+  const db = await getDb();
+  const owners = (await db.query<{ email: string }>("select email from admin_users where role = 'owner' and disabled = false")).rows.map((r) => r.email);
+  const recipients = [...new Set([...owners, salesInbox()].filter(Boolean))];
+  const text = [
+    `The bank account shown to customers for transfers was changed by ${actor} at ${new Date().toISOString()}.`,
+    `Before: ${maskIban(from)}`,
+    `After:  ${maskIban(to)}`,
+    "",
+    "Orders placed before the change keep the account they were given.",
+    "If you did not expect this change, sign in, put the correct account back, and remove the account that made it.",
+    `${site.url}/admin/settings`,
+  ].join("\n");
+  for (const to of recipients) await sendMail({ to, subject: `${site.name}: bank account for transfers changed`, text });
+}
+
 export async function settingsAction(fd: FormData) {
-  const user = await requireAdmin();
   const section = str(fd, "section");
   const path = "/admin/settings";
+  const session = await requireSession();
+  const user = session.user;
+  const needed: Permission = section === "bank" ? "settings.bank" : "settings.write";
+  if (!can(user.role, needed)) redirect(`/admin?denied=${needed}`);
+
   if (section === "contact") {
     const v = { email: str(fd, "email"), phone: str(fd, "phone"), whatsapp: str(fd, "whatsapp"), hours: str(fd, "hours"), address: str(fd, "address") };
     if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) redirect(back(path, { error: "The contact email does not look like an email address." }));
@@ -76,9 +141,18 @@ export async function settingsAction(fd: FormData) {
     const v = Object.fromEntries(["legalName", "street", "postcode", "town", "country", "registerNumber", "vatId", "managingDirector"].map((k) => [k, str(fd, k)]));
     await saveSettings("company", settingsSchema.shape.company.parse(v), user.email);
   } else if (section === "bank") {
+    // Where customers send money is the most valuable thing to change for a fraudster: owner only, with the
+    // password re-entered in the last few minutes, every owner told, and old orders keep their account.
+    if (!stepUpFresh(session)) redirect(back(path, { error: "Confirm your password first (below), then save the bank details again.", step: "bank" }));
     const iban = str(fd, "iban").replace(/\s+/g, "").toUpperCase();
     if (iban && !/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)) redirect(back(path, { error: "The IBAN does not look right (country code, two digits, then the account)." }));
-    await saveSettings("bank", settingsSchema.shape.bank.parse({ holder: str(fd, "holder"), iban, bic: str(fd, "bic").toUpperCase(), bankName: str(fd, "bankName") }), user.email);
+    const before = (await getSettings()).bank;
+    const next = settingsSchema.shape.bank.parse({ holder: str(fd, "holder"), iban, bic: str(fd, "bic").toUpperCase(), bankName: str(fd, "bankName") });
+    await saveSettings("bank", next, user.email);
+    if (before.iban !== next.iban || before.holder !== next.holder) {
+      await audit(user.email, "settings.bank.changed", "settings", "bank", { from: maskIban(before.iban), to: maskIban(next.iban), holderChanged: before.holder !== next.holder });
+      await announceBankChange(user.email, before.iban, next.iban);
+    }
   } else if (section === "ordering") {
     const { rates, errors } = parseRates(str(fd, "rates"));
     if (errors.length) redirect(back(path, { error: `These delivery price lines are not "CC = amount": ${errors.join(" · ")}` }));
@@ -86,14 +160,17 @@ export async function settingsAction(fd: FormData) {
     if (unknown.length) redirect(back(path, { error: `Not a country we ship to: ${unknown.join(", ")}` }));
     const vat = Number(str(fd, "shippingVatRate").replace(",", "."));
     const hold = Number(str(fd, "holdHours"));
+    const home = (str(fd, "homeCountry") || "SK").toUpperCase();
     const parsed = settingsSchema.shape.ordering.safeParse({
       enabled: fd.get("enabled") === "on",
       confirmBeforePayment: fd.get("confirmBeforePayment") === "on",
       holdHours: hold,
       shippingVatRate: vat > 1 ? vat / 100 : vat,
       rates,
+      homeCountry: home,
+      foreignConsumerVat: str(fd, "foreignConsumerVat") === "confirm" ? "confirm" : "origin",
     });
-    if (!parsed.success) redirect(back(path, { error: "Hold time must be 1–336 hours and the VAT rate between 0 and 99 %." }));
+    if (!parsed.success) redirect(back(path, { error: "Hold time must be 1–336 hours, the VAT rate between 0 and 99 %, and the home country a two-letter code." }));
     await saveSettings("ordering", parsed.data, user.email);
   } else {
     redirect(back(path, { error: "Unknown section." }));

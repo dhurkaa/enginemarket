@@ -1,3 +1,5 @@
+import { requireAdmin } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { getDb } from "@/lib/db";
 import { mailerMode, salesInbox } from "@/lib/mailer";
 import { leadCounts, listLeads } from "@/lib/leads/service";
@@ -7,8 +9,11 @@ import { formatDateTime } from "@/lib/format";
 
 export const metadata = { title: "Overview" };
 
-export default async function AdminHome() {
+export default async function AdminHome({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
+  const user = await requireAdmin();
   const db = await getDb();
+  const attention = can(user.role, "orders.read") ? (await db.query<{ n: number }>("select count(*)::int as n from orders where cardinality(attention) > 0")).rows[0].n : 0;
   const [counts, recent, inv, reviews] = await Promise.all([
     leadCounts(),
     listLeads({}),
@@ -31,6 +36,27 @@ export default async function AdminHome() {
           Add a listing
         </a>
       </div>
+
+      {sp.denied && (
+        <p className="notice notice--alert" role="alert">
+          <span style={{ gridColumn: "1 / -1" }}>
+            Your role does not allow that ({sp.denied}). Ask an owner if you need it.
+          </span>
+        </p>
+      )}
+      {attention > 0 && (
+        <p className="notice notice--warn" role="status">
+          <span style={{ gridColumn: "1 / -1" }}>
+            <strong>
+              {attention} order{attention === 1 ? "" : "s"} need{attention === 1 ? "s" : ""} attention
+            </strong>{" "}
+            (money received late or twice, or a refund that did not go through).{" "}
+            <a className="link" href="/admin/orders?attention=1">
+              Open
+            </a>
+          </span>
+        </p>
+      )}
 
       {(mode === "console" || !salesInbox()) && (
         <div className="notice notice--warn" role="status">

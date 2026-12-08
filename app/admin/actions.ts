@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, getDb } from "@/lib/db";
-import { login as doLogin, logout as doLogout, requireAdmin } from "@/lib/auth";
+import { confirmEnrollment, login as doLogin, logout as doLogout, requirePermission, verifySecondFactor } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import {
   addPhoto,
   deleteEngine,
@@ -66,7 +67,25 @@ export async function loginAction(_prev: { error?: string } | undefined, fd: For
   if (!parsed.success) return { error: "Enter your email and password." };
   const r = await doLogin(parsed.data.email, parsed.data.password);
   if (!r.ok) return { error: r.reason === "throttled" ? "Too many attempts. Wait 15 minutes and try again." : "Email or password is not correct." };
+  redirect(r.next);
+}
+
+export async function secondFactorAction(_prev: { error?: string } | undefined, fd: FormData): Promise<{ error?: string }> {
+  const r = await verifySecondFactor(String(fd.get("code") ?? "").slice(0, 40));
+  if (!r.ok) {
+    if (r.reason === "no_session") redirect("/admin/login");
+    return { error: r.reason === "throttled" ? "Too many attempts. Wait 15 minutes and try again." : "That code is not correct, or has been used already." };
+  }
   redirect("/admin");
+}
+
+export async function enrollAction(_prev: { error?: string; recovery?: string[] } | undefined, fd: FormData): Promise<{ error?: string; recovery?: string[] }> {
+  const r = await confirmEnrollment(String(fd.get("code") ?? "").slice(0, 12));
+  if (!r.ok) {
+    if (r.reason === "no_session") redirect("/admin/login");
+    return { error: r.reason === "throttled" ? "Too many attempts. Wait 15 minutes and try again." : "That code does not match. Check the time on your phone and try the newest code." };
+  }
+  return { recovery: r.recovery };
 }
 
 export async function logoutAction() {
@@ -75,7 +94,7 @@ export async function logoutAction() {
 }
 
 export async function setLeadStatusAction(fd: FormData) {
-  const user = await requireAdmin();
+  const user = await requirePermission("leads.write");
   const id = str(fd, "id");
   const status = oneOf(LEAD_STATUSES, str(fd, "status"), "new") as LeadStatus;
   await setLeadStatus(id, status, user.email);
@@ -85,7 +104,7 @@ export async function setLeadStatusAction(fd: FormData) {
 }
 
 export async function addLeadNoteAction(fd: FormData) {
-  const user = await requireAdmin();
+  const user = await requirePermission("leads.write");
   const id = str(fd, "id");
   const body = str(fd, "body").slice(0, 4000);
   if (body) {
@@ -216,12 +235,22 @@ function readEngine(fd: FormData, prev: Engine | null): EngineInput {
 }
 
 export async function saveEngineAction(fd: FormData) {
-  const user = await requireAdmin();
+  const user = await requirePermission("inventory.write");
   const id = str(fd, "id");
   const prev = id ? await getEngineForAdmin(id) : null;
   if (id && !prev) redirect("/admin/inventory");
   const input = readEngine(fd, prev);
-  const intent = str(fd, "intent");
+  let intent = str(fd, "intent");
+  // Publishing and prices are commercial decisions: without inventory.publish they keep their saved values.
+  if (!can(user.role, "inventory.publish")) {
+    intent = "";
+    input.publication = prev?.publication ?? "draft";
+    input.price = prev?.price ?? { mode: "on_request", amountEur: null, vatIncluded: null, vatRate: null };
+    for (const f of ["price", "vat"] as const) {
+      if (prev?.fieldStatus[f]) input.fieldStatus[f] = prev.fieldStatus[f];
+      else delete input.fieldStatus[f];
+    }
+  }
   const base = prev ? `/admin/inventory/${prev.id}` : "/admin/inventory/new";
 
   if (!input.manufacturer || !input.code) redirect(back(base, { error: "Manufacturer and engine code are required." }));
@@ -251,9 +280,9 @@ export async function saveEngineAction(fd: FormData) {
 }
 
 export async function quickStatusAction(fd: FormData) {
-  const user = await requireAdmin();
   const id = str(fd, "id");
   const op = str(fd, "op");
+  const user = await requirePermission(["publish", "unpublish", "archive"].includes(op) ? "inventory.publish" : "inventory.write");
   const e = await getEngineForAdmin(id);
   if (!e) redirect("/admin/inventory");
   const held = await heldBy(id);
@@ -275,7 +304,7 @@ export async function quickStatusAction(fd: FormData) {
 }
 
 export async function deleteEngineAction(fd: FormData) {
-  const user = await requireAdmin();
+  const user = await requirePermission("inventory.publish");
   const id = str(fd, "id");
   if (str(fd, "confirm") !== id) redirect(back(`/admin/inventory/${id}`, { error: `Type ${id} to confirm the deletion.` }));
   await deleteEngine(id);
@@ -285,7 +314,7 @@ export async function deleteEngineAction(fd: FormData) {
 }
 
 export async function uploadPhotosAction(fd: FormData) {
-  const user = await requireAdmin();
+  const user = await requirePermission("inventory.write");
   const id = str(fd, "id");
   if (!(await getEngineForAdmin(id))) redirect("/admin/inventory");
   const files = fd.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
@@ -307,7 +336,7 @@ export async function uploadPhotosAction(fd: FormData) {
 }
 
 export async function photoAction(fd: FormData) {
-  const user = await requireAdmin();
+  const user = await requirePermission("inventory.write");
   const id = str(fd, "id");
   const photoId = str(fd, "photo");
   const op = str(fd, "op");

@@ -1,3 +1,4 @@
+import { requirePermission } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { getLead, LEAD_STATUSES } from "@/lib/leads/service";
 import { formatDateTime } from "@/lib/format";
@@ -7,6 +8,7 @@ import { NotifyChip } from "../../notify-chip";
 export const metadata = { title: "Enquiry" };
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePermission("leads.read");
   const { id } = await params;
   const data = await getLead(id);
   if (!data) notFound();

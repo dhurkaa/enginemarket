@@ -3,6 +3,11 @@ import { mailerMode, salesInbox } from "@/lib/mailer";
 import { cardProvider } from "@/lib/payments";
 import { paymentMethods } from "@/lib/orders/eligibility";
 import { settingsAction } from "../../order-actions";
+import { requirePermission, requireSession, stepUpFresh } from "@/lib/auth";
+import { can } from "@/lib/permissions";
+import { formatIban } from "@/lib/format";
+import { site } from "@/config/site";
+import { StepUp } from "../step-up";
 
 export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -20,6 +25,10 @@ function Status({ ok, children }: { ok: boolean; children: React.ReactNode }) {
 
 export default async function SettingsPage({ searchParams }: Props) {
   const sp = await searchParams;
+  const user = await requirePermission("settings.read");
+  const session = await requireSession();
+  const mayWrite = can(user.role, "settings.write");
+  const mayBank = can(user.role, "settings.bank");
   const s = await getSettings();
   const card = cardProvider();
   const methods = paymentMethods(s);
@@ -50,6 +59,11 @@ export default async function SettingsPage({ searchParams }: Props) {
       {sp.error && (
         <p className="notice notice--alert" role="alert">
           <span style={{ gridColumn: "1 / -1" }}>{sp.error}</span>
+        </p>
+      )}
+      {!mayWrite && (
+        <p className="notice" role="status">
+          <span style={{ gridColumn: "1 / -1" }}>Read only: your role can see the settings but not change them.</span>
         </p>
       )}
 
@@ -89,29 +103,64 @@ export default async function SettingsPage({ searchParams }: Props) {
           {field("holdHours", "Hold units for (hours)", String(s.ordering.holdHours), "How long an unpaid order keeps its engine")}
           {field("shippingVatRate", "VAT rate on delivery (%)", String(Math.round(s.ordering.shippingVatRate * 1000) / 10))}
         </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="field">
+            <label htmlFor="homeCountry">VAT home country</label>
+            <select id="homeCountry" name="homeCountry" className="select" defaultValue={s.ordering.homeCountry}>
+              {site.countries.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <span className="field__hint">Where the business is registered for VAT. Business buyers elsewhere with a VAT ID are always confirmed by hand.</span>
+          </div>
+          <div className="field">
+            <label htmlFor="foreignConsumerVat">Private buyers in other countries</label>
+            <select id="foreignConsumerVat" name="foreignConsumerVat" className="select" defaultValue={s.ordering.foreignConsumerVat}>
+              <option value="origin">Charge the home VAT rate</option>
+              <option value="confirm">Confirm by hand (destination rate, OSS)</option>
+            </select>
+            <span className="field__hint">Ask the accountant. Above the EU distance-selling threshold the buyer&apos;s country rate applies.</span>
+          </div>
+        </div>
         <div className="field">
           <label htmlFor="rates">Confirmed delivery prices incl. VAT, one country per line</label>
           <textarea id="rates" name="rates" className="textarea input--mono" rows={5} defaultValue={rates} placeholder={"SK = 120\nCZ = 150"} />
           <span className="field__hint">Country code = euros. A country without a line is priced by hand after the order. Never enter a price the carrier has not confirmed.</span>
         </div>
-        <button className="btn" type="submit">
+        <button className="btn" type="submit" disabled={!mayWrite}>
           Save ordering
         </button>
       </form>
 
-      <form action={settingsAction} className="admin-card grid gap-4">
-        <input type="hidden" name="section" value="bank" />
-        <h2 className="h4">Bank transfer</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {field("holder", "Account holder", s.bank.holder)}
-          {field("bankName", "Bank", s.bank.bankName)}
-          {field("iban", "IBAN", s.bank.iban, undefined, true)}
-          {field("bic", "BIC", s.bank.bic, undefined, true)}
-        </div>
-        <button className="btn" type="submit">
-          Save bank details
-        </button>
-      </form>
+      {mayBank ? (
+        <section className="admin-card grid gap-4" id="bank">
+          <h2 className="h4">Bank transfer</h2>
+          <p className="prose-sm">
+            The account customers pay into. Changing it needs your password again; every owner and the sales inbox are emailed, and orders already placed keep the
+            account they were given.
+          </p>
+          <StepUp fresh={stepUpFresh(session)} back="/admin/settings" what="change the bank account" />
+          <form action={settingsAction} className="grid gap-4">
+            <input type="hidden" name="section" value="bank" />
+            <div className="grid gap-4 md:grid-cols-2">
+              {field("holder", "Account holder", s.bank.holder)}
+              {field("bankName", "Bank", s.bank.bankName)}
+              {field("iban", "IBAN", s.bank.iban, undefined, true)}
+              {field("bic", "BIC", s.bank.bic, undefined, true)}
+            </div>
+            <button className="btn" type="submit" disabled={!stepUpFresh(session)}>
+              Save bank details
+            </button>
+          </form>
+        </section>
+      ) : (
+        <section className="admin-card grid gap-2" id="bank">
+          <h2 className="h4">Bank transfer</h2>
+          <p className="prose-sm">{s.bank.iban ? `Customers pay into ${formatIban(s.bank.iban).slice(0, 4)} … ${s.bank.iban.slice(-4)}.` : "No account set."} Only an owner can change it.</p>
+        </section>
+      )}
 
       <form action={settingsAction} className="admin-card grid gap-4">
         <input type="hidden" name="section" value="contact" />
@@ -123,7 +172,7 @@ export default async function SettingsPage({ searchParams }: Props) {
           {field("hours", "Opening hours", s.contact.hours, "e.g. Mon–Fri 8:00–17:00")}
         </div>
         {field("address", "Address shown on the contact page", s.contact.address)}
-        <button className="btn" type="submit">
+        <button className="btn" type="submit" disabled={!mayWrite}>
           Save contact details
         </button>
       </form>
@@ -142,7 +191,7 @@ export default async function SettingsPage({ searchParams }: Props) {
           {field("registerNumber", "Company register number", s.company.registerNumber)}
           {field("vatId", "VAT ID", s.company.vatId, undefined, true)}
         </div>
-        <button className="btn" type="submit">
+        <button className="btn" type="submit" disabled={!mayWrite}>
           Save company
         </button>
       </form>

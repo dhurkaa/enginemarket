@@ -1,3 +1,4 @@
+import { requirePermission } from "@/lib/auth";
 import Image from "next/image";
 import { listEnginesForAdmin } from "@/lib/inventory/repo";
 import { publishProblems } from "@/lib/inventory/rules";
@@ -8,6 +9,7 @@ export const metadata = { title: "Inventory" };
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
 export default async function InventoryPage({ searchParams }: Props) {
+  await requirePermission("inventory.read");
   const sp = await searchParams;
   const engines = await listEnginesForAdmin({ q: sp.q?.slice(0, 60), publication: sp.publication, flagged: sp.flagged === "1" });
   return (

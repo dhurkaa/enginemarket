@@ -149,7 +149,13 @@ test.describe.serial("Direct ordering", () => {
 
   test("the admin switches ordering on, with bank details and a delivery price for Slovakia", async () => {
     await admin.goto("/admin/settings");
-    const bank = admin.locator("form").filter({ has: admin.getByRole("heading", { name: "Bank transfer" }) });
+    const bank = admin.locator("#bank");
+    // Where customers pay is protected: the save stays disabled until the password is re-entered.
+    await expect(bank.getByRole("button", { name: "Save bank details" })).toBeDisabled();
+    await bank.getByLabel("Confirm your password to change the bank account").fill(E2E_ADMIN.password);
+    await bank.getByRole("button", { name: "Confirm" }).click();
+    await expect(admin).toHaveURL(/confirmed=1/);
+    await expect(bank.getByText(/Password confirmed/)).toBeVisible();
     await bank.getByLabel("Account holder").fill("EngineMarket test account");
     await bank.getByLabel("IBAN").fill("SK31 1200 0000 1987 4263 7541");
     await bank.getByLabel("BIC").fill("SUBASKBX");

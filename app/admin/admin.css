@@ -2028,3 +2028,39 @@ a.photo-frame:hover img,
   background: var(--warn-bg);
   font-size: 0.875rem;
 }
+
+/* Count of orders whose money needs a person, beside "Orders" in the side navigation. */
+.nav-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--red, #c8102e);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 1px;
+}
+
+/* Two-factor set-up: the secret is typed into an app, so it is spaced and copyable. */
+.secret-key {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  word-break: break-all;
+  user-select: all;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-2, rgba(0, 0, 0, 0.05));
+}
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.9375rem;
+}

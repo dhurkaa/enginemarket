@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
-import { getOrderById } from "@/lib/orders/service";
+import { getOrderById, type Attention } from "@/lib/orders/service";
+import { requirePermission } from "@/lib/auth";
+import { can as allowed, type Permission } from "@/lib/permissions";
 import { getSettings } from "@/lib/settings";
 import { formatDateTime, formatEur } from "@/lib/format";
 import { orderAction } from "../../../order-actions";
@@ -12,13 +14,23 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<str
 const REASON: Record<string, string> = {
   fitment: "Confirm the fit for the customer's vehicle (VIN below if given).",
   delivery: "Price the delivery to this address: no confirmed rate for the country.",
-  vat: "Business outside Slovakia with a VAT ID: decide the VAT treatment (reverse charge?) before confirming.",
+  vat: "Delivery outside the home country: decide the VAT treatment (reverse charge for a valid VAT ID, destination rate for consumers under OSS) before confirming.",
+};
+
+const ATTENTION_TEXT: Record<Attention, string> = {
+  refund_due: "Money was received after the order closed (cancelled, expired with the engine gone, or already refunded). Refund it below.",
+  duplicate_payment: "The customer paid more than once. Refund the extra payment below.",
+  payment_mismatch: "The provider reported an amount or currency that does not match the order. Not treated as paid. Check the provider dashboard, then refund or resolve.",
+  refund_failed: "A refund was refused by the payment provider. Check the provider dashboard and try again, or resolve with a note.",
+  refund_unknown: "A refund was started but its result is unknown and can no longer be retried safely. Check the provider dashboard, then resolve with a note.",
 };
 
 export default async function OrderAdminPage({ params, searchParams }: Props) {
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const user = await requirePermission("orders.read");
+  const may = (p: Permission) => allowed(user.role, p);
   const o = await getOrderById(id);
   if (!o) notFound();
   const s = await getSettings();
@@ -43,6 +55,10 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
     ["Cancel reason", o.cancel_reason],
   ];
   const can = (...st: string[]) => st.includes(o.status);
+  const left = (p: (typeof o.payments)[number]) => Math.round((p.amount - (p.refunded_amount ?? 0)) * 100) / 100;
+  const refundable = o.payments.filter((p) => ["succeeded", "partially_refunded"].includes(p.status) && left(p) > 0);
+  const moneyFlags = o.attention.filter((a) => ["refund_due", "duplicate_payment", "payment_mismatch", "refund_failed"].includes(a));
+  const canRefund = refundable.length > 0 && (can("paid", "shipped", "delivered") || moneyFlags.length > 0);
 
   return (
     <div className="grid gap-6">
@@ -72,6 +88,38 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
         <p className="notice notice--alert" role="alert">
           <span style={{ gridColumn: "1 / -1" }}>{sp.error}</span>
         </p>
+      )}
+
+      {o.attention.length > 0 && (
+        <section className="admin-card grid gap-3" aria-labelledby="attention-h" data-attention>
+          <h2 className="h4" id="attention-h">
+            Needs attention
+          </h2>
+          <ul className="grid gap-3">
+            {o.attention.map((a) => (
+              <li key={a} className="notice notice--warn">
+                <span style={{ gridColumn: "1 / -1" }} className="grid gap-2">
+                  <strong>{a.replace(/_/g, " ")}</strong>
+                  <span>{ATTENTION_TEXT[a] ?? a}</span>
+                  {may("payments.refund") && (
+                    <form action={orderAction} className="flex flex-wrap items-end gap-2">
+                      <input type="hidden" name="id" value={o.id} />
+                      <input type="hidden" name="op" value="resolve" />
+                      <input type="hidden" name="flag" value={a} />
+                      <span className="field" style={{ minWidth: 240, flex: 1 }}>
+                        <label htmlFor={`resolve-${a}`}>Resolved how? (kept in the history)</label>
+                        <input id={`resolve-${a}`} name="note" className="input" minLength={5} required />
+                      </span>
+                      <button className="btn btn--secondary btn--sm" type="submit">
+                        Mark resolved
+                      </button>
+                    </form>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
@@ -144,6 +192,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                     <th>Provider</th>
                     <th>Reference</th>
                     <th>Amount</th>
+                    <th>Refunded</th>
                     <th>Status</th>
                   </tr>
                 </thead>
@@ -154,8 +203,9 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                       <td>{p.provider}</td>
                       <td className="mono">{p.intent_ref ?? p.provider_ref ?? "—"}</td>
                       <td className="tnum">{formatEur(p.amount)}</td>
+                      <td className="tnum">{p.refunded_amount ? formatEur(p.refunded_amount) : "—"}</td>
                       <td>
-                        <span className="chip chip--plain">{p.status}</span>
+                        <span className={`chip ${["succeeded"].includes(p.status) ? "chip--plain" : p.status === "pending" ? "chip--warn" : "chip--plain"}`}>{p.status.replace("_", " ")}</span>
                       </td>
                     </tr>
                   ))}
@@ -163,6 +213,39 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
               </table>
             )}
           </section>
+
+          {o.refunds.length > 0 && (
+            <section className="admin-card">
+              <h2 className="h4">Refunds</h2>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Requested</th>
+                    <th>By</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Reference / error</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {o.refunds.map((r) => (
+                    <tr key={r.id}>
+                      <td className="tnum">{formatDateTime(r.created_at)}</td>
+                      <td>{r.actor}</td>
+                      <td className="tnum">{formatEur(r.amount)}</td>
+                      <td>
+                        <span className={`chip ${r.status === "failed" ? "chip--warn" : "chip--plain"}`}>{r.status}</span>
+                      </td>
+                      <td className="mono">{r.error ?? r.provider_ref ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="muted" style={{ fontSize: "0.8125rem", marginTop: 8 }}>
+                Refunded in total: {formatEur(o.refunded_total)}
+              </p>
+            </section>
+          )}
 
           <section className="admin-card">
             <h2 className="h4">History</h2>
@@ -179,7 +262,10 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                         (customer: {(e.data.customer as { mode?: string; delivered?: boolean })?.delivered ? "sent" : (e.data.customer as { mode?: string })?.mode === "console" ? "not sent, mail not configured" : "failed"})
                       </span>
                     )}
-                    {e.type === "paid_after_close" && <b style={{ color: "#b42318" }}> Money received after the order closed: refund or re-open by hand.</b>}
+                    {e.type === "paid_after_close" && <b style={{ color: "#b42318" }}> Money received after the order closed: refund it.</b>}
+                    {e.type === "duplicate_payment" && <b style={{ color: "#b42318" }}> A second payment for an order already paid: refund it.</b>}
+                    {e.type === "refund_failed" && <b style={{ color: "#b42318" }}> {String(e.data.error ?? "")}</b>}
+                    {e.type === "paid_after_expiry" && <span className="muted"> Paid after the hold ran out; the engine was still free and has been taken again.</span>}
                     {e.type === "payment_mismatch" && <b style={{ color: "#b42318" }}> The provider reported a different amount: not treated as paid.</b>}
                   </span>
                 </li>
@@ -189,7 +275,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
         </div>
 
         <div className="grid content-start gap-4">
-          {can("pending_confirmation") && (
+          {can("pending_confirmation") && may("orders.manage") && (
             <form action={orderAction} className="admin-card grid gap-3">
               <input type="hidden" name="id" value={o.id} />
               <input type="hidden" name="op" value="confirm" />
@@ -213,12 +299,15 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
             </form>
           )}
 
-          {can("awaiting_payment") && o.payment_method === "bank_transfer" && (
+          {(can("awaiting_payment") || (can("expired") && o.total_gross != null)) && o.payment_method === "bank_transfer" && may("payments.record") && (
             <form action={orderAction} className="admin-card grid gap-3">
               <input type="hidden" name="id" value={o.id} />
               <input type="hidden" name="op" value="paid" />
               <h2 className="h4">Bank transfer received</h2>
-              <p className="prose-sm">Only after the money is on the account: {o.total_gross != null ? formatEur(o.total_gross) : ""} with reference {o.ref}.</p>
+              <p className="prose-sm">
+                Only after the money is on the account: {o.total_gross != null ? formatEur(o.total_gross) : ""} with reference {o.ref}.
+                {o.status === "expired" ? " The hold has run out: the payment is accepted only if the engine is still free." : ""}
+              </p>
               <div className="field">
                 <label htmlFor="reference">Bank statement reference</label>
                 <input id="reference" name="reference" className="input" />
@@ -235,7 +324,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
             </div>
           )}
 
-          {can("paid") && (
+          {can("paid") && may("orders.fulfil") && (
             <form action={orderAction} className="admin-card grid gap-3">
               <input type="hidden" name="id" value={o.id} />
               <input type="hidden" name="op" value="ship" />
@@ -258,7 +347,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
             </form>
           )}
 
-          {can("shipped") && (
+          {can("shipped") && may("orders.fulfil") && (
             <form action={orderAction} className="admin-card grid gap-3">
               <input type="hidden" name="id" value={o.id} />
               <input type="hidden" name="op" value="deliver" />
@@ -270,7 +359,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
             </form>
           )}
 
-          {can("pending_confirmation", "awaiting_payment") && (
+          {can("pending_confirmation", "awaiting_payment") && may("orders.manage") && (
             <form action={orderAction} className="admin-card grid gap-3">
               <input type="hidden" name="id" value={o.id} />
               <input type="hidden" name="op" value="cancel" />
@@ -286,21 +375,41 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
             </form>
           )}
 
-          {can("paid", "shipped", "delivered") && (
+          {canRefund && may("payments.refund") && (
             <form action={orderAction} className="admin-card grid gap-3">
               <input type="hidden" name="id" value={o.id} />
               <input type="hidden" name="op" value="refund" />
               <h2 className="h4">Refund</h2>
               <p className="prose-sm">
-                Refunds the full amount.{" "}
-                {o.payments.some((p) => p.provider === "bank_transfer" && p.status === "succeeded")
+                {refundable.some((p) => p.provider === "bank_transfer")
                   ? "Bank transfer: send the money back first, then record it here."
-                  : "Card: the refund is sent through the payment provider."}
+                  : "Card: the refund is sent through the payment provider. A refused refund is recorded and flagged; nothing is booked."}
               </p>
-              <label className="check">
-                <input type="checkbox" name="restock" />
-                <span>Put the engine back on sale</span>
-              </label>
+              {refundable.length > 1 ? (
+                <div className="field">
+                  <label htmlFor="rpayment">Payment to refund</label>
+                  <select id="rpayment" name="payment" className="select">
+                    {refundable.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {formatDateTime(p.created_at)} · {p.provider} · {formatEur(left(p))} left
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <input type="hidden" name="payment" value={refundable[0].id} />
+              )}
+              <div className="field">
+                <label htmlFor="ramount">Amount in euros</label>
+                <input id="ramount" name="amount" className="input input--mono" inputMode="decimal" placeholder={String(left(refundable[0]))} />
+                <span className="field__hint">Leave empty to refund everything left on the payment ({formatEur(left(refundable[0]))}).</span>
+              </div>
+              {can("paid", "shipped", "delivered") && (
+                <label className="check">
+                  <input type="checkbox" name="restock" />
+                  <span>Put the engine back on sale once the order is fully refunded</span>
+                </label>
+              )}
               <div className="field">
                 <label htmlFor="rnote">Note (sent to the customer)</label>
                 <input id="rnote" name="note" className="input" />
@@ -310,7 +419,7 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                 <input id="rconfirm" name="confirm" className="input input--mono" autoComplete="off" />
               </div>
               <button className="btn btn--secondary" type="submit">
-                Refund {o.total_gross != null ? formatEur(o.total_gross) : ""}
+                Refund
               </button>
             </form>
           )}

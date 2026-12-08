@@ -1,3 +1,4 @@
+import { requirePermission } from "@/lib/auth";
 import { listOrders, orderCounts, ORDER_STATUSES } from "@/lib/orders/service";
 import { formatDateTime, formatEur } from "@/lib/format";
 
@@ -18,8 +19,10 @@ const LABEL: Record<string, string> = {
 };
 
 export default async function OrdersPage({ searchParams }: Props) {
+  await requirePermission("orders.read");
   const sp = await searchParams;
-  const [orders, counts] = await Promise.all([listOrders({ status: sp.status, q: sp.q?.slice(0, 80) }), orderCounts()]);
+  const attention = sp.attention === "1";
+  const [orders, counts] = await Promise.all([listOrders({ status: sp.status, q: sp.q?.slice(0, 80), attention }), orderCounts()]);
   return (
     <div className="grid gap-6">
       <div className="admin-head">
@@ -33,6 +36,17 @@ export default async function OrdersPage({ searchParams }: Props) {
           Ordering settings
         </a>
       </div>
+
+      {(counts.attention ?? 0) > 0 && (
+        <p className="notice notice--warn" role="status">
+          <span style={{ gridColumn: "1 / -1" }}>
+            <strong>{counts.attention} order{counts.attention === 1 ? "" : "s"} need a person</strong> for money received late, twice, or a refund that failed.{" "}
+            <a className="link" href="/admin/orders?attention=1" aria-current={attention ? "page" : undefined}>
+              Show them
+            </a>
+          </span>
+        </p>
+      )}
 
       <div className="status-grid">
         {ORDER_STATUSES.map((s) => (

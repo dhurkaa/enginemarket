@@ -1,3 +1,4 @@
+import { requirePermission } from "@/lib/auth";
 import { listReviews, reviewCounts, REVIEW_STATUSES } from "@/lib/reviews/service";
 import { formatDateTime } from "@/lib/format";
 import { REJECT_REASONS } from "@/lib/validation";
@@ -17,6 +18,7 @@ const REASON: Record<string, string> = {
 };
 
 export default async function ReviewsPage({ searchParams }: Props) {
+  await requirePermission("reviews.moderate");
   const sp = await searchParams;
   const status = (REVIEW_STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status! : "pending";
   const [reviews, counts] = await Promise.all([listReviews(status), reviewCounts()]);
