@@ -17,6 +17,9 @@ const PAGES = [
   ["workshops", "/workshops"],
   ["contact", "/contact"],
   ["cart", "/cart"],
+  ["engines-list", "/engines?view=list"],
+  ["compare", "/compare?ids=em-0001,em-0003,em-0024"],
+  ["saved", "/saved"],
 ];
 const WIDTHS = [
   [390, 844],
@@ -26,11 +29,21 @@ const WIDTHS = [
 const channel = process.env.PW_CHANNEL === "" ? undefined : (process.env.PW_CHANNEL ?? "chrome");
 const browser = await chromium.launch({ channel });
 for (const [w, h] of WIDTHS) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   for (const [name, p] of PAGES) {
     await page.goto(base + p, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
+    // Walk down the page so lazily loaded photographs are in before the full-page capture.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(900);
     await page.screenshot({ path: path.join(out, `${name}-${w}.png`), fullPage: true });
     console.log(`${label}/${name}-${w}.png`);
   }

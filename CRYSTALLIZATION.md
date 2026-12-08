@@ -77,33 +77,46 @@ Tests added: `tests/unit/security.test.ts` (configuration, proxies, bodies, cook
 7. Everything already listed in `LAUNCH_CHECKLIST.md` (company identity, prices, delivery rates, legal texts)
    is unchanged and still open.
 
-## 5. Roadmap and remaining work
+## 5. Storefront redesign (done in this pass)
 
-Done in this pass: Phase 1 (discovery, baseline), Phase 2 (security and architecture foundations).
+Design system and rationale: [docs/DESIGN.md](docs/DESIGN.md). Screenshots: `docs/screenshots/before` and
+`docs/screenshots/after`.
 
-The brief covers nine phases; most of 3–9 are not started. In priority order:
+Direction: every listing is a data plate. Identifiers and figures in a monospaced face with a slashed zero,
+one dark stage for every cut-out, every value naming its source, red kept for the brand, the primary action
+and the current item.
+
+| Area | What changed |
+|---|---|
+| Listing card | Key facts (displacement, condition, mileage), availability and price on every card; cut-outs on the dark stage instead of light boxes |
+| Catalogue | List view (`?view=list`), filter counts, fuel and in-stock filters shown only when they split the stock, real listing count in the header |
+| Saved, compare, recently viewed | Kept in the browser, no account; `/saved`, shareable `/compare?ids=`, compare tray, header link |
+| Engine page | Offer panel with availability, price and actions above the fold; sticky gallery; SKU; source legend; related listings; print stylesheet for a specification sheet |
+| Homepage | Car finder (make → series → model → engine and stock), a real listing's values with their sources, services, questions before ordering, closing call to action |
+| Cart, checkout, order | Codes and money in the data face |
+
+Tools: the redesign was done without UI UX Pro Max (not installed) and without 21st.dev (the connector is
+not authorised), using the project's own CSS system. No UI library was added.
+
+## 6. Roadmap and remaining work
 
 | Phase | Item | State |
 |---|---|---|
-| 4 | Before screenshots (`node scripts/screenshots.mjs before`, docs/screenshots/before, 7 pages × 390/1440 px) | done |
-| 3 | Design-system documentation of the existing tokens (`app/site.css`, `app/motion.css`) | not started |
-| 4 | Catalogue: favourites, recently viewed, comparison, grid/list, recent searches | not started |
-| 4 | Engine page: sticky enquiry bar, printable spec sheet, related engines | not started |
-| 4 | Guided engine finder (make → model → generation → engine) from `content/cars.en.ts` | not started |
+| 4 | Inner pages (sourcing, workshops, standards, delivery, about, contact) restyled to the new section rhythm | not started (they use the shared tokens and still look consistent) |
+| 4 | Admin restyle, dashboard metrics, command palette | not started |
 | 5 | Quotation workflow (admin quote → PDF → customer acceptance → payment) | not started |
 | 5 | Customer accounts and workshop (B2B) portal | not started |
-| 6 | Admin dashboard metrics, CRM pipeline, invoices, CSV import/export | not started |
+| 6 | CRM pipeline, invoices, CSV import/export | not started |
 | 7 | Languages (de, sk, cs, pl) with locale routes and hreflang; SEO landing pages | not started |
 | 7 | AI-assisted workflows (provider-agnostic, optional) | not started |
 | 8 | Configuration for resale, demo mode with fictional data, handover documents | not started |
-| 9 | Final visual and technical audit | not started |
+| — | Lighthouse run on the redesigned pages | not run |
 | — | Customer order link exchanged for a cookie on first visit | open (security #19) |
 | — | Nonce-based CSP | open (security #23) |
-| — | Browser journeys for two-factor sign-in, restricted roles, bank step-up | open |
 
-## 6. Test results
+## 7. Test results
 
-After Phase 2 (2026-12-08, Windows, Node 26, Chrome):
+After the security work and the storefront redesign (2026-12-08, Windows, Node 26, Chrome):
 
 | Check | Baseline | Now |
 |---|---|---|
@@ -111,8 +124,9 @@ After Phase 2 (2026-12-08, Windows, Node 26, Chrome):
 | `npm run typecheck` | clean | clean |
 | Vitest unit | 101 | 124 |
 | Vitest integration (PGlite) | — | 20 |
-| Playwright, production build | 85 / 85 | 91 / 91 (6 new admin-security journeys) |
+| Playwright, production build | 85 / 85 | 107 / 107 (6 admin-security, 16 storefront journeys added) |
+| axe, WCAG 2.2 AA, phone and desktop | 14 pages | 17 pages (list view, Saved, Compare added), no violations |
 | `npm audit` | 1 critical, 1 low (dev tooling) | 0 |
 
-Not run here: the integration tests on PostgreSQL (CI job `postgres`, runs on the first push) and anything
-against Stripe's real API.
+Not run here: the integration tests on PostgreSQL (CI job `postgres`, runs on the first push), anything
+against Stripe's real API, and Lighthouse on the redesigned pages.

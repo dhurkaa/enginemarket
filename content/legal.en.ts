@@ -135,15 +135,16 @@ export const legal: Record<"terms" | "privacy" | "imprint" | "cookies", LegalDoc
   cookies: {
     title: "Cookies",
     description: "EngineMarket uses no tracking or advertising cookies. What the website stores in your browser, and why.",
-    updated: "2026-12-01",
+    updated: "2026-12-08",
     reviewed: false,
     sections: [
       {
         h: "What we use",
         p: [
           "This website sets no cookies for tracking, analytics or advertising, so it asks for no consent. Fonts are served from this website itself.",
-          "Staff who sign in to the administration area receive one strictly necessary session cookie (em_admin, HttpOnly, 7 days).",
+          "Staff who sign in to the administration area receive one strictly necessary session cookie (em_admin, HttpOnly). It ends after 8 hours without use and at the latest 3 days after sign-in.",
           "When you put an engine in the cart, the cookie em_cart remembers which listings are in it: only their reference numbers, nothing about you. It lasts 30 days and is removed when you place the order or empty the cart. It is strictly necessary for the cart to work, so it needs no consent.",
+          "When you save an engine, add one to a comparison or open a listing, your browser keeps three short lists in its local storage (em.saved, em.compare, em.recent): listing reference numbers and names only, nothing about you. They exist so that the Saved, Compare and Recently viewed features work, stay on your device, and are removed when you clear them or your browser data. Only the reference numbers are sent back to us, to show what those listings look like now.",
           "Card payments happen on the payment provider’s own page, under that provider’s cookie policy.",
         ],
       },

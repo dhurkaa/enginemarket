@@ -1372,6 +1372,23 @@
   }
 }
 
+/* --- Cart, checkout, order: identifiers and money in the data face ---------------------------------------- */
+.line__code,
+.line__price,
+.summary__total dd,
+.summary__lines dd,
+.form-done .ref,
+.bank dd,
+.order-steps__at {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "zero" 1;
+}
+.line__code {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
 /* --- Print: an engine page becomes a specification sheet -------------------------------------------------- */
 @media print {
   @page {

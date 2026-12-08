@@ -17,7 +17,10 @@ async function violations(page: Page) {
 const PAGES = [
   "/",
   "/engines",
+  "/engines?view=list",
   "/engines/b58b30b-bmw-em-0001",
+  "/saved",
+  "/compare?ids=em-0001,em-0003,em-0024",
   "/sourcing",
   "/workshops",
   "/standards",
