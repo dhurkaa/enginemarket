@@ -49,6 +49,47 @@ describe("configuration (audit 11, 12)", () => {
     expect(checkConfig({ NODE_ENV: "development" }).errors).toEqual([]);
   });
 
+  it("checks the shape of each variable and names the one that is wrong", () => {
+    const bad = checkConfig({
+      NODE_ENV: "development",
+      NEXT_PUBLIC_SITE_URL: "enginemarket.eu",
+      DATABASE_URL: "mysql://db",
+      DATABASE_POOL_MAX: "many",
+      TRUSTED_PROXY_HOPS: "9",
+      PAYMENTS_SANDBOX: "yes",
+      STRIPE_SECRET_KEY: "pk_test_123",
+      STRIPE_WEBHOOK_SECRET: "secret",
+      MAIL_TO: "sales",
+      JOBS_SECRET: "short",
+      APP_ENV: "prod",
+    }).errors.join(" | ");
+    for (const name of ["NEXT_PUBLIC_SITE_URL", "DATABASE_URL", "DATABASE_POOL_MAX", "TRUSTED_PROXY_HOPS", "PAYMENTS_SANDBOX", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "MAIL_TO", "JOBS_SECRET", "APP_ENV"]) {
+      expect(bad, name).toContain(name);
+    }
+  });
+
+  it("treats a blank value as not set, as .env.example leaves them", () => {
+    expect(checkConfig({ NODE_ENV: "development", SESSION_SECRET: "", DATABASE_URL: " ", PAYMENTS_SANDBOX: "", STRIPE_SECRET_KEY: "", TRUSTED_PROXY_HOPS: "" }).errors).toEqual([]);
+    expect(checkConfig({ ...prod, STRIPE_SECRET_KEY: "", PAYMENTS_SANDBOX: "" }).errors).toEqual([]);
+  });
+
+  it("accepts a complete production configuration", () => {
+    const full = {
+      ...prod,
+      DATABASE_URL: "postgresql://em:pw@db.internal:5432/enginemarket?sslmode=require",
+      DATABASE_POOL_MAX: "10",
+      TRUSTED_PROXY_HOPS: "2",
+      STRIPE_SECRET_KEY: "sk_live_abc123",
+      STRIPE_WEBHOOK_SECRET: "whsec_abc123",
+      PAYMENTS_LIVE: "true",
+      MAIL_TO: "sales@enginemarket.eu",
+      RESEND_API_KEY: "re_x",
+      JOBS_SECRET: "j".repeat(32),
+      ERROR_WEBHOOK_URL: "https://alerts.example/hook",
+    };
+    expect(checkConfig(full)).toMatchObject({ env: "production", errors: [], warnings: [] });
+  });
+
   it("requires two-factor sign-in in production unless switched off", () => {
     expect(mfaRequired({ NODE_ENV: "production" })).toBe(true);
     expect(mfaRequired({ NODE_ENV: "production", ADMIN_MFA_REQUIRED: "false" })).toBe(false);

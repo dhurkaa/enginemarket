@@ -3,6 +3,8 @@
 // APP_ENV names the deployment: production, staging, test or development. Unset, it follows NODE_ENV, so
 // `next start` without APP_ENV is treated as production and gets every production rule.
 
+import { z } from "zod";
+
 export type AppEnv = "production" | "staging" | "test" | "development";
 
 type Env = Record<string, string | undefined>;
@@ -53,48 +55,105 @@ export interface ConfigReport {
   warnings: string[];
 }
 
-/** Checks the environment against the rules for its deployment. Errors stop a production or staging server. */
+const flag = z.enum(["true", "false"], { message: 'must be "true" or "false"' });
+const wholeNumber = (min: number, max: number) =>
+  z
+    .string()
+    .regex(/^\d+$/, { message: `must be a whole number from ${min} to ${max}` })
+    .refine((v) => Number(v) >= min && Number(v) <= max, { message: `must be a whole number from ${min} to ${max}` });
+const url = (protocols: string[]) =>
+  z.string().refine(
+    (v) => {
+      try {
+        return protocols.includes(new URL(v).protocol);
+      } catch {
+        return false;
+      }
+    },
+    { message: `must be a full address starting with ${protocols.map((p) => `${p}//`).join(" or ")}` },
+  );
+
+/**
+ * The shape of every variable the application reads. Values are strings as the host supplies them; a blank
+ * value counts as not set. Rules that span several variables, or depend on the deployment, follow in
+ * `superRefine`.
+ */
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "production", "test"]).optional(),
+    APP_ENV: z.enum(["production", "staging", "test", "development"], { message: "must be production, staging, test or development" }).optional(),
+    NEXT_PUBLIC_SITE_URL: url(["http:", "https:"]).optional(),
+    NEXT_PUBLIC_NOINDEX: flag.optional(),
+    SESSION_SECRET: z.string().optional(),
+    DATABASE_URL: url(["postgres:", "postgresql:"]).optional(),
+    DATABASE_POOL_MAX: wholeNumber(1, 100).optional(),
+    DB_AUTO_MIGRATE: flag.optional(),
+    ALLOW_PGLITE: flag.optional(),
+    TRUSTED_PROXY_HOPS: wholeNumber(0, 5).optional(),
+    PAYMENTS_SANDBOX: flag.optional(),
+    PAYMENTS_LIVE: flag.optional(),
+    STRIPE_SECRET_KEY: z.string().regex(/^(sk|rk)_(test|live)_\S+$/, { message: "must be a Stripe secret key (sk_test_…, sk_live_…)" }).optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().regex(/^whsec_\S+$/, { message: "must be a Stripe webhook signing secret (whsec_…)" }).optional(),
+    MAIL_TO: z.string().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: "must be an email address" }).optional(),
+    SMTP_PORT: wholeNumber(1, 65535).optional(),
+    SMTP_SECURE: flag.optional(),
+    ERROR_WEBHOOK_URL: url(["https:", "http:"]).optional(),
+    JOBS_SECRET: z.string().min(24, { message: "must be at least 24 characters" }).optional(),
+    ADMIN_MFA_REQUIRED: flag.optional(),
+    RESERVATIONS_ENABLED: flag.optional(),
+    GRADES_CONFIRMED: flag.optional(),
+    BACKUP_KEEP: wholeNumber(1, 3650).optional(),
+    RETENTION_IP_DAYS: wholeNumber(1, 3650).optional(),
+    RETENTION_LEAD_MONTHS: wholeNumber(0, 600).optional(),
+  })
+  .superRefine((env, ctx) => {
+    const kind = appEnv(env);
+    const deployed = kind === "production" || kind === "staging";
+    const fail = (name: string, message: string) => ctx.addIssue({ code: "custom", path: [name], message });
+
+    const secret = env.SESSION_SECRET ?? "";
+    if (deployed && (secret.length < MIN_SECRET || secret === DEV_SECRET)) fail("SESSION_SECRET", `must be set to a random string of at least ${MIN_SECRET} characters (openssl rand -hex 32).`);
+
+    if (kind === "production") {
+      const site = env.NEXT_PUBLIC_SITE_URL ?? "";
+      if (!site) fail("NEXT_PUBLIC_SITE_URL", "must be set to the public https address.");
+      else if (!/^https:\/\//.test(site) || /localhost|127\.0\.0\.1/.test(site)) fail("NEXT_PUBLIC_SITE_URL", "must be an https address that customers can reach.");
+      if (env.PAYMENTS_SANDBOX === "true") fail("PAYMENTS_SANDBOX", "=true is not allowed in production: the sandbox marks orders paid without taking money.");
+    }
+
+    if (deployed && !env.DATABASE_URL && env.ALLOW_PGLITE !== "true") fail("DATABASE_URL", "must point at PostgreSQL (or set ALLOW_PGLITE=true for a single-server trial).");
+
+    if (env.STRIPE_SECRET_KEY && !env.STRIPE_WEBHOOK_SECRET) fail("STRIPE_WEBHOOK_SECRET", "is missing although STRIPE_SECRET_KEY is set: payments could be taken but never recorded.");
+    if (isLiveStripeKey(env.STRIPE_SECRET_KEY)) {
+      if (env.PAYMENTS_LIVE !== "true") fail("PAYMENTS_LIVE", 'is not "true" although a live Stripe key is configured. Live card payments stay off until it is set deliberately.');
+      if (!deployed) fail("STRIPE_SECRET_KEY", "is a live key: it must not be used outside production or staging.");
+    }
+  });
+
+/** Blank values are how a host or an .env file says "not set". */
+function present(env: Env): Record<string, string> {
+  return Object.fromEntries(Object.entries(env).filter((e): e is [string, string] => typeof e[1] === "string" && e[1].trim() !== ""));
+}
+
+/**
+ * Checks the environment against the schema and the rules for its deployment. Run once when a server
+ * starts (instrumentation.ts); errors stop a production or staging server.
+ */
 export function checkConfig(env: Env = process.env): ConfigReport {
-  const kind = appEnv(env);
-  const errors: string[] = [];
-  const warnings: string[] = [];
+  const vars = present(env);
+  const kind = appEnv(vars);
   const deployed = kind === "production" || kind === "staging";
+  const parsed = envSchema.safeParse(vars);
+  const errors = parsed.success ? [] : parsed.error.issues.map((i) => `${i.path.join(".") || "environment"} ${i.message}`);
 
-  const secret = env.SESSION_SECRET ?? "";
-  if (deployed && (secret.length < MIN_SECRET || secret === DEV_SECRET))
-    errors.push(`SESSION_SECRET must be set to a random string of at least ${MIN_SECRET} characters (openssl rand -hex 32).`);
-
-  const site = env.NEXT_PUBLIC_SITE_URL ?? "";
-  if (kind === "production") {
-    if (!site) errors.push("NEXT_PUBLIC_SITE_URL must be set to the public https address.");
-    else if (!/^https:\/\//.test(site) || /localhost|127\.0\.0\.1/.test(site)) errors.push("NEXT_PUBLIC_SITE_URL must be an https address that customers can reach.");
-  }
-
-  if (kind === "production" && env.PAYMENTS_SANDBOX === "true")
-    errors.push("PAYMENTS_SANDBOX=true is not allowed in production: the sandbox marks orders paid without taking money.");
-
-  if (!env.DATABASE_URL && deployed) {
-    if (env.ALLOW_PGLITE === "true") warnings.push("Running on the embedded PGlite database: one server only, no concurrent writers.");
-    else errors.push("DATABASE_URL must point at PostgreSQL (or set ALLOW_PGLITE=true for a single-server trial).");
-  }
-
-  if (env.STRIPE_SECRET_KEY && !env.STRIPE_WEBHOOK_SECRET)
-    errors.push("STRIPE_SECRET_KEY is set without STRIPE_WEBHOOK_SECRET: payments could be taken but never recorded.");
-  if (isLiveStripeKey(env.STRIPE_SECRET_KEY) && env.PAYMENTS_LIVE !== "true")
-    errors.push("A live Stripe key is configured but PAYMENTS_LIVE is not \"true\". Live card payments stay off until it is set deliberately.");
-  if (isLiveStripeKey(env.STRIPE_SECRET_KEY) && !deployed) errors.push("A live Stripe key must not be used outside production or staging.");
-  if (kind === "production" && env.STRIPE_SECRET_KEY && !isLiveStripeKey(env.STRIPE_SECRET_KEY))
-    warnings.push("Stripe is in test mode: card payments will not take real money.");
-
-  const hops = env.TRUSTED_PROXY_HOPS;
-  if (hops != null && hops.trim() !== "" && !(Number.isInteger(Number(hops)) && Number(hops) >= 0 && Number(hops) <= 5))
-    errors.push("TRUSTED_PROXY_HOPS must be a whole number from 0 to 5.");
-
+  const warnings: string[] = [];
+  if (deployed && !vars.DATABASE_URL && vars.ALLOW_PGLITE === "true") warnings.push("Running on the embedded PGlite database: one server only, no concurrent writers.");
+  if (kind === "production" && vars.STRIPE_SECRET_KEY && !isLiveStripeKey(vars.STRIPE_SECRET_KEY)) warnings.push("Stripe is in test mode: card payments will not take real money.");
   if (deployed) {
-    if (env.ADMIN_BOOTSTRAP_PASSWORD) warnings.push("ADMIN_BOOTSTRAP_PASSWORD is still set. Remove it once the first owner account exists.");
-    if (!env.RESEND_API_KEY && !env.SMTP_HOST) warnings.push("No mail provider: order and enquiry emails are only written to the log.");
-    if (!env.JOBS_SECRET || env.JOBS_SECRET.length < 24) warnings.push("JOBS_SECRET is not set (24+ characters): scheduled payment reconciliation and clean-up cannot run.");
-    if (env.ADMIN_MFA_REQUIRED === "false") warnings.push("ADMIN_MFA_REQUIRED=false: admins can sign in with a password alone.");
+    if (vars.ADMIN_BOOTSTRAP_PASSWORD) warnings.push("ADMIN_BOOTSTRAP_PASSWORD is still set. Remove it once the first owner account exists.");
+    if (!vars.RESEND_API_KEY && !vars.SMTP_HOST) warnings.push("No mail provider: order and enquiry emails are only written to the log.");
+    if (!vars.JOBS_SECRET) warnings.push("JOBS_SECRET is not set (24+ characters): scheduled payment reconciliation and clean-up cannot run.");
+    if (vars.ADMIN_MFA_REQUIRED === "false") warnings.push("ADMIN_MFA_REQUIRED=false: admins can sign in with a password alone.");
   }
 
   return { env: kind, errors, warnings };
