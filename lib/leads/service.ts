@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { site } from "@/config/site";
 import { getDb } from "@/lib/db";
 import { getEngineForAdmin } from "@/lib/inventory/repo";
@@ -7,6 +6,7 @@ import { lines, salesInbox, sendMail, type MailOutcome } from "@/lib/mailer";
 import { createReservation, newRef, ReservationConflict } from "@/lib/reservations";
 import { LEAD_KINDS, type LeadInput, type LeadKind } from "@/lib/validation";
 import { formatDateTime } from "@/lib/format";
+import { hashIp } from "@/lib/net";
 
 export const LEAD_STATUSES = ["new", "contacted", "quoted", "negotiating", "won", "lost", "spam"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
@@ -20,11 +20,6 @@ export type IntakeResult =
   | { ok: true; ref: string; duplicate: boolean; reservation: { ref: string; until: string } | null; reservationRefused: string | null }
   | { ok: false; reason: "spam" | "rate_limited" | "engine_missing" };
 
-const hashIp = (ip: string) =>
-  createHash("sha256")
-    .update(`${process.env.SESSION_SECRET ?? "em"}:${ip}`)
-    .digest("hex")
-    .slice(0, 32);
 
 const KIND_LABEL: Record<LeadKind, string> = {
   quote: "Quote request",

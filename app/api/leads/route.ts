@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { readBody, sameOrigin, serverError } from "@/lib/api";
+import { clientIpFrom } from "@/lib/net";
 import { intakeLead } from "@/lib/leads/service";
 import { leadSchemas, LEAD_KINDS } from "@/lib/validation";
 import { z } from "zod";
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
   try {
     const h = await headers();
     const result = await intakeLead(body.data, {
-      ip: (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "local").trim(),
+      ip: clientIpFrom(h),
       userAgent: h.get("user-agent") ?? "",
     });
     if (!result.ok) {

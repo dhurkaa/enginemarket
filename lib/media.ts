@@ -5,6 +5,8 @@ import { getDb } from "@/lib/db";
 
 export const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
 const ACCEPTED = new Set(["jpeg", "png", "webp", "heif", "avif"]);
+/** A small file can still decode to an enormous image ("decompression bomb"): refuse above 50 megapixels. */
+const MAX_PIXELS = 50_000_000;
 
 export class UploadError extends Error {}
 
@@ -14,12 +16,13 @@ export async function storeUpload(file: File): Promise<{ id: string; url: string
   const input = Buffer.from(await file.arrayBuffer());
   let meta: SharpMeta;
   try {
-    meta = await sharp(input).metadata();
+    meta = await sharp(input, { limitInputPixels: MAX_PIXELS }).metadata();
   } catch {
     throw new UploadError("The file is not a readable image.");
   }
   if (!meta.format || !ACCEPTED.has(meta.format)) throw new UploadError("Use a JPEG, PNG, WebP, HEIC or AVIF photograph.");
-  const out = await sharp(input)
+  if ((meta.width ?? 0) * (meta.height ?? 0) > MAX_PIXELS) throw new UploadError("The photo is larger than 50 megapixels.");
+  const out = await sharp(input, { limitInputPixels: MAX_PIXELS })
     .rotate()
     .resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
     .jpeg({ quality: 86, mozjpeg: true })

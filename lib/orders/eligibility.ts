@@ -4,6 +4,7 @@ import { getSettings, type Settings } from "@/lib/settings";
 import { cardProvider } from "@/lib/payments";
 import { verifiedPrice, isPublic } from "@/lib/inventory/rules";
 import type { Engine, PublicEngine } from "@/lib/inventory/types";
+import { safeDecode } from "@/lib/net";
 
 export const CART_COOKIE = "em_cart";
 export const CART_MAX = 10;
@@ -42,8 +43,9 @@ export async function readCartIds(): Promise<string[]> {
   return parseCart(raw);
 }
 
+/** The cart cookie is client-controlled: anything malformed is dropped, never thrown on. */
 export const parseCart = (raw: string) =>
-  [...new Set(decodeURIComponent(raw).split(",").map((s) => s.trim()))].filter((id) => /^em-\d{4,}$/.test(id)).slice(0, CART_MAX);
+  [...new Set(safeDecode(String(raw ?? "").slice(0, 2000)).split(",").map((s) => s.trim()))].filter((id) => /^em-\d{4,9}$/.test(id)).slice(0, CART_MAX);
 
 export async function orderability(e: PublicEngine): Promise<{ ok: boolean; reason: Unorderable | null; inCart: boolean }> {
   const s = await getSettings();

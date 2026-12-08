@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { sameOrigin } from "@/lib/api";
+import { readFields } from "@/lib/net";
 import { getPublicEngineById } from "@/lib/inventory/repo";
 import { getSettings } from "@/lib/settings";
 import { CART_COOKIE, CART_MAX, orderableNow, parseCart } from "@/lib/orders/eligibility";
@@ -10,7 +11,8 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "origin" }, { status: 403 });
   const isJson = (req.headers.get("content-type") ?? "").includes("application/json");
-  const body = isJson ? ((await req.json().catch(() => ({}))) as Record<string, string>) : Object.fromEntries((await req.formData()).entries());
+  const body = await readFields(req, 4 * 1024).catch(() => null);
+  if (!body) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const action = String(body.action ?? "");
   const id = String(body.engineId ?? "");
   const jar = await cookies();
@@ -36,6 +38,6 @@ export async function POST(req: Request) {
   const res = isJson
     ? NextResponse.json({ ids, count: ids.length, error }, { status: error ? 409 : 200 })
     : NextResponse.redirect(new URL(error ? `/cart?error=${error}` : "/cart", req.url), 303);
-  res.cookies.set(CART_COOKIE, ids.join(","), { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 30, httpOnly: false, secure: process.env.NODE_ENV === "production" && req.url.startsWith("https:") });
+  res.cookies.set(CART_COOKIE, ids.join(","), { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 30, httpOnly: false, secure: req.url.startsWith("https:") });
   return res;
 }

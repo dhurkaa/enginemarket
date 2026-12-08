@@ -27,6 +27,9 @@ export default defineConfig({
     timeout: 300_000,
     reuseExistingServer: !process.env.CI,
     env: {
+      // `next start` runs with NODE_ENV=production; APP_ENV=test applies the test rules (sandbox allowed,
+      // PGlite allowed, two-factor sign-in optional) instead of the production ones.
+      APP_ENV: "test",
       PGLITE_DIR: "memory://",
       NEXT_TELEMETRY_DISABLED: "1",
       PAYMENTS_SANDBOX: "true",

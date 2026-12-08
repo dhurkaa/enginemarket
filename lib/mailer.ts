@@ -1,5 +1,8 @@
 import "server-only";
 
+import { isDeployedEnv } from "@/lib/env";
+import { log } from "@/lib/log";
+
 export interface Mail {
   to: string;
   subject: string;
@@ -49,12 +52,15 @@ export async function sendMail(mail: Mail): Promise<MailOutcome> {
     if (mode === "resend") await viaResend(mail);
     else if (mode === "smtp") await viaSmtp(mail);
     else {
-      console.info(`\n[mail:console] NOT SENT (no mail provider configured)\n[mail:console] to ${mail.to}\n[mail:console] ${mail.subject}\n${mail.text}\n`);
+      // On a development machine the whole mail is printed so it can be read; where customers are, only the
+      // recipient's domain and the subject, because mail bodies hold order links, addresses and bank details.
+      if (isDeployedEnv()) log.warn("mail not sent: no mail provider configured", { toDomain: mail.to.split("@")[1] ?? "", subject: mail.subject });
+      else console.info(`\n[mail:console] NOT SENT (no mail provider configured)\n[mail:console] to ${mail.to}\n[mail:console] ${mail.subject}\n${mail.text}\n`);
       return { mode, delivered: false, at };
     }
     return { mode, delivered: true, at };
   } catch (err) {
-    console.error("[mail]", err);
+    log.error("mail failed", err, { toDomain: mail.to.split("@")[1] ?? "", subject: mail.subject });
     return { mode, delivered: false, error: (err as Error).message.slice(0, 300), at };
   }
 }

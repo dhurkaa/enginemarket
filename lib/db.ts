@@ -1,5 +1,6 @@
 import "server-only";
 import { createDb, migrate, seed } from "@/db/runtime.mjs";
+import { log } from "@/lib/log";
 
 export type Row = Record<string, unknown>;
 export interface Queryable {
@@ -44,6 +45,6 @@ export async function audit(actor: string, action: string, entity: string, entit
       JSON.stringify(data),
     ]);
   } catch (err) {
-    console.error("[audit]", err);
+    log.error("audit entry could not be written", err, { action, entity });
   }
 }
