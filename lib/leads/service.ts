@@ -1,0 +1,286 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { site } from "@/config/site";
+import { getDb } from "@/lib/db";
+import { getEngineForAdmin } from "@/lib/inventory/repo";
+import { lines, salesInbox, sendMail, type MailOutcome } from "@/lib/mailer";
+import { createReservation, newRef, ReservationConflict } from "@/lib/reservations";
+import { LEAD_KINDS, type LeadInput, type LeadKind } from "@/lib/validation";
+import { formatDateTime } from "@/lib/format";
+
+export const LEAD_STATUSES = ["new", "contacted", "quoted", "negotiating", "won", "lost", "spam"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+export interface RequestMeta {
+  ip: string;
+  userAgent: string;
+}
+
+export type IntakeResult =
+  | { ok: true; ref: string; duplicate: boolean; reservation: { ref: string; until: string } | null; reservationRefused: string | null }
+  | { ok: false; reason: "spam" | "rate_limited" | "engine_missing" };
+
+const hashIp = (ip: string) =>
+  createHash("sha256")
+    .update(`${process.env.SESSION_SECRET ?? "em"}:${ip}`)
+    .digest("hex")
+    .slice(0, 32);
+
+const KIND_LABEL: Record<LeadKind, string> = {
+  quote: "Quote request",
+  question: "Question",
+  compatibility: "Compatibility check",
+  sourcing: "Engine sourcing request",
+  trade: "Trade account application",
+  contact: "Contact message",
+  delivery: "Delivery quote request",
+  reservation: "Reservation",
+};
+
+const TOPIC_LABEL: Record<string, string> = {
+  quote: "Quote request",
+  sourcing: "Engine sourcing request",
+  fitment: "Fitment check",
+  trade: "Trade account enquiry",
+  delivery: "Delivery enquiry",
+  condition: "Condition enquiry",
+};
+const labelOf = (input: LeadInput) => (input.kind === "contact" && TOPIC_LABEL[input.topic]) || KIND_LABEL[input.kind];
+
+export async function intakeLead(input: LeadInput, meta: RequestMeta): Promise<IntakeResult> {
+  if (!LEAD_KINDS.includes(input.kind)) return { ok: false, reason: "spam" };
+  if (input.website) return { ok: false, reason: "spam" };
+  if (input.startedAt && Date.now() - input.startedAt < site.leads.minFillMs) return { ok: false, reason: "spam" };
+
+  const db = await getDb();
+  const ipHash = hashIp(meta.ip);
+  const { max, windowMinutes } = site.leads.rateLimit;
+  const recent = await db.query<{ n: number }>(
+    "select count(*)::int as n from leads where ip_hash = $1 and created_at > now() - make_interval(mins => $2)",
+    [ipHash, windowMinutes],
+  );
+  if (recent.rows[0].n >= max) return { ok: false, reason: "rate_limited" };
+
+  const engineId = "engineId" in input && input.engineId ? input.engineId : null;
+  const engine = engineId ? await getEngineForAdmin(engineId) : null;
+  if (engineId && (!engine || engine.publication !== "published")) return { ok: false, reason: "engine_missing" };
+
+  const dupe = await db.query<{ ref: string }>(
+    `select ref from leads where lower(email) = lower($1) and kind = $2 and coalesce(engine_id, '') = coalesce($3, '')
+       and created_at > now() - make_interval(mins => $4) order by created_at desc limit 1`,
+    [input.email, input.kind, engineId, site.leads.duplicateWindowMinutes],
+  );
+  if (dupe.rows.length) return { ok: true, ref: dupe.rows[0].ref, duplicate: true, reservation: null, reservationRefused: null };
+
+  const ref = newRef("Q");
+  const url = engine ? `${site.url}/engines/${engine.slug}` : null;
+  const vehicle =
+    "vehicle" in input && input.vehicle
+      ? input.vehicle
+      : input.kind === "compatibility"
+        ? [input.make, input.model, input.year].filter(Boolean).join(" ")
+        : null;
+  const details: Record<string, unknown> = {};
+  for (const k of ["topic", "volume", "businessType", "partType", "engineCode", "destination", "tailLift", "make", "model", "year"] as const) {
+    if (k in input && (input as Record<string, unknown>)[k]) details[k] = (input as Record<string, unknown>)[k];
+  }
+
+  const inserted = await db.query<{ id: string }>(
+    `insert into leads (ref, kind, customer_type, name, email, phone, country, company, vat_id, engine_id, engine_code, engine_url,
+        vin, vehicle, message, details, consent_at, ip_hash, user_agent)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16, now(), $17, $18) returning id`,
+    [
+      ref,
+      input.kind,
+      "customerType" in input ? input.customerType : input.kind === "trade" ? "business" : null,
+      input.name,
+      input.email,
+      ("phone" in input && input.phone) || null,
+      ("country" in input && input.country) || null,
+      ("company" in input && input.company) || null,
+      ("vatId" in input && input.vatId) || null,
+      engineId,
+      engine?.code ?? null,
+      url,
+      ("vin" in input && input.vin) || null,
+      vehicle,
+      input.message || null,
+      JSON.stringify(details),
+      ipHash,
+      meta.userAgent.slice(0, 300),
+    ],
+  );
+  const leadId = inserted.rows[0].id;
+
+  let reservation: { ref: string; until: string } | null = null;
+  let reservationRefused: string | null = null;
+  if (input.kind === "quote" && input.reserve && engine) {
+    try {
+      reservation = await createReservation(engine.id, leadId);
+    } catch (err) {
+      if (err instanceof ReservationConflict) reservationRefused = err.reason;
+      else throw err;
+    }
+  }
+
+  const engineLine = engine ? `${engine.manufacturer} ${engine.code}${engine.family ? ` (${engine.family})` : ""}, ${engine.id}` : undefined;
+  const business = await sendMail({
+    to: salesInbox(),
+    replyTo: input.email,
+    subject: `[${ref}] ${labelOf(input)}${engine ? `: ${engine.manufacturer} ${engine.code}` : ""} from ${input.name}`,
+    text: lines({
+      Reference: ref,
+      Type: labelOf(input),
+      Engine: engineLine,
+      "Listing URL": url,
+      Reservation: reservation ? `${reservation.ref}, held until ${formatDateTime(reservation.until)}` : undefined,
+      Name: input.name,
+      Email: input.email,
+      Phone: "phone" in input ? input.phone : undefined,
+      Country: "country" in input ? input.country : undefined,
+      "Customer type": "customerType" in input ? input.customerType : undefined,
+      Company: "company" in input ? input.company : undefined,
+      "VAT ID": "vatId" in input ? input.vatId : undefined,
+      VIN: "vin" in input ? input.vin : undefined,
+      Vehicle: vehicle,
+      ...Object.fromEntries(Object.entries(details).map(([k, v]) => [k, String(v)])),
+      Message: input.message,
+      Admin: `${site.url}/admin/leads/${leadId}`,
+    }),
+  });
+  const customer = await sendMail({
+    to: input.email,
+    subject: `${site.name}: we received your ${labelOf(input).toLowerCase()} (${ref})`,
+    text: [
+      `Hello ${input.name},`,
+      "",
+      `Thank you. We have your ${labelOf(input).toLowerCase()}${engine ? ` for ${engine.manufacturer} ${engine.code}` : ""}. Your reference is ${ref}.`,
+      reservation ? `The listing is held for you until ${formatDateTime(reservation.until)} (hold ${reservation.ref}).` : "",
+      "A member of our team will reply by email. Availability, price and fitment are confirmed in writing before anything is ordered.",
+      "",
+      `${site.name} · ${site.url}`,
+    ]
+      .filter((l) => l !== "")
+      .join("\n"),
+  });
+  const notify: Record<string, MailOutcome> = { business, customer };
+  await db.query("update leads set notify = $2 where id = $1", [leadId, JSON.stringify(notify)]);
+
+  return { ok: true, ref, duplicate: false, reservation, reservationRefused };
+}
+
+export interface LeadRow {
+  id: string;
+  ref: string;
+  kind: LeadKind;
+  status: LeadStatus;
+  customerType: string | null;
+  name: string;
+  email: string;
+  phone: string | null;
+  country: string | null;
+  company: string | null;
+  vatId: string | null;
+  engineId: string | null;
+  engineCode: string | null;
+  engineUrl: string | null;
+  vin: string | null;
+  vehicle: string | null;
+  message: string | null;
+  details: Record<string, unknown>;
+  notify: Record<string, MailOutcome>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+const toLead = (r: Record<string, unknown>): LeadRow => ({
+  id: String(r.id),
+  ref: String(r.ref),
+  kind: r.kind as LeadKind,
+  status: r.status as LeadStatus,
+  customerType: (r.customer_type as string) ?? null,
+  name: String(r.name),
+  email: String(r.email),
+  phone: (r.phone as string) ?? null,
+  country: (r.country as string) ?? null,
+  company: (r.company as string) ?? null,
+  vatId: (r.vat_id as string) ?? null,
+  engineId: (r.engine_id as string) ?? null,
+  engineCode: (r.engine_code as string) ?? null,
+  engineUrl: (r.engine_url as string) ?? null,
+  vin: (r.vin as string) ?? null,
+  vehicle: (r.vehicle as string) ?? null,
+  message: (r.message as string) ?? null,
+  details: (typeof r.details === "string" ? JSON.parse(r.details) : r.details) as Record<string, unknown>,
+  notify: (typeof r.notify === "string" ? JSON.parse(r.notify) : r.notify) as Record<string, MailOutcome>,
+  createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+  updatedAt: r.updated_at instanceof Date ? r.updated_at.toISOString() : String(r.updated_at),
+});
+
+export async function listLeads(f: { status?: string; kind?: string; q?: string; page?: number } = {}) {
+  const db = await getDb();
+  const params: unknown[] = [];
+  const where = ["true"];
+  if (f.status && (LEAD_STATUSES as readonly string[]).includes(f.status)) {
+    params.push(f.status);
+    where.push(`status = $${params.length}`);
+  } else where.push("status <> 'spam'");
+  if (f.kind) {
+    params.push(f.kind);
+    where.push(`kind = $${params.length}`);
+  }
+  if (f.q) {
+    params.push(`%${f.q.toLowerCase()}%`);
+    where.push(`(lower(name) like $${params.length} or lower(email) like $${params.length} or lower(ref) like $${params.length} or lower(coalesce(engine_code,'')) like $${params.length})`);
+  }
+  const size = 50;
+  const page = Math.max(1, f.page ?? 1);
+  const total = (await db.query<{ n: number }>(`select count(*)::int as n from leads where ${where.join(" and ")}`, params)).rows[0].n;
+  params.push(size, (page - 1) * size);
+  const { rows } = await db.query(`select * from leads where ${where.join(" and ")} order by created_at desc limit $${params.length - 1} offset $${params.length}`, params);
+  return { items: rows.map(toLead), total, page, pages: Math.max(1, Math.ceil(total / size)) };
+}
+
+export async function leadCounts(): Promise<Record<string, number>> {
+  const db = await getDb();
+  const { rows } = await db.query<{ status: string; n: number }>("select status, count(*)::int as n from leads group by status");
+  return Object.fromEntries(rows.map((r) => [r.status, r.n]));
+}
+
+export async function getLead(id: string) {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const db = await getDb();
+  const { rows } = await db.query("select * from leads where id = $1", [id]);
+  if (!rows.length) return null;
+  const [notes, events, holds] = await Promise.all([
+    db.query<{ id: number; author: string; body: string; created_at: Date | string }>("select * from lead_notes where lead_id = $1 order by created_at desc", [id]),
+    db.query<{ id: number; actor: string; from_status: string | null; to_status: string; created_at: Date | string }>(
+      "select * from lead_events where lead_id = $1 order by created_at desc",
+      [id],
+    ),
+    db.query<{ ref: string; ends_at: Date | string; status: string }>("select ref, ends_at, status from reservations where lead_id = $1", [id]),
+  ]);
+  const t = (v: Date | string) => (v instanceof Date ? v.toISOString() : String(v));
+  return {
+    lead: toLead(rows[0]),
+    notes: notes.rows.map((n) => ({ id: n.id, author: n.author, body: n.body, createdAt: t(n.created_at) })),
+    events: events.rows.map((e) => ({ id: e.id, actor: e.actor, from: e.from_status, to: e.to_status, createdAt: t(e.created_at) })),
+    holds: holds.rows.map((h) => ({ ref: h.ref, until: t(h.ends_at), status: h.status })),
+  };
+}
+
+export async function setLeadStatus(id: string, status: LeadStatus, actor: string) {
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    const prev = await tx.query<{ status: string }>("select status from leads where id = $1 for update", [id]);
+    if (!prev.rows.length || prev.rows[0].status === status) return;
+    await tx.query("update leads set status = $2, updated_at = now() where id = $1", [id, status]);
+    await tx.query("insert into lead_events (lead_id, actor, from_status, to_status) values ($1,$2,$3,$4)", [id, actor, prev.rows[0].status, status]);
+  });
+}
+
+export async function addLeadNote(id: string, author: string, body: string) {
+  const db = await getDb();
+  await db.query("insert into lead_notes (lead_id, author, body) values ($1,$2,$3)", [id, author, body]);
+  await db.query("update leads set updated_at = now() where id = $1", [id]);
+}

@@ -1,0 +1,1686 @@
+{
+ "generatedAt": "2026-12-01T10:20:47.395Z",
+ "listings": {
+  "em-0001": [
+   {
+    "url": "/engines/em-0001/01.jpg",
+    "alt": "BMW B58B30B engine from the exhaust side, hanging on lifting chains, turbocharger and manifold in view",
+    "role": "view",
+    "original": "media/originals/b58b30b/07.15.23 (1).jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (1).jpeg",
+    "sha256": "5899bce97e0a0533b64f6d864126c9528ed7faa9bf39e39482144e6efa368357",
+    "width": 1549,
+    "height": 1186,
+    "bytes": 311568
+   },
+   {
+    "url": "/engines/em-0001/02.jpg",
+    "alt": "BMW B58B30B engine from the gearbox end with the flywheel fitted",
+    "role": "view",
+    "original": "media/originals/b58b30b/07.15.21.jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.21.jpeg",
+    "sha256": "ffa0cd0d1e74cc364b33f374c4b1ee43daefdc24e52bc8f9db0682efcdef59b0",
+    "width": 998,
+    "height": 787,
+    "bytes": 129760
+   },
+   {
+    "url": "/engines/em-0001/03.jpg",
+    "alt": "BMW B58B30B engine from the front exhaust side, turbocharger and crankshaft pulley",
+    "role": "view",
+    "original": "media/originals/b58b30b/07.15.23 (4).jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (4).jpeg",
+    "sha256": "48195e8a08a0158d1c3148a6e8cb21a8a0d0fa39f75f41316b25d3a029d95d8d",
+    "width": 1479,
+    "height": 1197,
+    "bytes": 249622
+   },
+   {
+    "url": "/engines/em-0001/04.jpg",
+    "alt": "BMW B58B30B engine from the front intake side, throttle body and belt drive",
+    "role": "view",
+    "original": "media/originals/b58b30b/07.15.23 (8).jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (8).jpeg",
+    "sha256": "e57dc632bfdea19eba9428dd3a0043e71f6ef12b9cc7581359a60d7cdd1aff54",
+    "width": 946,
+    "height": 831,
+    "bytes": 135093
+   },
+   {
+    "url": "/engines/em-0001/05.jpg",
+    "alt": "BMW B58B30B engine, full intake side with intake manifold and oil filter housing",
+    "role": "view",
+    "original": "media/originals/b58b30b/07.15.23 (7).jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (7).jpeg",
+    "sha256": "21129351e7ea67880676e6f19fbc1a6493b4d26de74089a0099fcd97a3ab64ec",
+    "width": 1365,
+    "height": 1190,
+    "bytes": 280621
+   },
+   {
+    "url": "/engines/em-0001/06.jpg",
+    "alt": "BMW B58B30B engine from the rear intake side, flywheel and intake manifold",
+    "role": "view",
+    "original": "media/originals/b58b30b/07.15.23 (2).jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (2).jpeg",
+    "sha256": "97089965b77b47ac6838c5253653df25cfcbea1be9a699ca354526fc6fb100c8",
+    "width": 986,
+    "height": 795,
+    "bytes": 132056
+   },
+   {
+    "url": "/engines/em-0001/07.jpg",
+    "alt": "BMW B58B30B engine from the front, crankshaft pulley and wiring loom",
+    "role": "view",
+    "original": "media/originals/b58b30b/07.15.23 (10).jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (10).jpeg",
+    "sha256": "310c4aeefff0c7e0b89a7ae25baa69fce78e5790a432992b2bb58a82339d1352",
+    "width": 978,
+    "height": 805,
+    "bytes": 126692
+   },
+   {
+    "url": "/engines/em-0001/08.jpg",
+    "alt": "Compressor wheel of the B58B30B turbocharger, seen through the inlet",
+    "role": "view",
+    "original": "media/originals/b58b30b/07.15.23 (11).jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (11).jpeg",
+    "sha256": "f2f6c3af670b9f177b59a3ca86acd89a12911e80adbb0bede5f98d542f2af0f9",
+    "width": 1024,
+    "height": 768,
+    "bytes": 98058
+   },
+   {
+    "url": "/engines/em-0001/09.jpg",
+    "alt": "Turbine side of the B58B30B turbocharger with the wastegate flap",
+    "role": "view",
+    "original": "media/originals/b58b30b/07.15.23 (12).jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (12).jpeg",
+    "sha256": "37472e2dfee203d26f9f8fc1017815e7cfc05c785c99b1ea0ef71baa4976b9c8",
+    "width": 1024,
+    "height": 768,
+    "bytes": 177025
+   },
+   {
+    "url": "/engines/em-0001/10.jpg",
+    "alt": "Engine code B58B30B stamped on the cylinder block",
+    "role": "identification",
+    "original": "media/originals/b58b30b/07.15.23 (9).jpg",
+    "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (9).jpeg",
+    "sha256": "3699b0e5105087b117169fcb1167fd3f752a7e33b03b76873638d39074901008",
+    "width": 1024,
+    "height": 768,
+    "bytes": 173766
+   }
+  ],
+  "em-0002": [
+   {
+    "url": "/engines/em-0002/01.jpg",
+    "alt": "Bare aluminium six-cylinder cylinder head on a white background, camshaft bearing caps in view",
+    "role": "view",
+    "original": "media/originals/b58b30a/06.54.43 (1).jpg",
+    "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (1).jpeg",
+    "sha256": "d58c8e14ab15a866964bc4af5e00f027a45a09aa3bc46d17c5a892ed0fc61ae3",
+    "width": 1024,
+    "height": 768,
+    "bytes": 83193
+   },
+   {
+    "url": "/engines/em-0002/02.jpg",
+    "alt": "Six-cylinder cylinder head from the side, all six ports visible",
+    "role": "view",
+    "original": "media/originals/b58b30a/06.54.43 (3).jpg",
+    "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (3).jpeg",
+    "sha256": "d54be97f07af8d9d9910fc1a7cef3c9993b1054d00b18c32eeb183e058c03833",
+    "width": 1024,
+    "height": 768,
+    "bytes": 79149
+   },
+   {
+    "url": "/engines/em-0002/03.jpg",
+    "alt": "Six-cylinder cylinder head from the timing end",
+    "role": "view",
+    "original": "media/originals/b58b30a/06.54.42.jpg",
+    "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.42.jpeg",
+    "sha256": "3cda04a2ca8ba6abb0f56385fba947146f384b951152ba054aefd24ee263a37c",
+    "width": 1024,
+    "height": 768,
+    "bytes": 64050
+   },
+   {
+    "url": "/engines/em-0002/04.jpg",
+    "alt": "Cylinder head from above, valve train and bearing caps",
+    "role": "view",
+    "original": "media/originals/b58b30a/06.54.43 (6).jpg",
+    "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (6).jpeg",
+    "sha256": "73a1dbf786354aa38c3e091cf9e0f356279228a409e9b09007b1bc706e16c79c",
+    "width": 768,
+    "height": 1024,
+    "bytes": 116293
+   },
+   {
+    "url": "/engines/em-0002/05.jpg",
+    "alt": "Cylinder head from above at an angle, timing end in the foreground",
+    "role": "view",
+    "original": "media/originals/b58b30a/06.54.43.jpg",
+    "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43.jpeg",
+    "sha256": "17f69cf00827380676e9db80edc9905c0f6f32bfc75a48d94e6113268e614542",
+    "width": 768,
+    "height": 1024,
+    "bytes": 90476
+   },
+   {
+    "url": "/engines/em-0002/06.jpg",
+    "alt": "Cylinder head from the exhaust side, combustion face visible",
+    "role": "view",
+    "original": "media/originals/b58b30a/f.jpg",
+    "source": "B58B30A/f.jpeg",
+    "sha256": "9907ff9ddbb4697275304fd7d4a895fdb76ea9b1c12cb3db1691437c59490fa7",
+    "width": 1024,
+    "height": 768,
+    "bytes": 76787
+   },
+   {
+    "url": "/engines/em-0002/07.jpg",
+    "alt": "Casting number on the cylinder head, close up",
+    "role": "identification",
+    "original": "media/originals/b58b30a/06.54.43 (5).jpg",
+    "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.54.43 (5).jpeg",
+    "sha256": "1837f4cdac009109595cabb365f4938c8e0e4140ca0e71285c9007b00c589a84",
+    "width": 1024,
+    "height": 768,
+    "bytes": 108656
+   },
+   {
+    "url": "/engines/em-0002/08.jpg",
+    "alt": "Four cylinder heads on a steel workbench, combustion faces up",
+    "role": "view",
+    "original": "media/originals/b58b30a/07.01.1.jpg",
+    "source": "B58B30A/WhatsApp Image 2026-11-17 at 07.01.1.jpeg",
+    "sha256": "8b3d420ff2135e37908b77add3cea4c300d76e73244426d47a58c72903fd0a04",
+    "width": 1182,
+    "height": 665,
+    "bytes": 153039
+   },
+   {
+    "url": "/engines/em-0002/09.jpg",
+    "alt": "Six-cylinder crankshaft lying on a workbench",
+    "role": "view",
+    "original": "media/originals/b58b30a/07.02.0.jpg",
+    "source": "B58B30A/WhatsApp Image 2026-11-17 at 07.02.0.jpeg",
+    "sha256": "8028b1aff85687444305e8e7f2a2acd873589f6543cc010fd9112e70849c3d62",
+    "width": 1106,
+    "height": 711,
+    "bytes": 85808
+   },
+   {
+    "url": "/engines/em-0002/10.jpg",
+    "alt": "Crankshaft webs and main journals, close up",
+    "role": "view",
+    "original": "media/originals/b58b30a/06.55.4.jpg",
+    "source": "B58B30A/WhatsApp Image 2026-11-17 at 06.55.4.jpeg",
+    "sha256": "d88734b68c965c5faef2e68fd6ffe761f35fa9b52e1c87d9a7deb851731eb589",
+    "width": 1024,
+    "height": 768,
+    "bytes": 99687
+   }
+  ],
+  "em-0003": [
+   {
+    "url": "/engines/em-0003/01.jpg",
+    "alt": "Mercedes-AMG M139 engine on a white background, both intercoolers marked 13",
+    "role": "view",
+    "original": "media/originals/139580/07.05.49.jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49.jpeg",
+    "sha256": "c4368d8c390c10d3062d53f1c7ac0aa72ad1b08d955e0f7be960f02279d1b996",
+    "width": 1024,
+    "height": 768,
+    "bytes": 124480
+   },
+   {
+    "url": "/engines/em-0003/02.jpg",
+    "alt": "Mercedes-AMG M139 engine from above, intercoolers and turbocharger pipework",
+    "role": "view",
+    "original": "media/originals/139580/07.05.49 (2).jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (2).jpeg",
+    "sha256": "539378bab804bca59997ca0129fc61e1f77511b49bbfaf6e74edb28c0e6ff21b",
+    "width": 1024,
+    "height": 768,
+    "bytes": 142761
+   },
+   {
+    "url": "/engines/em-0003/03.jpg",
+    "alt": "Mercedes-AMG M139 engine, intercooler labels in view",
+    "role": "view",
+    "original": "media/originals/139580/07.05.49 (3).jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (3).jpeg",
+    "sha256": "76e0861d7049566c55203868bcb58133c5c487ac019c81d53161998dabae9a34",
+    "width": 1024,
+    "height": 768,
+    "bytes": 142234
+   },
+   {
+    "url": "/engines/em-0003/04.jpg",
+    "alt": "Mercedes-AMG M139 engine from the intake side at an angle",
+    "role": "view",
+    "original": "media/originals/139580/07.05.49 (4).jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (4).jpeg",
+    "sha256": "70558b4f9a155f9b4b942817ad83d584c3e5f158fc904c6b73b57fef49e13b7e",
+    "width": 1024,
+    "height": 768,
+    "bytes": 114308
+   },
+   {
+    "url": "/engines/em-0003/05.jpg",
+    "alt": "Mercedes-AMG M139 engine from the intake side, wiring loom fitted",
+    "role": "view",
+    "original": "media/originals/139580/07.05.49 (6).jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (6).jpeg",
+    "sha256": "7465b92aad89b487a62e8adb9a416f65a8778888fd3844ce034e17dd3a844bc7",
+    "width": 1024,
+    "height": 768,
+    "bytes": 162211
+   },
+   {
+    "url": "/engines/em-0003/06.jpg",
+    "alt": "Mercedes-AMG M139 engine from the front, belt drive and alternator",
+    "role": "view",
+    "original": "media/originals/139580/07.05.49 (7).jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (7).jpeg",
+    "sha256": "c9c08954066924a393886837160b60f20fd4487c87385460b824f12b2e0ded23",
+    "width": 1024,
+    "height": 768,
+    "bytes": 144378
+   },
+   {
+    "url": "/engines/em-0003/07.jpg",
+    "alt": "Mercedes-AMG M139 engine from the front, alternator and air-conditioning compressor",
+    "role": "view",
+    "original": "media/originals/139580/07.05.49 (5).jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (5).jpeg",
+    "sha256": "e0ba81d527af158e534dca724bd18dd43427d1d439ecd86ee5f6daacfe0d8d05",
+    "width": 1024,
+    "height": 768,
+    "bytes": 144018
+   },
+   {
+    "url": "/engines/em-0003/08.jpg",
+    "alt": "Mercedes-AMG M139 engine from the turbocharger side",
+    "role": "view",
+    "original": "media/originals/139580/07.05.49 (1).jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.05.49 (1).jpeg",
+    "sha256": "b0646c9eec85640e7b47bdbc03cbad1073af4c76f6dcd21f9d153535c77298c8",
+    "width": 1024,
+    "height": 768,
+    "bytes": 139922
+   },
+   {
+    "url": "/engines/em-0003/09.jpg",
+    "alt": "Mercedes-AMG M139 engine from the turbocharger side, second view",
+    "role": "view",
+    "original": "media/originals/139580/07.06.12.jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.06.12.jpeg",
+    "sha256": "fd49318d73dfa10a3b3d871a003d6b92223b0654dbcdd187c3ccc20f0fd22a07",
+    "width": 1024,
+    "height": 768,
+    "bytes": 116276
+   },
+   {
+    "url": "/engines/em-0003/10.jpg",
+    "alt": "Mercedes-AMG M139 engine from the intercooler side",
+    "role": "view",
+    "original": "media/originals/139580/u.jpg",
+    "source": "139580 new c43 gt43 sl43/u.jpeg",
+    "sha256": "2cfd8b9cc5af463ae9ebb71eae4b69ad015afe1716b465f22eac8060a13d0c37",
+    "width": 1024,
+    "height": 768,
+    "bytes": 104789
+   }
+  ],
+  "em-0004": [
+   {
+    "url": "/engines/em-0004/01.jpg",
+    "alt": "Mercedes-Benz M256 engine on lifting straps, intake side",
+    "role": "view",
+    "original": "media/originals/256930/07.07.39 (2).jpg",
+    "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39 (2).jpeg",
+    "sha256": "46966236c5c104e68c0509e45e25574f95d1a7c053e692e0d082de31981713a6",
+    "width": 1024,
+    "height": 768,
+    "bytes": 101861
+   },
+   {
+    "url": "/engines/em-0004/02.jpg",
+    "alt": "Mercedes-Benz M256 engine from the exhaust side, turbocharger in view",
+    "role": "view",
+    "original": "media/originals/256930/07.07.39 (1).jpg",
+    "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39 (1).jpeg",
+    "sha256": "debeb765ba3181137f27734370b425039e8e09def883d3857500c191dba1709c",
+    "width": 1024,
+    "height": 768,
+    "bytes": 87567
+   },
+   {
+    "url": "/engines/em-0004/03.jpg",
+    "alt": "Mercedes-Benz M256 engine from the gearbox end",
+    "role": "view",
+    "original": "media/originals/256930/07.07.39 (3).jpg",
+    "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39 (3).jpeg",
+    "sha256": "8777ef045fd83f9be801ba445a848b4e4a8768cf6aa355f18b5d334312b3a55d",
+    "width": 1024,
+    "height": 768,
+    "bytes": 73434
+   },
+   {
+    "url": "/engines/em-0004/04.jpg",
+    "alt": "Mercedes-Benz M256 engine from above, front end down",
+    "role": "view",
+    "original": "media/originals/256930/07.07.39.jpg",
+    "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39.jpeg",
+    "sha256": "a89ca3b88b2f1f99d2ddcce25f9f5f59fb917c45f84eb88f20382585a5b6bacf",
+    "width": 768,
+    "height": 1024,
+    "bytes": 143728
+   },
+   {
+    "url": "/engines/em-0004/05.jpg",
+    "alt": "Factory label on the engine reading A 256 010 08 03 and engine type 256930",
+    "role": "identification",
+    "original": "media/originals/256930/07.07.39 (4).jpg",
+    "source": "256930/WhatsApp Image 2026-11-17 at 07.07.39 (4).jpeg",
+    "sha256": "a9028787e603651498bcb64670f3c8a73ec4d15cd228dd2283df14d8899730b2",
+    "width": 1024,
+    "height": 768,
+    "bytes": 148156
+   }
+  ],
+  "em-0005": [
+   {
+    "url": "/engines/em-0005/01.jpg",
+    "alt": "Mercedes-Benz OM654 diesel engine from the front, belt drive and oil sump",
+    "role": "view",
+    "original": "media/originals/654920/07.05.09 (2).jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.09 (2).jpeg",
+    "sha256": "6490d0f60cd76ffc6586091b8b3df2261b31e7f95327770fd7ba0c98593c80eb",
+    "width": 768,
+    "height": 1024,
+    "bytes": 142033
+   },
+   {
+    "url": "/engines/em-0005/02.jpg",
+    "alt": "Mercedes-Benz OM654 engine from the turbocharger side",
+    "role": "view",
+    "original": "media/originals/654920/07.05.09 (1).jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.09 (1).jpeg",
+    "sha256": "066b525c601fe2153a128007eaa181f4684bc9672a7d49f96dc299d22f23f4e5",
+    "width": 768,
+    "height": 1024,
+    "bytes": 149533
+   },
+   {
+    "url": "/engines/em-0005/03.jpg",
+    "alt": "Mercedes-Benz OM654 engine from the front, crankshaft pulley",
+    "role": "view",
+    "original": "media/originals/654920/07.05.10 (6).jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (6).jpeg",
+    "sha256": "e8137465fb3276374588ff09951daaf9d5738d7852fe938521ba68bb2e3c756e",
+    "width": 768,
+    "height": 1024,
+    "bytes": 166613
+   },
+   {
+    "url": "/engines/em-0005/04.jpg",
+    "alt": "Mercedes-Benz OM654 engine from the front, timing cover and pulleys",
+    "role": "view",
+    "original": "media/originals/654920/07.05.10.jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10.jpeg",
+    "sha256": "6b0390ef1aea0bb567981242aed769592a62c4450f16a629678fb1860b4c9b54",
+    "width": 768,
+    "height": 1024,
+    "bytes": 159767
+   },
+   {
+    "url": "/engines/em-0005/05.jpg",
+    "alt": "Mercedes-Benz OM654 engine from the front, second view",
+    "role": "view",
+    "original": "media/originals/654920/07.05.11.jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.11.jpeg",
+    "sha256": "8d3c7164439e39c65bc9a538df475cb129dae71186557edccb3caef67da242ce",
+    "width": 768,
+    "height": 1024,
+    "bytes": 155528
+   },
+   {
+    "url": "/engines/em-0005/06.jpg",
+    "alt": "Mercedes-Benz OM654 engine, turbocharger and exhaust pipework",
+    "role": "view",
+    "original": "media/originals/654920/07.05.11 (1).jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.11 (1).jpeg",
+    "sha256": "8420272889b2a00933e4eb1ed0f6695607445bcc2a836af5198a2f712359fae2",
+    "width": 768,
+    "height": 1024,
+    "bytes": 163839
+   },
+   {
+    "url": "/engines/em-0005/07.jpg",
+    "alt": "Mercedes-Benz OM654 engine from the gearbox end, clutch and flywheel fitted",
+    "role": "view",
+    "original": "media/originals/654920/07.05.10 (2).jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (2).jpeg",
+    "sha256": "82f4919c0bd293061e1e59df9616ac9da5cbbf72142542a4160ebf4476c3c379",
+    "width": 768,
+    "height": 1024,
+    "bytes": 129117
+   },
+   {
+    "url": "/engines/em-0005/08.jpg",
+    "alt": "Turbocharger and exhaust manifold of the OM654 engine, close up",
+    "role": "view",
+    "original": "media/originals/654920/07.05.10 (9).jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (9).jpeg",
+    "sha256": "03929fa1eba0cc632c22fb009749098fa2d6b8f7a68463e2b359df95268616e4",
+    "width": 768,
+    "height": 1024,
+    "bytes": 157948
+   },
+   {
+    "url": "/engines/em-0005/09.jpg",
+    "alt": "Starter side of the OM654 engine",
+    "role": "view",
+    "original": "media/originals/654920/07.05.11 (2).jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.11 (2).jpeg",
+    "sha256": "1c90478414f761e4ae607d9ce479ff17d76bf23b5b793260c2cb92521d5265e8",
+    "width": 768,
+    "height": 1024,
+    "bytes": 130552
+   },
+   {
+    "url": "/engines/em-0005/10.jpg",
+    "alt": "Factory label reading A 654 010 04 06 with engine type 654920",
+    "role": "identification",
+    "original": "media/originals/654920/07.05.10 (1).jpg",
+    "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (1).jpeg",
+    "sha256": "a6c2a92ad6fbb62a5820b85da02caa91d71b243cbd6774459d226b217b993163",
+    "width": 768,
+    "height": 1024,
+    "bytes": 106585
+   }
+  ],
+  "em-0017": [
+   {
+    "url": "/engines/em-0017/01.jpg",
+    "alt": "BMW B58 engine from the exhaust side, hanging on lifting chains",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.16.31 (2).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (2).jpeg",
+    "sha256": "8f71a2c4044da731953a8c2cf78096a94a8a948e93a6323aaa8987640addcb88",
+    "width": 1024,
+    "height": 768,
+    "bytes": 125663
+   },
+   {
+    "url": "/engines/em-0017/02.jpg",
+    "alt": "BMW B58 engine from the front, turbocharger and crankshaft pulley",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.16.30 (1).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.30 (1).jpeg",
+    "sha256": "abf2fbf975a1d9c34095a899d5a7f1efb163d945b1388f4558f053135c1102cf",
+    "width": 1568,
+    "height": 1200,
+    "bytes": 229620
+   },
+   {
+    "url": "/engines/em-0017/03.jpg",
+    "alt": "BMW B58 engine from the exhaust side at an angle, turbocharger and pulley",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.16.31 (1).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (1).jpeg",
+    "sha256": "02a3942beed1839e8b8f3ef811f89460f2be8004c36b2bdb807aeffa2d4114be",
+    "width": 1024,
+    "height": 768,
+    "bytes": 118515
+   },
+   {
+    "url": "/engines/em-0017/04.jpg",
+    "alt": "BMW B58 engine from the gearbox end, flywheel fitted",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.16.31 (3).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (3).jpeg",
+    "sha256": "7888e59b20d263213f6eb503958ec2d09cfa8d939d7fcaee78ba0b169fbfeb05",
+    "width": 1024,
+    "height": 768,
+    "bytes": 109930
+   },
+   {
+    "url": "/engines/em-0017/05.jpg",
+    "alt": "BMW B58 engine from the rear intake side, flywheel and intake manifold",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.16.31 (5).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (5).jpeg",
+    "sha256": "7ceaa0b3ad0738fd09b8b5cab65b022a1f3ea5dd62c2d8aa8004f23161b44b27",
+    "width": 1024,
+    "height": 768,
+    "bytes": 107624
+   },
+   {
+    "url": "/engines/em-0017/06.jpg",
+    "alt": "BMW B58 engine, full intake side",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.16.31 (10).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (10).jpeg",
+    "sha256": "e42705eebd53614ba448abb7a6d0340745c3076342404efc896e39bd78b0ee36",
+    "width": 1024,
+    "height": 768,
+    "bytes": 122297
+   },
+   {
+    "url": "/engines/em-0017/07.jpg",
+    "alt": "BMW B58 engine from the front intake side",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.16.31.jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31.jpeg",
+    "sha256": "1f253efdb116978e6a7261c93cae4143e7cb6dea1828d54777ec1c80cc2c9608",
+    "width": 1579,
+    "height": 1200,
+    "bytes": 193691
+   },
+   {
+    "url": "/engines/em-0017/08.jpg",
+    "alt": "BMW B58 engine, intake side close up with wiring loom",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.16.30.jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.30.jpeg",
+    "sha256": "3fba6e5967772e4a0c2f5374bf8f786c4973523e0499cecc580bccaae87a20f0",
+    "width": 1024,
+    "height": 768,
+    "bytes": 144175
+   },
+   {
+    "url": "/engines/em-0017/09.jpg",
+    "alt": "Turbine side of the B58 turbocharger with the wastegate flap",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.16.31 (4).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (4).jpeg",
+    "sha256": "0274a441729b3d55f6608f4b017b32ad235750ed497e9e82dafb9c0f91a3239c",
+    "width": 1024,
+    "height": 768,
+    "bytes": 137322
+   }
+  ],
+  "em-0018": [
+   {
+    "url": "/engines/em-0018/01.jpg",
+    "alt": "Six-cylinder aluminium short block with pistons fitted",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.01.10.jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10.jpeg",
+    "sha256": "30aabcc07510388a268cfb45bf4298564387397525ae60bc1b354c7b05bcc7b4",
+    "width": 1024,
+    "height": 768,
+    "bytes": 166247
+   },
+   {
+    "url": "/engines/em-0018/02.jpg",
+    "alt": "Six-cylinder short block from the side",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.01.09 (1).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.09 (1).jpeg",
+    "sha256": "fe67a6d647e653e5d1ff028957b3d3e68e63592e27535d2ea51cc12b545ac4d7",
+    "width": 1024,
+    "height": 768,
+    "bytes": 140644
+   },
+   {
+    "url": "/engines/em-0018/03.jpg",
+    "alt": "Six-cylinder short block from the intake side",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.01.10 (1).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (1).jpeg",
+    "sha256": "a66f4b30727a3645c208d7b153584028fa59ea5d57317b6d5d466eb733428e6f",
+    "width": 1024,
+    "height": 768,
+    "bytes": 122944
+   },
+   {
+    "url": "/engines/em-0018/04.jpg",
+    "alt": "Short block from above, bores and pistons",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.01.10 (2).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (2).jpeg",
+    "sha256": "b198ff945a6ecf243838a32a143964b86c3bf783f5097367a5ea21010da9c23b",
+    "width": 768,
+    "height": 1024,
+    "bytes": 129773
+   },
+   {
+    "url": "/engines/em-0018/05.jpg",
+    "alt": "Short block deck with six pistons",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.01.10 (3).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (3).jpeg",
+    "sha256": "d70a95b24ed20274c69c87e08971896ecc7211808a51eddc81ffae9135570146",
+    "width": 1024,
+    "height": 768,
+    "bytes": 141342
+   },
+   {
+    "url": "/engines/em-0018/06.jpg",
+    "alt": "Four short blocks on a steel workbench",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.01.10 (4).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (4).jpeg",
+    "sha256": "f8332dfae23d002e8ebfc1fbcda09a419e0b9bb2a86be99e427ff122c3eea318",
+    "width": 1182,
+    "height": 665,
+    "bytes": 171393
+   },
+   {
+    "url": "/engines/em-0018/07.jpg",
+    "alt": "Short block deck at an angle",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.01.10 (5).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (5).jpeg",
+    "sha256": "bb8a07dfbb4107b65cb868aad5509b5ebda35c7dc22d2fcbce49f13388680acd",
+    "width": 1182,
+    "height": 665,
+    "bytes": 121760
+   },
+   {
+    "url": "/engines/em-0018/08.jpg",
+    "alt": "Short block deck with pistons near top dead centre",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.01.10 (6).jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.10 (6).jpeg",
+    "sha256": "0f797121d93ddc7c0a79094c5388f705c96817d4cac7759d45121874e3e8e855",
+    "width": 1182,
+    "height": 665,
+    "bytes": 128486
+   },
+   {
+    "url": "/engines/em-0018/09.jpg",
+    "alt": "Pistons in their bores, close up",
+    "role": "view",
+    "original": "media/originals/b58b30c/07.01.09.jpg",
+    "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.01.09.jpeg",
+    "sha256": "6b0d04fc9c7e4d714da63d6f8e302d4760c04a212ed7b13c48d4aa601f815d52",
+    "width": 768,
+    "height": 1024,
+    "bytes": 131031
+   }
+  ],
+  "em-0019": [
+   {
+    "url": "/engines/em-0019/01.jpg",
+    "alt": "Two six-cylinder short blocks with pistons, side by side",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.58 (21).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (21).jpeg",
+    "sha256": "5758240e257ac6ef4abec673dd5d8ccd28b6d14f798d121c6e14c9572478b75f",
+    "width": 1024,
+    "height": 768,
+    "bytes": 124381
+   },
+   {
+    "url": "/engines/em-0019/02.jpg",
+    "alt": "Stacked six-cylinder engine blocks on pallets",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.58 (1).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (1).jpeg",
+    "sha256": "688b0c38f2000531a4b932017b5f966d1e93e3ac83ec9cee4394d154bdda196f",
+    "width": 1024,
+    "height": 768,
+    "bytes": 133538
+   },
+   {
+    "url": "/engines/em-0019/03.jpg",
+    "alt": "Row of six-cylinder engine blocks, bores up",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.58 (2).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (2).jpeg",
+    "sha256": "8791b6079da2791e9dc3f4d1a5c31be5b59352c4de33657a0cf276d3cae1f909",
+    "width": 1086,
+    "height": 724,
+    "bytes": 186177
+   },
+   {
+    "url": "/engines/em-0019/04.jpg",
+    "alt": "Cylinder head on a cardboard sheet, camshafts fitted",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.58 (13).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (13).jpeg",
+    "sha256": "c4f03bf3b2d9c4f16c7cd70265113091b16ead01419c33cdbfd0cb5604aff458",
+    "width": 1024,
+    "height": 768,
+    "bytes": 151453
+   },
+   {
+    "url": "/engines/em-0019/05.jpg",
+    "alt": "Cylinder head from above in its protective wrap",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.58 (9).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (9).jpeg",
+    "sha256": "f43016984a9345bb4de84c6a35463c9171a6d57f3c8917c42a1a93867ba378e3",
+    "width": 1024,
+    "height": 769,
+    "bytes": 132419
+   },
+   {
+    "url": "/engines/em-0019/06.jpg",
+    "alt": "Combustion face of a six-cylinder cylinder head",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.58 (15).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (15).jpeg",
+    "sha256": "f76c8c109dc4780c9a104c4dd4e9b645a2dfab59dc4ced72606d09969eb3fa5d",
+    "width": 1024,
+    "height": 769,
+    "bytes": 139377
+   },
+   {
+    "url": "/engines/em-0019/07.jpg",
+    "alt": "Cylinder head with label and part number, close up",
+    "role": "identification",
+    "original": "media/originals/n55b30a/06.49.58 (10).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (10).jpeg",
+    "sha256": "6f2fc2111dfb589c2651c53118e623c6de9046d5aa5da573144460d288f90b8b",
+    "width": 1024,
+    "height": 768,
+    "bytes": 119028
+   },
+   {
+    "url": "/engines/em-0019/08.jpg",
+    "alt": "Three six-cylinder crankshafts laid side by side",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.56 (4).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (4).jpeg",
+    "sha256": "5df591b6dc7d75899254e2643548583b01be93db40c7389bf5678e10286f3fca",
+    "width": 1086,
+    "height": 724,
+    "bytes": 136709
+   },
+   {
+    "url": "/engines/em-0019/09.jpg",
+    "alt": "Crankshafts on a blue cloth, flywheel flanges in view",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.56 (1).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.56 (1).jpeg",
+    "sha256": "9e6f6c63310f2f5df70843e2a2adf3aefbcb17efdfa4f96c01073f303cd7196e",
+    "width": 1086,
+    "height": 724,
+    "bytes": 139596
+   },
+   {
+    "url": "/engines/em-0019/10.jpg",
+    "alt": "Piston crown in its bore, close up",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.58 (18).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (18).jpeg",
+    "sha256": "d8f2d4dcc23b02327cc30843be210e88c0c448bb43b2889e29123a90e675f1e0",
+    "width": 1024,
+    "height": 768,
+    "bytes": 111399
+   },
+   {
+    "url": "/engines/em-0019/11.jpg",
+    "alt": "Short block and cylinder head on a workbench",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.58 (22).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (22).jpeg",
+    "sha256": "65f993da34643bd0ae99511b43a27a93cca8cba601562f1ea9311078909b5ce3",
+    "width": 1024,
+    "height": 768,
+    "bytes": 146226
+   },
+   {
+    "url": "/engines/em-0019/12.jpg",
+    "alt": "Stacks of engine blocks on pallets, front covers in view",
+    "role": "view",
+    "original": "media/originals/n55b30a/06.49.58 (14).jpg",
+    "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (14).jpeg",
+    "sha256": "2cebe66e9805919183845d9ea0d91f350927ed17e886adf2577683a8b2fac73f",
+    "width": 1086,
+    "height": 724,
+    "bytes": 198670
+   }
+  ],
+  "em-0020": [
+   {
+    "url": "/engines/em-0020/01.jpg",
+    "alt": "Bare six-cylinder engine block with bolt kits in bags",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.21 (1).jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.21 (1).jpeg",
+    "sha256": "3d1ed3cd9490a8672a16b1bd90602f42c667904d610a50a085ef10b4ece73df1",
+    "width": 1024,
+    "height": 768,
+    "bytes": 133843
+   },
+   {
+    "url": "/engines/em-0020/02.jpg",
+    "alt": "Bare engine block from below, main bearing webs",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.21.jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.21.jpeg",
+    "sha256": "db260605c358f805dac88ee98837931bfd280fbeed1b869ea5080b897d8355d6",
+    "width": 1086,
+    "height": 724,
+    "bytes": 96393
+   },
+   {
+    "url": "/engines/em-0020/03.jpg",
+    "alt": "Two six-cylinder short blocks with pistons fitted",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.23 (5).jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (5).jpeg",
+    "sha256": "792270cc78395584065c1ecad6708689958ac96d85fb9e2a3b886af027a3e618",
+    "width": 768,
+    "height": 1024,
+    "bytes": 130424
+   },
+   {
+    "url": "/engines/em-0020/04.jpg",
+    "alt": "Six-cylinder short block, pistons in the bores",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.23 (10).jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (10).jpeg",
+    "sha256": "517ccfa458c72e26aafeb7b4327a01dc6b802e86c81133c7c98f13fc79369ea3",
+    "width": 768,
+    "height": 1024,
+    "bytes": 109221
+   },
+   {
+    "url": "/engines/em-0020/05.jpg",
+    "alt": "Inside of the crankcase, crankshaft and bearing caps",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.23 (4).jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (4).jpeg",
+    "sha256": "57dad01de79d11a55e24637a2e02bfeeacacdea2c91c4695b6a6f0d47f145d4b",
+    "width": 768,
+    "height": 1024,
+    "bytes": 143325
+   },
+   {
+    "url": "/engines/em-0020/06.jpg",
+    "alt": "Pistons in three bores, close up",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.23 (8).jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (8).jpeg",
+    "sha256": "2d2806c5aba6850eaf8e3ce165442425d503e88c38d16327b8ff80a1c94274a3",
+    "width": 768,
+    "height": 1024,
+    "bytes": 106491
+   },
+   {
+    "url": "/engines/em-0020/07.jpg",
+    "alt": "Five connecting rods laid in a row",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.23 (17).jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (17).jpeg",
+    "sha256": "30b116691410826a5667c653d7540c55ccb3859fdec64f5437679396190a305f",
+    "width": 1024,
+    "height": 768,
+    "bytes": 79514
+   },
+   {
+    "url": "/engines/em-0020/08.jpg",
+    "alt": "Single connecting rod on white",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.23 (12).jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (12).jpeg",
+    "sha256": "5659a490d291565b9dfe1aa44c4448f8f24465565dae77feddd30ecad4088b76",
+    "width": 768,
+    "height": 1024,
+    "bytes": 46702
+   },
+   {
+    "url": "/engines/em-0020/09.jpg",
+    "alt": "Connecting rod big end with bearing cap bolt, close up",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.23 (14).jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (14).jpeg",
+    "sha256": "3ba31391c4930a57b875049031d822c4b68386a81bfd6fbfe53941af915daf8f",
+    "width": 1024,
+    "height": 768,
+    "bytes": 72410
+   },
+   {
+    "url": "/engines/em-0020/10.jpg",
+    "alt": "Bare engine block from the side",
+    "role": "view",
+    "original": "media/originals/n54b30a/06.52.22 (3).jpg",
+    "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.22 (3).jpeg",
+    "sha256": "eb8d5d4c70b3f8f71d483b6544a82ea9613e6c1329f326560bc20136c63c0948",
+    "width": 1086,
+    "height": 724,
+    "bytes": 130183
+   }
+  ],
+  "em-0021": [
+   {
+    "url": "/engines/em-0021/01.jpg",
+    "alt": "Six-cylinder crankshaft on white with the trigger wheel fitted",
+    "role": "view",
+    "original": "media/originals/n52b30a/06.55.41 (1).jpg",
+    "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.41 (1).jpeg",
+    "sha256": "06ee217ba231aea7331b4a9317277c675113d9b258c65b1b4fb61d93e7c032ca",
+    "width": 1600,
+    "height": 908,
+    "bytes": 134443
+   },
+   {
+    "url": "/engines/em-0021/02.jpg",
+    "alt": "Crankshaft at an angle, counterweights in view",
+    "role": "view",
+    "original": "media/originals/n52b30a/06.55.41.jpg",
+    "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.41.jpeg",
+    "sha256": "f58c093f0be7f9955c8d2ba89e1c684647461dd36c14645073af4a882782a787",
+    "width": 1024,
+    "height": 768,
+    "bytes": 54726
+   },
+   {
+    "url": "/engines/em-0021/03.jpg",
+    "alt": "Crankshaft from the flywheel end",
+    "role": "view",
+    "original": "media/originals/n52b30a/06.55.42 (2).jpg",
+    "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.42 (2).jpeg",
+    "sha256": "b955f974201a1ffd68194aef2bfe172ade1b940ba76ff4c86c2e5c788cc37580",
+    "width": 1104,
+    "height": 711,
+    "bytes": 68670
+   },
+   {
+    "url": "/engines/em-0021/04.jpg",
+    "alt": "Flywheel flange of the crankshaft, end on",
+    "role": "view",
+    "original": "media/originals/n52b30a/06.55.42 (1).jpg",
+    "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.42 (1).jpeg",
+    "sha256": "a341c42566e137b902ef15969d45fb187aefeb3e880a0178022a56c6e7ce29dc",
+    "width": 809,
+    "height": 970,
+    "bytes": 77483
+   },
+   {
+    "url": "/engines/em-0021/05.jpg",
+    "alt": "Crankshaft journals and trigger wheel, close up",
+    "role": "view",
+    "original": "media/originals/n52b30a/06.55.42 (4).jpg",
+    "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.42 (4).jpeg",
+    "sha256": "390732ad0303d1b6205c3ad1ba874cf2f034dddb41bbe16f8a3a3673ac15dce4",
+    "width": 1024,
+    "height": 768,
+    "bytes": 107520
+   },
+   {
+    "url": "/engines/em-0021/06.jpg",
+    "alt": "Markings on a crankshaft web, close up",
+    "role": "identification",
+    "original": "media/originals/n52b30a/06.55.42 (3).jpg",
+    "source": "N52B30A we instal them like N55/WhatsApp Image 2026-11-17 at 06.55.42 (3).jpeg",
+    "sha256": "d3097fc64e36aeea972000bdf6aeee672574a956f5594e0f774fe4c9e9203e48",
+    "width": 1024,
+    "height": 768,
+    "bytes": 102147
+   }
+  ],
+  "em-0022": [
+   {
+    "url": "/engines/em-0022/01.jpg",
+    "alt": "BMW N63 V8 engine from the front, both intercoolers and the belt drive",
+    "role": "view",
+    "original": "media/originals/n63b44d/07.14.14 (1).jpg",
+    "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (1).jpeg",
+    "sha256": "0db6220811c7036bcae9a0730ebb0ac11a2f3fd796510010e483ee4721ce5db3",
+    "width": 1024,
+    "height": 768,
+    "bytes": 145568
+   },
+   {
+    "url": "/engines/em-0022/02.jpg",
+    "alt": "BMW N63 V8 engine from the front at an angle",
+    "role": "view",
+    "original": "media/originals/n63b44d/07.14.14 (2).jpg",
+    "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (2).jpeg",
+    "sha256": "4ef2110426286d92fac932328045849ed5172e051a0718e9a21eaa14f1773233",
+    "width": 1024,
+    "height": 768,
+    "bytes": 157828
+   },
+   {
+    "url": "/engines/em-0022/03.jpg",
+    "alt": "BMW N63 V8 engine from above the front, turbocharger pipework",
+    "role": "view",
+    "original": "media/originals/n63b44d/07.14.14 (5).jpg",
+    "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (5).jpeg",
+    "sha256": "7dcec8d196bc0eadc874ec73cceae058d8e10b750bf66a10d1568aaf6ac51a46",
+    "width": 1024,
+    "height": 768,
+    "bytes": 161249
+   },
+   {
+    "url": "/engines/em-0022/04.jpg",
+    "alt": "BMW N63 V8 engine from the side, intake and wiring loom",
+    "role": "view",
+    "original": "media/originals/n63b44d/07.14.14 (6).jpg",
+    "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (6).jpeg",
+    "sha256": "113c4ca00083bc988e305221f8842ca4af6b61ef7a607e54f4856942d0706708",
+    "width": 1024,
+    "height": 768,
+    "bytes": 133314
+   },
+   {
+    "url": "/engines/em-0022/05.jpg",
+    "alt": "BMW N63 V8 engine from the rear side, heat shields",
+    "role": "view",
+    "original": "media/originals/n63b44d/07.14.14.jpg",
+    "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14.jpeg",
+    "sha256": "c78fb37d93b47570db465d82d424d1409bb1a8455cf7e37628f2a7a54eed4257",
+    "width": 1024,
+    "height": 768,
+    "bytes": 156137
+   },
+   {
+    "url": "/engines/em-0022/06.jpg",
+    "alt": "BMW N63 V8 engine from the gearbox end, flexplate fitted",
+    "role": "view",
+    "original": "media/originals/n63b44d/07.14.14 (3).jpg",
+    "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (3).jpeg",
+    "sha256": "678425df80dea58d814f489efef177b6342304ac564c2343da0d788455263a90",
+    "width": 1024,
+    "height": 768,
+    "bytes": 97908
+   },
+   {
+    "url": "/engines/em-0022/07.jpg",
+    "alt": "BMW N63 V8 engine from above, heat shield over the hot V",
+    "role": "view",
+    "original": "media/originals/n63b44d/07.14.14 (4).jpg",
+    "source": "N63B44D new/WhatsApp Image 2026-11-17 at 07.14.14 (4).jpeg",
+    "sha256": "cfe3fb8de8778cc7aec014c8946f2229651ff889242f1a6524cd20b3b1c2c1c3",
+    "width": 1024,
+    "height": 768,
+    "bytes": 152378
+   }
+  ],
+  "em-0023": [
+   {
+    "url": "/engines/em-0023/01.jpg",
+    "alt": "BMW N74 V12 engine from the side, engine cover fitted",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.33 (4).jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (4).jpeg",
+    "sha256": "56c47a9e6190dadafbaeb6c17d42df8b70806ba46340cb5003c6314c3787749d",
+    "width": 1024,
+    "height": 768,
+    "bytes": 114961
+   },
+   {
+    "url": "/engines/em-0023/02.jpg",
+    "alt": "BMW N74 V12 engine from the front, belt drive",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.32.jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.32.jpeg",
+    "sha256": "2027819253324d66e74cb3abec507c19301df8e7bae2fe7c9adcaf34260e4461",
+    "width": 1024,
+    "height": 768,
+    "bytes": 127703
+   },
+   {
+    "url": "/engines/em-0023/03.jpg",
+    "alt": "BMW N74 V12 engine from the exhaust side, flexplate end",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.33 (2).jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (2).jpeg",
+    "sha256": "0369968958de3bdbff1340912a5d5799bce8cb997e4279c26cc6344b87fcd628",
+    "width": 1024,
+    "height": 768,
+    "bytes": 110976
+   },
+   {
+    "url": "/engines/em-0023/04.jpg",
+    "alt": "BMW N74 V12 engine, exhaust manifold side",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.33 (3).jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (3).jpeg",
+    "sha256": "c92e3170b660c8b7fbd772b49f56b0c728b670986366d8f19a93b7b15fe59c0b",
+    "width": 1024,
+    "height": 768,
+    "bytes": 127499
+   },
+   {
+    "url": "/engines/em-0023/05.jpg",
+    "alt": "BMW N74 V12 engine, exhaust side and alternator",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.33 (5).jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (5).jpeg",
+    "sha256": "a458ca1a9bee64367f1b5d843fc304c603207c638b74bb97beb8bac945da0320",
+    "width": 1024,
+    "height": 768,
+    "bytes": 125545
+   },
+   {
+    "url": "/engines/em-0023/06.jpg",
+    "alt": "BMW N74 V12 engine from the front corner",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.33 (6).jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (6).jpeg",
+    "sha256": "aa8833095103d5db9461817b326a1f92794ed69617d56e0386598e02bc04c9b3",
+    "width": 1024,
+    "height": 768,
+    "bytes": 118430
+   },
+   {
+    "url": "/engines/em-0023/07.jpg",
+    "alt": "BMW N74 V12 engine, intake side",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.32 (2).jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.32 (2).jpeg",
+    "sha256": "01a79f0b415f6bb9590a5f18e799caa872ad5a557162255432f43ead553a5ac5",
+    "width": 1024,
+    "height": 768,
+    "bytes": 123061
+   },
+   {
+    "url": "/engines/em-0023/08.jpg",
+    "alt": "BMW N74 V12 engine from the gearbox end",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.33 (1).jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33 (1).jpeg",
+    "sha256": "bb741ab1c2e79c23f6725a57f794531c1760b22bed575d3b9c913a9b9fe49335",
+    "width": 768,
+    "height": 1024,
+    "bytes": 115376
+   },
+   {
+    "url": "/engines/em-0023/09.jpg",
+    "alt": "BMW N74 V12 engine from the rear corner, flexplate",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.33.jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.33.jpeg",
+    "sha256": "58fa777aa6c3dff8ec12a153709d7c62ea181ebaa5a5d6ffe1ab4ca9d8d4f3dc",
+    "width": 1024,
+    "height": 768,
+    "bytes": 120476
+   },
+   {
+    "url": "/engines/em-0023/10.jpg",
+    "alt": "BMW N74 V12 engine, two points circled in red on the cover and timing case",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.32 (1).jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.32 (1).jpeg",
+    "sha256": "fd336bc469f81e7b1c787a8512074f8fe929626d451e025c0eb63bfa9cdf0560",
+    "width": 1467,
+    "height": 1193,
+    "bytes": 228874
+   },
+   {
+    "url": "/engines/em-0023/11.jpg",
+    "alt": "Front of the N74 V12, belt drive and pulleys close up",
+    "role": "view",
+    "original": "media/originals/n74b66c/07.09.31.jpg",
+    "source": "N74B66C/WhatsApp Image 2026-11-17 at 07.09.31.jpeg",
+    "sha256": "4bf2a45b18446256901a0f9ebdb7b6b06921b7eb2545a485bd09fc6e87f58fcf",
+    "width": 1024,
+    "height": 768,
+    "bytes": 217364
+   }
+  ],
+  "em-0024": [
+   {
+    "url": "/engines/em-0024/01.jpg",
+    "alt": "BMW S58 engine on lifting chains, intake side",
+    "role": "view",
+    "original": "media/originals/s58b30a/07.18.38 (2).jpg",
+    "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (2).jpeg",
+    "sha256": "05da56cf394064fb8f5fb30c67d428b01ddd8599cb698e6021562c3d0794a9f8",
+    "width": 1024,
+    "height": 768,
+    "bytes": 149631
+   },
+   {
+    "url": "/engines/em-0024/02.jpg",
+    "alt": "BMW S58 engine from the front exhaust side, turbocharger pipework",
+    "role": "view",
+    "original": "media/originals/s58b30a/07.18.38 (5).jpg",
+    "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (5).jpeg",
+    "sha256": "4560b5ad1f2717520380bb602d2f89d66c7bbd715be5324adb709cc2ce8bd6ac",
+    "width": 1024,
+    "height": 768,
+    "bytes": 145960
+   },
+   {
+    "url": "/engines/em-0024/03.jpg",
+    "alt": "BMW S58 engine from the front intake side",
+    "role": "view",
+    "original": "media/originals/s58b30a/07.18.38 (3).jpg",
+    "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (3).jpeg",
+    "sha256": "e36354003cf564c124721721399c6a07dedca55530fe7580cc1f40c227b1f3b8",
+    "width": 1024,
+    "height": 768,
+    "bytes": 131577
+   },
+   {
+    "url": "/engines/em-0024/04.jpg",
+    "alt": "BMW S58 engine from the exhaust side, downpipes",
+    "role": "view",
+    "original": "media/originals/s58b30a/07.18.38 (1).jpg",
+    "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (1).jpeg",
+    "sha256": "cbfb499a5ff299bfeba75949a8f601689e62536fec5e0a77d88c98b522b56301",
+    "width": 1024,
+    "height": 768,
+    "bytes": 125504
+   },
+   {
+    "url": "/engines/em-0024/05.jpg",
+    "alt": "BMW S58 engine from the front, crankshaft pulley",
+    "role": "view",
+    "original": "media/originals/s58b30a/07.18.38 (7).jpg",
+    "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (7).jpeg",
+    "sha256": "48dfdb210dbab217cf8aac3afc0503dcc0e9a79d8cc1f468adfa96add9abdb77",
+    "width": 1024,
+    "height": 768,
+    "bytes": 108757
+   },
+   {
+    "url": "/engines/em-0024/06.jpg",
+    "alt": "BMW S58 engine from the front at an angle",
+    "role": "view",
+    "original": "media/originals/s58b30a/07.18.38.jpg",
+    "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38.jpeg",
+    "sha256": "75019472d341e7d6988f447d424128997af723cb41f9d9f1e7255c2f68f41139",
+    "width": 1024,
+    "height": 768,
+    "bytes": 97054
+   },
+   {
+    "url": "/engines/em-0024/07.jpg",
+    "alt": "BMW S58 engine from the exhaust side, second view",
+    "role": "view",
+    "original": "media/originals/s58b30a/07.18.38 (4).jpg",
+    "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (4).jpeg",
+    "sha256": "899a913fa66816acf4907dccaa6607238b094ac56b586047725565617bb1b23c",
+    "width": 1024,
+    "height": 768,
+    "bytes": 112444
+   },
+   {
+    "url": "/engines/em-0024/08.jpg",
+    "alt": "BMW S58 engine from the exhaust side, third view",
+    "role": "view",
+    "original": "media/originals/s58b30a/07.18.38 (6).jpg",
+    "source": "S58B30A/WhatsApp Image 2026-11-17 at 07.18.38 (6).jpeg",
+    "sha256": "54d3bc63e36dec4483bc049d1d42a249cb2869110f1eee68704e7b3375d08222",
+    "width": 1024,
+    "height": 768,
+    "bytes": 117062
+   }
+  ],
+  "em-0025": [
+   {
+    "url": "/engines/em-0025/01.jpg",
+    "alt": "BMW i3 range-extender engine on a workshop crane",
+    "role": "view",
+    "original": "media/originals/i3-rex/07.08.07 (2).jpg",
+    "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (2).jpeg",
+    "sha256": "ccd1c3267e6267dbcf3dd5fd24198113d2b1e9a94bc0cf8fce70f6f686a9506f",
+    "width": 1086,
+    "height": 724,
+    "bytes": 118955
+   },
+   {
+    "url": "/engines/em-0025/02.jpg",
+    "alt": "Range-extender engine on its mounting frame, throttle body and loom",
+    "role": "view",
+    "original": "media/originals/i3-rex/07.08.07 (3).jpg",
+    "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (3).jpeg",
+    "sha256": "709ffc0bdcbb911f1ba3f31c2fb73bf4d2ff78d4ee2516cc6937f34e5040f9fd",
+    "width": 1086,
+    "height": 724,
+    "bytes": 136344
+   },
+   {
+    "url": "/engines/em-0025/03.jpg",
+    "alt": "Range-extender engine hanging from the crane, side view",
+    "role": "view",
+    "original": "media/originals/i3-rex/07.08.07 (8).jpg",
+    "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (8).jpeg",
+    "sha256": "dbad71876f01f45e9c051b7069c1609306820611cbacd939e7c325080042babc",
+    "width": 724,
+    "height": 1086,
+    "bytes": 140594
+   },
+   {
+    "url": "/engines/em-0025/04.jpg",
+    "alt": "Range-extender engine from below, oil filter housing",
+    "role": "view",
+    "original": "media/originals/i3-rex/07.08.07 (7).jpg",
+    "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (7).jpeg",
+    "sha256": "22786ebd8d7371a9a2ef32d0d85f87b680a43fdeeb3729e4c01c59b31b92b5cf",
+    "width": 724,
+    "height": 1086,
+    "bytes": 114232
+   },
+   {
+    "url": "/engines/em-0025/05.jpg",
+    "alt": "Range-extender engine, mounting frame end",
+    "role": "view",
+    "original": "media/originals/i3-rex/07.08.07 (4).jpg",
+    "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (4).jpeg",
+    "sha256": "4a51d1492bece986da3503f84e96fe676212cb4ceee9727863c32b28925feed2",
+    "width": 1086,
+    "height": 724,
+    "bytes": 132869
+   },
+   {
+    "url": "/engines/em-0025/06.jpg",
+    "alt": "Range-extender engine, mounting frame and intake",
+    "role": "view",
+    "original": "media/originals/i3-rex/07.08.07 (5).jpg",
+    "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (5).jpeg",
+    "sha256": "f9b7eb81ed6aa381ac5963f71ed55b931d3dc24bf52e664ed1849d4ffa64ecff",
+    "width": 1086,
+    "height": 724,
+    "bytes": 112588
+   },
+   {
+    "url": "/engines/em-0025/07.jpg",
+    "alt": "Hand pointing at the range-extender engine's intake side",
+    "role": "view",
+    "original": "media/originals/i3-rex/07.08.07 (6).jpg",
+    "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (6).jpeg",
+    "sha256": "8db1ae31663c2ac6b88cfd8ce29148dc80a0cf17fea8b045129924aa299e6526",
+    "width": 1086,
+    "height": 724,
+    "bytes": 139099
+   },
+   {
+    "url": "/engines/em-0025/08.jpg",
+    "alt": "BMW plate reading Montagegerät REX on the engine's mounting fixture",
+    "role": "identification",
+    "original": "media/originals/139580/07.08.0.jpg",
+    "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.08.0.jpeg",
+    "sha256": "bb1a5fc34d1b86e6b36b4f0476dd5a68fb2c9a5c6d019d6eee8fd2944d34c22b",
+    "width": 1086,
+    "height": 724,
+    "bytes": 96443
+   },
+   {
+    "url": "/engines/em-0025/09.jpg",
+    "alt": "Wiring loom label held up to the camera",
+    "role": "identification",
+    "original": "media/originals/i3-rex/07.08.07 (9).jpg",
+    "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (9).jpeg",
+    "sha256": "12ed2f40b3870ee0278d29e99662ab6b72e7cbe76eb25a8b87df31aa36552ade",
+    "width": 724,
+    "height": 1086,
+    "bytes": 66373
+   }
+  ]
+ },
+ "site": {
+  "workshop-six-cylinder": {
+   "url": "/brand/workshop-six-cylinder.jpg",
+   "alt": "BMW six-cylinder engine hanging on lifting chains in the workshop",
+   "original": "media/originals/139580/07.11.0.jpg",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.11.0.jpeg",
+   "width": 1600,
+   "height": 1480,
+   "bytes": 321586
+  },
+  "intake-ports": {
+   "url": "/brand/intake-ports.jpg",
+   "alt": "Intake ports of a cylinder head, close up",
+   "original": "media/originals/139580/07.13.1.jpg",
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.13.1.jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 135556
+  },
+  "n55-blocks": {
+   "url": "/brand/n55-blocks.jpg",
+   "alt": "Two bare BMW N55 aluminium engine blocks on a dark cloth, cylinder bores and pistons in view",
+   "original": "media/originals/n55b30a/06.49.58 (21).jpg",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (21).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 124381
+  },
+  "i3-rex-workshop": {
+   "url": "/brand/i3-rex-workshop.jpg",
+   "alt": "BMW i3 range-extender engine on an engine stand in the workshop",
+   "original": "media/originals/i3-rex/07.08.07 (5).jpg",
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (5).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 112588
+  },
+  "blocks-on-pallets": {
+   "url": "/brand/blocks-on-pallets.jpg",
+   "alt": "BMW engine blocks stacked on a pallet between layers of green protective film",
+   "original": "media/originals/n55b30a/06.49.58 (8).jpg",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (8).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 170977
+  },
+  "pistons": {
+   "url": "/brand/pistons.jpg",
+   "alt": "Two pistons seated in their cylinder bores, seen from above",
+   "original": "media/originals/n55b30a/06.49.58 (17).jpg",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (17).jpeg",
+   "width": 1024,
+   "height": 768,
+   "bytes": 123487
+  },
+  "block-stacks": {
+   "url": "/brand/block-stacks.jpg",
+   "alt": "Rows of BMW engine blocks stacked on pallets with green film between the layers",
+   "original": "media/originals/n55b30a/06.49.58 (16).jpg",
+   "source": "BMW N55 N55B30A/WhatsApp Image 2026-11-17 at 06.49.58 (16).jpeg",
+   "width": 1086,
+   "height": 724,
+   "bytes": 196161
+  }
+ },
+ "unassigned": [
+  {
+   "src": "139580/07.02.05 (1)",
+   "reason": "Crankshaft in the M139 folder; the stamped number 759924706 reads like a BMW part number, not a Mercedes one. Not shown with em-0003 until confirmed."
+  },
+  {
+   "src": "139580/07.02.05 (2)",
+   "reason": "Same crankshaft set as above. Unconfirmed."
+  },
+  {
+   "src": "139580/07.02.05 (3)",
+   "reason": "Same crankshaft set as above. Unconfirmed."
+  },
+  {
+   "src": "139580/07.02.05 (4)",
+   "reason": "Same crankshaft set as above. Unconfirmed."
+  },
+  {
+   "src": "139580/07.02.05",
+   "reason": "Same crankshaft set as above. Unconfirmed."
+  },
+  {
+   "src": "139580/07.07.3",
+   "reason": "Small engine with a red cap; byte-identical copy also sits in 'rex i3'. Identity unclear."
+  },
+  {
+   "src": "139580/07.09.3",
+   "reason": "V-engine; timestamp matches the N74B66C set but the shot differs. Unconfirmed."
+  },
+  {
+   "src": "139580/07.11.0",
+   "reason": "BMW six-cylinder on chains; no matching folder. Used only as an unlabelled brand photograph."
+  },
+  {
+   "src": "139580/07.11.5",
+   "reason": "Engine from above; no matching folder. Unconfirmed."
+  },
+  {
+   "src": "139580/07.13.1",
+   "reason": "Intake ports of a cylinder head, close up; no matching folder. Used only as an unlabelled brand photograph."
+  },
+  {
+   "src": "139580/07.14.1",
+   "reason": "V8; timestamp matches the N63B44D set. Unconfirmed."
+  },
+  {
+   "src": "139580/07.15.2",
+   "reason": "BMW six-cylinder; timestamp matches the B58B30B set. Unconfirmed."
+  },
+  {
+   "src": "139580/07.17.3",
+   "reason": "BMW six-cylinder; no matching folder. Unconfirmed."
+  },
+  {
+   "src": "139580/07.18.3",
+   "reason": "BMW six-cylinder; timestamp matches the S58B30A set. Unconfirmed."
+  },
+  {
+   "src": "b58b30a/07.05.1",
+   "reason": "Complete engine in the B58B30A folder that looks like a Mercedes M139 (intercooler box). Not shown as a B58."
+  },
+  {
+   "src": "b58b30a/07.05.4",
+   "reason": "Same as above."
+  },
+  {
+   "src": "b58b30a/06.54.42 (1)",
+   "reason": "Cylinder head; near-duplicate angle of the em-0002 set. Kept out of the gallery to avoid repetition."
+  },
+  {
+   "src": "b58b30a/06.54.42 (2)",
+   "reason": "Cylinder head, small in frame. Kept out of the gallery."
+  },
+  {
+   "src": "b58b30a/06.54.43 (2)",
+   "reason": "Cylinder head, near-duplicate angle. Kept out of the gallery."
+  },
+  {
+   "src": "b58b30a/06.54.43 (4)",
+   "reason": "Cylinder head, near-duplicate angle. Kept out of the gallery."
+  },
+  {
+   "src": "654920/07.05.09 (3)",
+   "reason": "Intercooler-type part marked 13, matching the M139 photographs. Association with the OM654 unconfirmed."
+  },
+  {
+   "src": "654920/07.05.09",
+   "reason": "Same part as above, close up. Unconfirmed."
+  },
+  {
+   "src": "654920/07.05.10 (4)",
+   "reason": "Same part as above. Unconfirmed."
+  },
+  {
+   "src": "654920/07.05.10 (5)",
+   "reason": "Same part as above, with a flywheel. Unconfirmed."
+  },
+  {
+   "src": "654920/07.05.10 (8)",
+   "reason": "Same part as above. Unconfirmed."
+  },
+  {
+   "src": "654920/07.05.10 (3)",
+   "reason": "Flywheel end, near-duplicate of 07.05.10 (2)."
+  },
+  {
+   "src": "654920/07.05.10 (7)",
+   "reason": "Front view, near-duplicate of 07.05.10 (6)."
+  }
+ ],
+ "unused": [
+  "b58b30c/07.16.31 (7)",
+  "n55b30a/06.49.56 (2)",
+  "n55b30a/06.49.56 (3)",
+  "n55b30a/06.49.56 (5)",
+  "n55b30a/06.49.56 (6)",
+  "n55b30a/06.49.56 (7)",
+  "n55b30a/06.49.56 (8)",
+  "n55b30a/06.49.56",
+  "n55b30a/06.49.58 (11)",
+  "n55b30a/06.49.58 (12)",
+  "n55b30a/06.49.58 (19)",
+  "n55b30a/06.49.58 (20)",
+  "n55b30a/06.49.58 (3)",
+  "n55b30a/06.49.58 (4)",
+  "n55b30a/06.49.58 (5)",
+  "n55b30a/06.49.58 (6)",
+  "n55b30a/06.49.58 (7)",
+  "n55b30a/06.49.58",
+  "n54b30a/06.52.22 (1)",
+  "n54b30a/06.52.22 (2)",
+  "n54b30a/06.52.22",
+  "n54b30a/06.52.23 (1)",
+  "n54b30a/06.52.23 (11)",
+  "n54b30a/06.52.23 (13)",
+  "n54b30a/06.52.23 (16)",
+  "n54b30a/06.52.23 (2)",
+  "n54b30a/06.52.23 (3)",
+  "n54b30a/06.52.23 (6)",
+  "n54b30a/06.52.23 (7)",
+  "n54b30a/06.52.23 (9)",
+  "n54b30a/06.52.23f",
+  "n52b30a/06.55.41 (2)",
+  "n52b30a/06.55.42"
+ ],
+ "duplicates": [
+  {
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (3).jpeg",
+   "sameAs": "b58b30b/07.15.21"
+  },
+  {
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (5).jpeg",
+   "sameAs": "b58b30b/07.15.23 (1)"
+  },
+  {
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23 (6).jpeg",
+   "sameAs": "b58b30b/07.15.23 (2)"
+  },
+  {
+   "source": "B58B30B/WhatsApp Image 2026-11-17 at 07.15.23.jpeg",
+   "sameAs": "b58b30b/07.15.23 (4)"
+  },
+  {
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (6).jpeg",
+   "sameAs": "b58b30c/07.16.31 (10)"
+  },
+  {
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (8).jpeg",
+   "sameAs": "b58b30c/07.16.31 (4)"
+  },
+  {
+   "source": "B58B30C/WhatsApp Image 2026-11-17 at 07.16.31 (9).jpeg",
+   "sameAs": "b58b30c/07.16.31 (5)"
+  },
+  {
+   "source": "139580 new c43 gt43 sl43/WhatsApp Image 2026-11-17 at 07.16.3.jpeg",
+   "sameAs": "b58b30c/07.16.31 (7)"
+  },
+  {
+   "source": "654920 new sprinter single turbo/WhatsApp Image 2026-11-17 at 07.05.10 (7).jpeg",
+   "sameAs": "654920/07.05.10 (6)"
+  },
+  {
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23 (15).jpeg",
+   "sameAs": "n54b30a/06.52.23 (14)"
+  },
+  {
+   "source": "N54B30A/WhatsApp Image 2026-11-17 at 06.52.23.jpeg",
+   "sameAs": "n54b30a/06.52.23 (1)"
+  },
+  {
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07 (1).jpeg",
+   "sameAs": "139580/07.07.3"
+  },
+  {
+   "source": "rex i3/WhatsApp Image 2026-11-17 at 07.08.07.jpeg",
+   "sameAs": "256930/07.07.39 (4)"
+  }
+ ],
+ "emptyFolders": [
+  "N20  N26"
+ ]
+}

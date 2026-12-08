@@ -1,0 +1,243 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getSettings } from "@/lib/settings";
+import { formatDateTime, formatEur, formatIban } from "@/lib/format";
+import { getOrderForCustomer, type FullOrder, type OrderStatus } from "@/lib/orders/service";
+import { canReview, reviewForOrder } from "@/lib/reviews/service";
+import { shortName } from "@/lib/validation";
+import { OrderReview } from "@/components/reviews";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } };
+
+type Props = { params: Promise<{ ref: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+const STEPS: { status: OrderStatus; at: keyof FullOrder }[] = [
+  { status: "pending_confirmation", at: "created_at" },
+  { status: "awaiting_payment", at: "confirmed_at" },
+  { status: "paid", at: "paid_at" },
+  { status: "shipped", at: "shipped_at" },
+  { status: "delivered", at: "delivered_at" },
+];
+
+export default async function OrderPage({ params, searchParams }: Props) {
+  const { ref } = await params;
+  const sp = await searchParams;
+  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
+  const token = one("t");
+  const o = await getOrderForCustomer(ref, token);
+  if (!o) notFound();
+  const t = await getTranslations("order");
+  const s = await getSettings();
+  const locale = await getLocale();
+  const review = await reviewForOrder(o.id);
+  const country = new Intl.DisplayNames([locale], { type: "region" }).of(o.ship_country) ?? o.ship_country;
+  const closed = ["cancelled", "expired", "refunded"].includes(o.status);
+  const reached = (k: number) => {
+    const st = STEPS[k];
+    return Boolean(o[st.at]) || STEPS.findIndex((x) => x.status === o.status) >= k;
+  };
+  const flash = one("paid") ? (o.status === "paid" ? "paid" : "paidPending") : one("failed") ? "failed" : one("cancelled") ? "payCancelled" : one("done") === "cancelled" ? "cancelled" : one("error") ? "error" : "";
+
+  return (
+    <main>
+      <div className="wrap commerce">
+        <header className="page-head seq">
+          <p className="eyebrow" data-seq style={{ ["--d" as string]: "80ms" }}>
+            {t("eyebrow")}
+          </p>
+          <h1 className="display display--md" data-seq style={{ ["--d" as string]: "140ms" }}>
+            {o.ref}
+          </h1>
+          <p className="lead" data-seq style={{ ["--d" as string]: "220ms" }}>
+            <span className="status-pill" data-status={o.status}>
+              {t(`status.${o.status}`)}
+            </span>{" "}
+            {t("placedOn", { date: formatDateTime(o.created_at) })}
+          </p>
+        </header>
+
+        {flash && (
+          <p className={`notice-line ${["failed", "error", "payCancelled"].includes(flash) ? "notice-line--bad" : ""}`} role="status">
+            {t(`flash.${flash}`)}
+          </p>
+        )}
+
+        <div className="commerce__grid">
+          <section className="order-main">
+            {!closed && (
+              <ol className="order-steps" aria-label={t("progress")}>
+                {STEPS.map((st, k) => (
+                  <li key={st.status} data-done={reached(k)} aria-current={o.status === st.status ? "step" : undefined}>
+                    <span className="order-steps__dot" aria-hidden="true" />
+                    <span className="order-steps__label">{t(`steps.${st.status}`)}</span>
+                    {o[st.at] && <span className="order-steps__at">{formatDateTime(String(o[st.at]))}</span>}
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            <div className="order-next">
+              {o.status === "pending_confirmation" && (
+                <>
+                  <h2 className="h3">{t("next.pending")}</h2>
+                  <ul className="order-reasons">
+                    {o.confirm_reasons.map((r) => (
+                      <li key={r}>{t(`reasons.${r}`)}</li>
+                    ))}
+                  </ul>
+                  {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at) })}</p>}
+                </>
+              )}
+              {o.status === "awaiting_payment" && o.payment_method === "card" && o.total_gross != null && (
+                <>
+                  <h2 className="h3">{t("next.payCard")}</h2>
+                  <form action={`/api/orders/${o.ref}`} method="post">
+                    <input type="hidden" name="t" value={token} />
+                    <input type="hidden" name="action" value="pay" />
+                    <button className="btn btn--red" type="submit">
+                      {t("payNow", { amount: formatEur(o.total_gross) })}
+                    </button>
+                  </form>
+                  <p className="form-note">{t("cardNote")}</p>
+                  {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at) })}</p>}
+                </>
+              )}
+              {o.status === "awaiting_payment" && o.payment_method === "bank_transfer" && o.total_gross != null && (
+                <>
+                  <h2 className="h3">{t("next.payTransfer")}</h2>
+                  <dl className="bank">
+                    {[
+                      [t("bank.holder"), s.bank.holder],
+                      [t("bank.iban"), formatIban(s.bank.iban)],
+                      [t("bank.bic"), s.bank.bic],
+                      [t("bank.name"), s.bank.bankName],
+                      [t("bank.amount"), formatEur(o.total_gross)],
+                      [t("bank.reference"), o.ref],
+                    ]
+                      .filter(([, v]) => v)
+                      .map(([k, v]) => (
+                        <div key={k}>
+                          <dt>{k}</dt>
+                          <dd className="tnum">{v}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                  {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at) })}</p>}
+                </>
+              )}
+              {o.status === "paid" && <h2 className="h3">{t("next.paid")}</h2>}
+              {(o.status === "shipped" || o.status === "delivered") && (
+                <>
+                  <h2 className="h3">{o.status === "shipped" ? t("next.shipped") : t("next.delivered")}</h2>
+                  <dl className="bank">
+                    {o.carrier && (
+                      <div>
+                        <dt>{t("carrier")}</dt>
+                        <dd>{o.carrier}</dd>
+                      </div>
+                    )}
+                    {o.tracking_number && (
+                      <div>
+                        <dt>{t("tracking")}</dt>
+                        <dd className="tnum">
+                          {o.tracking_url ? (
+                            <a href={o.tracking_url} rel="noopener noreferrer" target="_blank">
+                              {o.tracking_number}
+                            </a>
+                          ) : (
+                            o.tracking_number
+                          )}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </>
+              )}
+              {closed && (
+                <>
+                  <h2 className="h3">{t(`closed.${o.status}`)}</h2>
+                  {o.cancel_reason && <p className="muted">{o.cancel_reason}</p>}
+                </>
+              )}
+            </div>
+
+            <div className="order-blocks">
+              <div>
+                <h2 className="label-h">{t("deliverTo")}</h2>
+                <p>
+                  {o.ship_name}
+                  <br />
+                  {o.ship_street}
+                  <br />
+                  {o.ship_postcode} {o.ship_town}
+                  <br />
+                  {country}
+                </p>
+              </div>
+              <div>
+                <h2 className="label-h">{t("contact")}</h2>
+                <p>
+                  {o.name}
+                  {o.company ? `, ${o.company}` : ""}
+                  <br />
+                  {o.email}
+                  <br />
+                  {o.phone}
+                </p>
+              </div>
+            </div>
+
+            {(review || canReview(o)) && <OrderReview orderRef={o.ref} token={token} review={review} suggestedName={shortName(o.name)} flash={one("review")} />}
+
+            {(o.status === "pending_confirmation" || o.status === "awaiting_payment") && (
+              <details className="order-cancel">
+                <summary>{t("cancel.open")}</summary>
+                <form action={`/api/orders/${o.ref}`} method="post">
+                  <input type="hidden" name="t" value={token} />
+                  <input type="hidden" name="action" value="cancel" />
+                  <p className="muted">{t("cancel.line")}</p>
+                  <button className="btn btn--outline btn--sm" type="submit">
+                    {t("cancel.confirm")}
+                  </button>
+                </form>
+              </details>
+            )}
+          </section>
+
+          <aside className="summary" aria-labelledby="o-sum">
+            <h2 id="o-sum">{t("summary")}</h2>
+            <ul className="summary__lines">
+              {o.items.map((i) => (
+                <li key={i.engine_id}>
+                  <span>
+                    {i.title}
+                    <small className="muted"> · {i.sku}</small>
+                  </span>
+                  <span className="tnum">{formatEur(i.unit_gross)}</span>
+                </li>
+              ))}
+            </ul>
+            <dl>
+              <div className="summary__small">
+                <dt>{t("vatIncl")}</dt>
+                <dd className="tnum">{formatEur(o.items_vat + (o.shipping_vat ?? 0))}</dd>
+              </div>
+              <div>
+                <dt>{t("delivery")}</dt>
+                <dd className="tnum">{o.shipping_gross != null ? formatEur(o.shipping_gross) : t("toConfirm")}</dd>
+              </div>
+              <div className="summary__total">
+                <dt>{t("total")}</dt>
+                <dd className="tnum">{o.total_gross != null ? formatEur(o.total_gross) : t("toConfirm")}</dd>
+              </div>
+            </dl>
+            <p className="form-note">{t("keepLink")}</p>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}

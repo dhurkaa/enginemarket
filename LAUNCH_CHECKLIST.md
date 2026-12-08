@@ -1,0 +1,86 @@
+# Launch checklist
+
+What is built and tested, and what still needs a person, an account or a decision before EngineMarket takes
+real orders. Nothing below marked **open** may be shown to customers as done.
+
+Status on 2026-12-03: **not ready for commercial launch** — the platform is complete in code and tested (on
+PGlite and on PostgreSQL 18), but the business facts, legal texts and external accounts are not yet confirmed.
+
+## Built and verified in this repository
+
+| Area | What exists | How it is verified |
+|---|---|---|
+| Public site | Home, inventory, engine pages, sourcing, workshops, standards, delivery, about, contact, legal, 404 | Playwright (`tests/acceptance.spec.ts`), browser passes at 360–1920 px |
+| Motion | One system (`app/motion.css`, `components/reveal.tsx`, `components/use-dialog.ts`), reduced-motion aware | Playwright motion tests with and without `prefers-reduced-motion` |
+| Engine information | Every published listing shows its engine family: description, technical data, output by version, factory applications, notes for fitters, sources (`content/engines.en.ts`, researched 2026-12-04). Labelled as published figures for the engine type, never as this unit's measurements; where sources disagree on a BMW type code, the page says so | Browser check of all 12 public engine pages, phone and desktop |
+| Enquiries | Quote, compatibility, sourcing, trade, delivery, contact: stored first, then mailed; rate-limited, spam-trapped | Playwright journeys; API tests |
+| Ordering | Cart, checkout, server-side totals, VAT from verified prices, confirmation workflow, order page with private link | `tests/journeys.spec.ts` "Direct ordering" |
+| Stock | One unit = one row in `allocations` (primary key): two buyers can never hold the same engine; units locked in id order, so overlapping carts queue instead of deadlocking | Race tests in `tests/journeys.spec.ts`; on PostgreSQL 18 also 900 simultaneous orders in 30 rounds (one unit, a shared pair in opposite cart order, a shared triple in random order): exactly one winner per round, every other buyer told, no errors |
+| Payments | Stripe Checkout integration (hosted, signed webhooks, idempotent), bank transfer, refunds | Sandbox journey; unit tests for signatures; **live Stripe not exercised** |
+| Reviews | Buyers review an order once it is marked delivered, from their private order link (one per order, with consent); the delivered mail invites them. Nothing shows until the team publishes it in `/admin/reviews`; a review not published needs one of four reasons, which the buyer sees. Published reviews on `/reviews`, the home page (only once there is one) and a rating line on engine pages, with the rules they are collected by. Buyers can take theirs down. No invented or imported reviews | Playwright "after delivery the buyer reviews the order…"; unit tests for the review form |
+| Admin | Inventory with per-field verification, photos, publishing rules; orders (confirm, paid, ship, deliver, cancel, refund); enquiries; settings | Playwright admin journeys |
+| Audit | Every inventory change, order transition and settings change in `audit_log` / `order_events` | Visible in the admin order history |
+| Backups | `npm run db:backup` / `db:restore` (PGlite), `pg_restore` (PostgreSQL, steps in `scripts/backup.mjs`) | Verified 2026-12-03. PGlite: restore into an empty folder (identical row counts), refusal to overwrite, pruning. PostgreSQL 18 (`pg_dump`): restore into a new database and in place over a deliberately damaged copy, both identical to the original in every table, row for row (content hash); pruning. Schedule **open** |
+| Errors | JSON error lines + optional `ERROR_WEBHOOK_URL` (`instrumentation.ts`) | — |
+| Speed | Lighthouse, mobile with throttling, production build (2026-12-03) | Home 91, inventory 94, engine page 93, workshops 89, contact 98; layout shift 0 everywhere; largest paint 1.1–2.2 s |
+| Accessibility | axe-core, WCAG 2.2 AA + best practices, phone and desktop, dialogs and drawers open | `tests/a11y.spec.ts`: no violations; Lighthouse accessibility 99–100 |
+| Database | PostgreSQL code path (`DATABASE_URL`, `pg` driver, advisory-locked migrations) | Verified 2026-12-03 on a local PostgreSQL 18.7 with password (SCRAM) login: `db:setup` (a second run changes nothing), four migrators at once (fixed: the second crashed), the full e2e suite (79/79), the site served from a restored backup. **Still open**: one run against the hosting provider's own database (TLS, connection pooler, limits) — see README, "run the browser journeys against PostgreSQL" |
+
+## Open: needs the business
+
+- [ ] **Company identity** for the imprint, invoices and the About page: registered name, address, register
+      number, VAT ID, managing director → `/admin/settings` → Company. The imprint is incomplete without it.
+- [ ] **Contact details**: confirm `sales@enginemarket.eu` exists; add phone and opening hours if they should show.
+- [ ] **Prices**: for every listing that may be sold online, a fixed price marked *verified*, with VAT included
+      or not and the rate, also marked *verified*. Until then listings are quoted by hand (correct behaviour).
+      Fastest way: fill `stock-prices.csv` (one row per published listing; regenerate with
+      `npm run inventory:prices -- --template stock-prices.csv`), then `npm run inventory:prices -- stock-prices.csv`
+      to check and `--apply` to write. Four listings are lots of several parts (B58B30A, N55B30A, N54B30A, N52B30A
+      crankshafts): one order buys the whole lot, so price them as a lot or leave them on quote.
+- [ ] **VAT handling**: Slovak standard rate (23 %) is used for delivery; confirm. Cross-border B2B orders with
+      an EU VAT ID are held for manual confirmation (reverse charge is **not** applied automatically) — confirm the
+      accountant's rule. All stock is new, 0 km (confirmed by the business 2026-12-04), so the second-hand margin
+      scheme should not apply; confirm.
+- [ ] **Delivery prices** per country, confirmed with the carrier → `/admin/settings` → Ordering. Countries
+      without a price are confirmed by hand per order.
+- [ ] **Warranty, returns and grading**: the grade texts on /standards are descriptive only; the page says so.
+      Confirm the real policy before setting `GRADES_CONFIRMED=true` or promising any cover.
+- [ ] **Engine information**: the family figures come from published sources, several of them secondary. Check
+      each listing's type code and part number against ETK / EPC, especially which BMW B58 code (A/B/C) and N63
+      generation each unit is, and correct `content/engines.en.ts` where the documents differ.
+- [ ] **Listing review**: `PLACEHOLDER_DATA.md` lists what is unconfirmed per listing. In particular
+      **em-0002 (B58B30A)** is listed as *components* (cylinder heads, crankshafts, blocks in the photographs), not
+      as an engine — confirm with the supplier. em-0018 and em-0025 are held in *review*.
+- [ ] Decide to switch **direct ordering** on (`/admin/settings` → Ordering). It is off by default.
+
+## Open: needs legal review
+
+- [ ] Terms of sale, privacy policy, cookie notice, imprint (`content/legal.en.ts`, all marked draft on the site).
+      The terms now describe online ordering, holds, card and transfer payment; a lawyer must confirm them,
+      including the consumer withdrawal right for distance sales of used engines.
+
+## Open: needs accounts and configuration (production)
+
+- [ ] **Hosting** with Node 20.9+ and a **PostgreSQL** database (`DATABASE_URL`). PGlite is for development or a
+      single server only. Run `npm run db:setup` once.
+- [ ] `SESSION_SECRET` (long random), `NEXT_PUBLIC_SITE_URL`.
+- [ ] **Mail**: Resend or SMTP, verified sender domain (SPF, DKIM), `MAIL_FROM`, `MAIL_TO`. Until then every mail
+      is printed to the log and the admin shows "not sent".
+- [ ] **Stripe** (accepts Slovak merchants, subject to their own onboarding): account activation,
+      `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, webhook endpoint `/api/payments/webhook/stripe` with the events
+      listed in `.env.example`. Then one real low-value test payment and refund end to end. Alternatives if
+      preferred: Comgate, GoPay, Tatra banka — they would need their own adapter in `lib/payments/index.ts`.
+- [ ] **Bank account** for transfers → `/admin/settings` → Bank transfer.
+- [ ] Make sure `PAYMENTS_SANDBOX` is **not** set in production.
+- [ ] **Backups**: schedule `npm run db:backup` daily (cron or host scheduler) to storage outside the server, and
+      switch on the database provider's point-in-time recovery. Do one test restore.
+- [ ] **Monitoring**: point `ERROR_WEBHOOK_URL` (or the host's log drain) at an alerting service.
+- [ ] **Admin**: create real accounts with `npm run admin:create`, remove `ADMIN_BOOTSTRAP_*`.
+- [ ] Domain, HTTPS, and `NEXT_PUBLIC_NOINDEX=true` on staging only.
+
+## Before the first real order
+
+1. One listing with a verified price and VAT, published, in stock.
+2. Ordering on, a delivery price for at least the home country.
+3. Place an order on the live site with a real card for a small amount, check the webhook marks it paid, the
+   emails arrive, then refund it from the admin and check the provider shows the refund.
