@@ -1,0 +1,57 @@
+# One-command local stack: PostgreSQL and the application.
+#
+#   cp .env.example .env        # then set SESSION_SECRET (openssl rand -hex 32)
+#   docker compose up --build   # http://localhost:3000
+#
+# The database is migrated and seeded on first start (DB_AUTO_MIGRATE). This file is for local use and
+# staging-like trials; production uses the host's own PostgreSQL, TLS and secrets.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: enginemarket
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-enginemarket-local}
+      POSTGRES_DB: enginemarket
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U enginemarket -d enginemarket"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      # "staging" applies the deployed rules (strong secret, real database) without requiring https.
+      APP_ENV: ${APP_ENV:-staging}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env (openssl rand -hex 32)}
+      DATABASE_URL: postgres://enginemarket:${POSTGRES_PASSWORD:-enginemarket-local}@db:5432/enginemarket
+      DB_AUTO_MIGRATE: "true"
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_TO: ${MAIL_TO:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      PAYMENTS_SANDBOX: ${PAYMENTS_SANDBOX:-}
+      JOBS_SECRET: ${JOBS_SECRET:-}
+    restart: unless-stopped
+
+volumes:
+  db-data:

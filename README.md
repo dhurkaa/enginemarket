@@ -25,14 +25,20 @@ npm run dev                   # http://localhost:3000 — local PGlite database 
 |---|---|
 | `npm run dev` | Development server on port 3000 |
 | `npm run build` / `npm run start` | Production build / serve it |
-| `npm run lint` · `npm run typecheck` | ESLint · TypeScript |
-| `npm test` | Unit tests (Vitest, `tests/unit`): money arithmetic, webhook signatures, schemas |
+| `npm run lint` · `npm run typecheck` | ESLint · TypeScript (generates the route types first, so it passes on a fresh clone) |
+| `npm run format` · `npm run format:check` | Prettier: write · check (CI runs the check) |
+| `npm test` | Vitest: unit tests (`tests/unit`) and the order and payment integration tests (`tests/integration`, in-memory database; set `TEST_DATABASE_URL` to run them on PostgreSQL) |
 | `npm run test:e2e` | Browser journeys (Playwright, `tests/*.spec.ts`). Builds and starts its own server on port 3100 with an in-memory database, the payment sandbox and a test admin, so nothing touches your data |
 | `npm run db:setup` · `db:migrate` · `db:seed` | Database: migrate and seed / migrate / add missing seed listings |
 | `npm run admin:create -- you@company.eu` | Create or reset an admin account |
 | `npm run inventory:prices -- --template sheet.csv` · `-- sheet.csv [--apply]` | Write a price sheet (one row per published listing) · read it back: a complete row sets a verified price and VAT and puts the unit in stock. Dry run unless `--apply` |
 | `npm run db:backup` · `npm run db:restore -- <file>` | Backups (pg_dump for PostgreSQL, a data-dir archive for PGlite) |
 | `npm run media:build` · `npm run media:cutouts` | Rebuild listing photos from `media/originals` · cut photos out of their white backdrop for the dark stages |
+
+With Docker: `cp .env.example .env`, set `SESSION_SECRET`, then `docker compose up --build` starts PostgreSQL
+and the application on http://localhost:3000. Node version: see `.nvmrc`.
+
+Fonts (Manrope, Geist, Geist Mono) are served from `app/fonts`; a build fetches nothing from the network.
 
 Playwright uses the installed Google Chrome (`channel: "chrome"`); without Chrome run
 `npx playwright install chromium` once and set `PW_CHANNEL=""`.
