@@ -9,9 +9,15 @@ const phone = z
   .trim()
   .max(40, "phone")
   .refine((v) => (v.match(/\d/g) ?? []).length >= 6 && /^[+\d\s()./-]+$/.test(v), "phone");
-const optionalPhone = z.union([z.literal(""), phone]).optional().default("");
+const optionalPhone = z
+  .union([z.literal(""), phone])
+  .optional()
+  .default("");
 const country = z.enum(site.countries, { message: "country" });
-const optionalCountry = z.union([z.literal(""), country]).optional().default("");
+const optionalCountry = z
+  .union([z.literal(""), country])
+  .optional()
+  .default("");
 export const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
 const vinOptional = z
   .string()
@@ -45,7 +51,10 @@ export const quoteSchema = z.object({
   vin: vinOptional,
   vehicle: text(200, "vehicle").optional().default(""),
   message,
-  reserve: z.union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("")]).optional().transform((v) => v === true || v === "true"),
+  reserve: z
+    .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("")])
+    .optional()
+    .transform((v) => v === true || v === "true"),
   consent,
   ...guard,
 });
@@ -64,7 +73,10 @@ export const questionSchema = z.object({
 export const compatibilitySchema = z
   .object({
     kind: z.literal("compatibility"),
-    engineId: z.union([z.literal(""), engineId]).optional().default(""),
+    engineId: z
+      .union([z.literal(""), engineId])
+      .optional()
+      .default(""),
     name,
     email,
     phone: optionalPhone,
@@ -130,7 +142,10 @@ export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
 export const contactSchema = z.object({
   kind: z.literal("contact"),
-  engineId: z.union([z.literal(""), engineId]).optional().default(""),
+  engineId: z
+    .union([z.literal(""), engineId])
+    .optional()
+    .default(""),
   name,
   email,
   phone: optionalPhone,
@@ -144,7 +159,10 @@ export const contactSchema = z.object({
 
 export const deliverySchema = z.object({
   kind: z.literal("delivery"),
-  engineId: z.union([z.literal(""), engineId]).optional().default(""),
+  engineId: z
+    .union([z.literal(""), engineId])
+    .optional()
+    .default(""),
   name,
   email,
   phone: optionalPhone,

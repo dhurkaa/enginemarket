@@ -99,11 +99,7 @@ export const ENGINE_REFERENCE: EngineReference[] = [
       ["M3 CS, M4 CSL", "405 kW (550 PS), 650 Nm"],
       ["M2 (G87)", "338 kW (460 PS), 550 Nm; from 2024 353 kW (480 PS)"],
     ],
-    applications: [
-      "BMW X3 M (F97), X4 M (F98), from 2019",
-      "BMW M3 Saloon (G80), M3 Touring (G81), M4 Coupé and Convertible (G82/G83), from 2020",
-      "BMW M2 (G87), from 2023",
-    ],
+    applications: ["BMW X3 M (F97), X4 M (F98), from 2019", "BMW M3 Saloon (G80), M3 Touring (G81), M4 Coupé and Convertible (G82/G83), from 2020", "BMW M2 (G87), from 2023"],
     notes: [
       "The rating is set by the variant and its software: BMW uses several S58 type codes (S58B30T0 in the X3 M and X4 M, for example). We confirm the version from the part number.",
       "The engine control unit is coded to the car it came from; a replacement is matched by a BMW-capable workshop.",
@@ -145,9 +141,7 @@ export const ENGINE_REFERENCE: EngineReference[] = [
       "BMW X3 xDrive35i (F25), X4 xDrive35i (F26), X5 xDrive35i (E70/F15), X6 xDrive35i (E71/F16)",
       "BMW M135i (F20/F21), M235i (F22/F23), M2 (F87)",
     ],
-    notes: [
-      "N55 and N54 share bore and stroke, but most other parts differ: we check part numbers before anything is used across the two.",
-    ],
+    notes: ["N55 and N54 share bore and stroke, but most other parts differ: we check part numbers before anything is used across the two."],
     variants: {
       N55B30A: "N55B30A is the standard N55, listed at 225 kW (306 PS) / 400 Nm in most applications.",
     },
@@ -223,7 +217,10 @@ export const ENGINE_REFERENCE: EngineReference[] = [
       "The N52 crankshaft has an 88.0 mm stroke; the N54 and N55 use 89.6 mm. Using it in another engine changes the stroke and piston height, so it is not a drop-in N54 or N55 part: ask us before you plan it as one.",
     ],
     sources: [
-      { label: "BMW Group technical training: 2007 engine introduction (ST613)", url: "https://archive.org/download/BMWTechnicalTrainingDocuments/ST613%202007%20NG6%20Engines/01_2007%2520Engine%2520Introduction.pdf" },
+      {
+        label: "BMW Group technical training: 2007 engine introduction (ST613)",
+        url: "https://archive.org/download/BMWTechnicalTrainingDocuments/ST613%202007%20NG6%20Engines/01_2007%2520Engine%2520Introduction.pdf",
+      },
       { label: "Wikipedia: BMW N52", url: "https://en.wikipedia.org/wiki/BMW_N52" },
     ],
   },
@@ -232,7 +229,7 @@ export const ENGINE_REFERENCE: EngineReference[] = [
     makes: BMW,
     match: /^N63/i,
     summary: [
-      "The N63 is BMW's 4.4-litre twin-turbo V8, introduced in 2008. Its turbochargers sit inside the V between the cylinder banks (a \"hot V\", which BMW introduced with this engine), keeping the exhaust path short and the engine compact.",
+      'The N63 is BMW\'s 4.4-litre twin-turbo V8, introduced in 2008. Its turbochargers sit inside the V between the cylinder banks (a "hot V", which BMW introduced with this engine), keeping the exhaust path short and the engine compact.',
       "BMW updated it three times: N63TU (2012, Valvetronic added), N63TU2 (2016) and N63TU3 (2018, larger twin-scroll turbochargers, higher injection pressure). Each generation has its own cylinder heads, turbochargers and wiring.",
     ],
     facts: [
@@ -355,10 +352,14 @@ export const ENGINE_REFERENCE: EngineReference[] = [
       "The engine control unit is coded to the car it came from; a replacement is matched by a Mercedes-capable workshop.",
     ],
     variants: {
-      "139580": "The supplier names the C 43, GT 43 and SL 43 for type 139.580. One parts seller also lists 139.580 for the C 63 S E PERFORMANCE (W206), so we confirm against the part number on the engine.",
+      "139580":
+        "The supplier names the C 43, GT 43 and SL 43 for type 139.580. One parts seller also lists 139.580 for the C 63 S E PERFORMANCE (W206), so we confirm against the part number on the engine.",
     },
     sources: [
-      { label: "Mercedes-Benz Canada: the new Mercedes-AMG C 43 4MATIC", url: "https://media.mercedes-benz.ca/releases/release-b8bdc9f19f2cd4c6ccfc09acd9016f63-the-new-mercedes-amg-c-43-4matic-more-power-and-efficiency" },
+      {
+        label: "Mercedes-Benz Canada: the new Mercedes-AMG C 43 4MATIC",
+        url: "https://media.mercedes-benz.ca/releases/release-b8bdc9f19f2cd4c6ccfc09acd9016f63-the-new-mercedes-amg-c-43-4matic-more-power-and-efficiency",
+      },
       { label: "Wikipedia: Mercedes-Benz M139 engine", url: "https://en.wikipedia.org/wiki/Mercedes-Benz_M139_engine" },
       { label: "Motor1: SL 43 debuts with F1 turbo tech", url: "https://www.motor1.com/news/578120/mercedes-amg-sl43-debuts-turbo-four-f1/" },
       { label: "paultan.org: 2024 Mercedes-AMG GT 43", url: "https://paultan.org/2024/03/20/2024-mercedes-amg-gt43-debuts/" },
@@ -393,9 +394,7 @@ export const ENGINE_REFERENCE: EngineReference[] = [
       "Mercedes-Benz GLE (V167), GLS (X167)",
       "Mercedes-AMG 53 models (E 53, CLS 53, GLE 53, AMG GT 53 4-door)",
     ],
-    notes: [
-      "The 48-volt starter-generator and the engine software belong together: a replacement engine is coded to the car by a Mercedes-capable workshop.",
-    ],
+    notes: ["The 48-volt starter-generator and the engine software belong together: a replacement engine is coded to the car by a Mercedes-capable workshop."],
     variants: {
       "256930":
         "Engine databases list type 256.930 at 270 kW (367 PS) / 500 Nm, and some also at 320 kW (435 PS). This unit's factory label reads A 256 010 08 03, type 256930, dated 26.10.2022; we confirm the version against that part number.",

@@ -109,12 +109,7 @@ export function Gallery({ photos, title, caption }: { photos: GalleryPhoto[]; ti
             <Image src={stageImg(base)} alt={i === shown ? base.alt : ""} fill preload={shown === 0} sizes="(max-width: 980px) 100vw, 680px" />
           </div>
           {i !== shown && (
-            <div
-              key={next.url}
-              className="photo-layer photo-layer--next"
-              data-loaded={loaded}
-              onAnimationEnd={() => setShown(i)}
-            >
+            <div key={next.url} className="photo-layer photo-layer--next" data-loaded={loaded} onAnimationEnd={() => setShown(i)}>
               <Image src={stageImg(next)} alt={next.alt} fill sizes="(max-width: 980px) 100vw, 680px" onLoad={() => setLoaded(true)} />
             </div>
           )}

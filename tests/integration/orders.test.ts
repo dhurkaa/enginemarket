@@ -78,7 +78,15 @@ beforeAll(async () => {
   const upsert = "insert into settings (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value";
   await db.query(upsert, [
     "ordering",
-    JSON.stringify({ enabled: true, confirmBeforePayment: false, holdHours: 72, shippingVatRate: 0.23, rates: { SK: 100, CZ: 120 }, homeCountry: "SK", foreignConsumerVat: "origin" }),
+    JSON.stringify({
+      enabled: true,
+      confirmBeforePayment: false,
+      holdHours: 72,
+      shippingVatRate: 0.23,
+      rates: { SK: 100, CZ: 120 },
+      homeCountry: "SK",
+      foreignConsumerVat: "origin",
+    }),
   ]);
   await db.query(upsert, ["bank", JSON.stringify({ holder: "EngineMarket Test", iban: "SK3112000000198742637541", bic: "TATRSKBX", bankName: "Test Bank" })]);
   // A switch the tests use to make a transaction fail half way, on PGlite and PostgreSQL alike.

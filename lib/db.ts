@@ -37,13 +37,7 @@ export function getDb(): Promise<Db> {
 export async function audit(actor: string, action: string, entity: string, entityId: string | null, data: Record<string, unknown> = {}) {
   try {
     const db = await getDb();
-    await db.query("insert into audit_log (actor, action, entity, entity_id, data) values ($1,$2,$3,$4,$5)", [
-      actor,
-      action,
-      entity,
-      entityId,
-      JSON.stringify(data),
-    ]);
+    await db.query("insert into audit_log (actor, action, entity, entity_id, data) values ($1,$2,$3,$4,$5)", [actor, action, entity, entityId, JSON.stringify(data)]);
   } catch (err) {
     log.error("audit entry could not be written", err, { action, entity });
   }

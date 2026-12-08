@@ -65,10 +65,12 @@ export async function createUserAction(_prev: CreateUserState, fd: FormData): Pr
   if (!isRole(role)) return { error: "Choose a role." };
   const password = `${randomBytes(12).toString("base64url")}7a`;
   const db = await getDb();
-  const ins = await db.query<{ id: string }>(
-    "insert into admin_users (email, name, password_hash, role) values ($1, $2, $3, $4) on conflict (email) do nothing returning id",
-    [email, name || email.split("@")[0], await hashPassword(password), role],
-  );
+  const ins = await db.query<{ id: string }>("insert into admin_users (email, name, password_hash, role) values ($1, $2, $3, $4) on conflict (email) do nothing returning id", [
+    email,
+    name || email.split("@")[0],
+    await hashPassword(password),
+    role,
+  ]);
   if (!ins.rows.length) return { error: "An account with that email already exists." };
   await audit(actor.email, "team.user_created", "admin_user", ins.rows[0].id, { email, role });
   return { created: { email, password } };

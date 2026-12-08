@@ -1,4 +1,7 @@
-export const normaliseCode = (s) => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+export const normaliseCode = (s) =>
+  String(s ?? "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
 
 export function slugify(s) {
   return String(s)

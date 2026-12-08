@@ -55,13 +55,13 @@ export const legal: Record<"terms" | "privacy" | "imprint" | "cookies", LegalDoc
       },
       {
         h: "5. Delivery",
-        p: ["Delivery cost and transit time are quoted for each order and destination. Please inspect the consignment on arrival and note any visible damage on the carrier's delivery note."],
+        p: [
+          "Delivery cost and transit time are quoted for each order and destination. Please inspect the consignment on arrival and note any visible damage on the carrier's delivery note.",
+        ],
       },
       {
         h: "6. Warranty and statutory rights",
-        p: [
-          "Any warranty offered for a specific item is stated in writing on its quotation. Your statutory rights as a consumer are not limited by these terms.",
-        ],
+        p: ["Any warranty offered for a specific item is stated in writing on its quotation. Your statutory rights as a consumer are not limited by these terms."],
       },
       {
         h: "7. Withdrawal for consumers",
@@ -102,15 +102,21 @@ export const legal: Record<"terms" | "privacy" | "imprint" | "cookies", LegalDoc
       },
       {
         h: "How long we keep it",
-        p: ["Enquiries that do not lead to a sale are deleted after a retention period to be set by the business. Invoices and the data on them are kept as long as accounting law requires."],
+        p: [
+          "Enquiries that do not lead to a sale are deleted after a retention period to be set by the business. Invoices and the data on them are kept as long as accounting law requires.",
+        ],
       },
       {
         h: "Who else sees it",
-        p: ["Our hosting, database and email providers process data on our behalf under data processing agreements. A carrier receives the delivery details it needs. We do not sell data or use it for advertising."],
+        p: [
+          "Our hosting, database and email providers process data on our behalf under data processing agreements. A carrier receives the delivery details it needs. We do not sell data or use it for advertising.",
+        ],
       },
       {
         h: "Your rights",
-        p: ["You may ask for a copy of your data, its correction or deletion, a restriction, or object to its use, and take it elsewhere. You may also complain to your national data protection authority."],
+        p: [
+          "You may ask for a copy of your data, its correction or deletion, a restriction, or object to its use, and take it elsewhere. You may also complain to your national data protection authority.",
+        ],
       },
       { h: "Cookies", p: ["This website sets no tracking or advertising cookies. See the cookie notice."] },
     ],
@@ -128,7 +134,9 @@ export const legal: Record<"terms" | "privacy" | "imprint" | "cookies", LegalDoc
       { h: "Contact", p: [`Email ${email}${site.contact.phone.published ? ` · Phone ${site.contact.phone.value}` : ""}`] },
       {
         h: "Trademarks",
-        p: ["Vehicle and engine manufacturer names are trademarks of their owners and are used only to describe what a part is and which vehicles it may fit. EngineMarket is not affiliated with any manufacturer."],
+        p: [
+          "Vehicle and engine manufacturer names are trademarks of their owners and are used only to describe what a part is and which vehicles it may fit. EngineMarket is not affiliated with any manufacturer.",
+        ],
       },
     ],
   },

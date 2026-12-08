@@ -308,7 +308,10 @@ test.describe("Engine page", () => {
     const rows = page.locator(".pdp dl.spec > div");
     const spec: Record<string, string> = {};
     for (let i = 0; i < (await rows.count()); i++) {
-      spec[(await rows.nth(i).locator("dt").textContent())!] = await rows.nth(i).locator("dd").evaluate((el) => el.firstChild?.textContent ?? "");
+      spec[(await rows.nth(i).locator("dt").textContent())!] = await rows
+        .nth(i)
+        .locator("dd")
+        .evaluate((el) => el.firstChild?.textContent ?? "");
     }
     expect(spec).toMatchObject({
       Manufacturer: "BMW",
@@ -446,7 +449,12 @@ test.describe("Enquiry form", () => {
     page.on("request", (r) => r.url().endsWith("/api/leads") && r.method() === "POST" && posts++);
     await page.goto("/contact");
     await sendButton(page).click();
-    for (const msg of ["Enter your name.", "Enter an email address like name@example.com.", "Write a few words about what you need.", "Please agree so we can store and answer your request."]) {
+    for (const msg of [
+      "Enter your name.",
+      "Enter an email address like name@example.com.",
+      "Write a few words about what you need.",
+      "Please agree so we can store and answer your request.",
+    ]) {
       await expect(page.getByText(msg)).toBeVisible();
     }
     const name = page.getByLabel("Your name");
@@ -676,7 +684,10 @@ test.describe("Phone, 375 px", () => {
     await expect(open).toBeFocused();
 
     await open.click();
-    await page.getByRole("dialog", { name: "Main" }).getByRole("link", { name: /^Engines/ }).click();
+    await page
+      .getByRole("dialog", { name: "Main" })
+      .getByRole("link", { name: /^Engines/ })
+      .click();
     await expect(page).toHaveURL(/\/engines$/);
     await expect(page.getByRole("dialog", { name: "Main" })).toBeHidden();
   });
@@ -719,4 +730,3 @@ test.describe("Search engines", () => {
     expect((await res.body()).length).toBeGreaterThan(20_000);
   });
 });
-

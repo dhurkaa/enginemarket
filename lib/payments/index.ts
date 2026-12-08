@@ -123,7 +123,9 @@ const stripe: Provider = {
     const ev = JSON.parse(raw) as {
       id: string;
       type: string;
-      data: { object: { id: string; payment_status?: string; payment_intent?: string | null; amount_total?: number; currency?: string; amount_refunded?: number; amount?: number } };
+      data: {
+        object: { id: string; payment_status?: string; payment_intent?: string | null; amount_total?: number; currency?: string; amount_refunded?: number; amount?: number };
+      };
     };
     const o = ev.data.object;
     const base = { eventId: ev.id, providerRef: o.id, intentRef: o.payment_intent ?? null, amountCents: o.amount_total ?? null, currency: o.currency?.toUpperCase() ?? null };

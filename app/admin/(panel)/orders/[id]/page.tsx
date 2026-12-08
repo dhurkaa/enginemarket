@@ -205,7 +205,9 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                       <td className="tnum">{formatEur(p.amount)}</td>
                       <td className="tnum">{p.refunded_amount ? formatEur(p.refunded_amount) : "—"}</td>
                       <td>
-                        <span className={`chip ${["succeeded"].includes(p.status) ? "chip--plain" : p.status === "pending" ? "chip--warn" : "chip--plain"}`}>{p.status.replace("_", " ")}</span>
+                        <span className={`chip ${["succeeded"].includes(p.status) ? "chip--plain" : p.status === "pending" ? "chip--warn" : "chip--plain"}`}>
+                          {p.status.replace("_", " ")}
+                        </span>
                       </td>
                     </tr>
                   ))}
@@ -259,7 +261,13 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                     {e.type.startsWith("mail_") && (
                       <span className="muted">
                         {" "}
-                        (customer: {(e.data.customer as { mode?: string; delivered?: boolean })?.delivered ? "sent" : (e.data.customer as { mode?: string })?.mode === "console" ? "not sent, mail not configured" : "failed"})
+                        (customer:{" "}
+                        {(e.data.customer as { mode?: string; delivered?: boolean })?.delivered
+                          ? "sent"
+                          : (e.data.customer as { mode?: string })?.mode === "console"
+                            ? "not sent, mail not configured"
+                            : "failed"}
+                        )
                       </span>
                     )}
                     {e.type === "paid_after_close" && <b style={{ color: "#b42318" }}> Money received after the order closed: refund it.</b>}

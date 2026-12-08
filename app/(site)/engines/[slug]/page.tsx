@@ -125,7 +125,10 @@ export default async function EnginePage({ params }: Props) {
   // Availability and price lead the page in the offer panel; on the printed sheet they are rows like the rest.
   const printRows = [
     { label: t("availability"), value: t(`status.${stock}`) },
-    { label: t("price"), value: e.price ? (e.price.vatShown && e.price.vatIncluded ? t("priceVat", { price: formatEur(e.price.amountEur) }) : formatEur(e.price.amountEur)) : t("priceOnRequest") },
+    {
+      label: t("price"),
+      value: e.price ? (e.price.vatShown && e.price.vatIncluded ? t("priceVat", { price: formatEur(e.price.amountEur) }) : formatEur(e.price.amountEur)) : t("priceOnRequest"),
+    },
   ];
   const ask = (type: string) => `/contact?type=${type}&engine=${encodeURIComponent(e.id)}`;
   const label = `${e.manufacturer} ${code}`;
@@ -143,11 +146,7 @@ export default async function EnginePage({ params }: Props) {
       <div className="wrap">
         <Crumbs
           label={t("breadcrumb")}
-          items={[
-            { href: "/engines", label: t("engines") },
-            { href: `/engines?brand=${brandKey(e.manufacturer)}`, label: e.manufacturer },
-            { label: code },
-          ]}
+          items={[{ href: "/engines", label: t("engines") }, { href: `/engines?brand=${brandKey(e.manufacturer)}`, label: e.manufacturer }, { label: code }]}
         />
 
         <div className="pdp">
@@ -280,4 +279,3 @@ export default async function EnginePage({ params }: Props) {
     </main>
   );
 }
-

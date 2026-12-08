@@ -9,7 +9,7 @@ export const PAGE_SIZE = 24;
 type EngineRow = Record<string, unknown> & { id: string };
 
 const iso = (v: unknown) => (v instanceof Date ? v.toISOString() : v == null ? null : String(v));
-const json = <T,>(v: unknown, fallback: T): T => {
+const json = <T>(v: unknown, fallback: T): T => {
   if (v == null) return fallback;
   if (typeof v === "string") {
     try {
@@ -69,14 +69,12 @@ async function hydrate(db: Queryable, rows: EngineRow[]): Promise<Engine[]> {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
   const [fits, photos] = await Promise.all([
-    db.query<Record<string, unknown>>(
-      "select id, engine_id, make, model, year_from, year_to, note, status from engine_fitments where engine_id = any($1) order by position, id",
-      [ids],
-    ),
-    db.query<Record<string, unknown>>(
-      "select id, engine_id, url, alt, role, width, height, position from engine_photos where engine_id = any($1) order by position, created_at",
-      [ids],
-    ),
+    db.query<Record<string, unknown>>("select id, engine_id, make, model, year_from, year_to, note, status from engine_fitments where engine_id = any($1) order by position, id", [
+      ids,
+    ]),
+    db.query<Record<string, unknown>>("select id, engine_id, url, alt, role, width, height, position from engine_photos where engine_id = any($1) order by position, created_at", [
+      ids,
+    ]),
   ]);
   const fBy = new Map<string, Fitment[]>();
   for (const f of fits.rows) {
@@ -197,10 +195,7 @@ export async function queryPublicStock(q: StockQuery): Promise<StockPage> {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(Math.max(1, q.page ?? 1), pages);
   params.push(PAGE_SIZE, (page - 1) * PAGE_SIZE);
-  const { rows } = await db.query<EngineRow>(
-    `select * from engines where ${where} order by ${order}, id limit $${params.length - 1} offset $${params.length}`,
-    params,
-  );
+  const { rows } = await db.query<EngineRow>(`select * from engines where ${where} order by ${order}, id limit $${params.length - 1} offset $${params.length}`, params);
   return { items: await publicView(db, await hydrate(db, rows)), total, page, pageSize: PAGE_SIZE, pages };
 }
 
@@ -336,8 +331,7 @@ export async function saveEngine(input: EngineInput): Promise<Engine> {
   const sku = input.sku?.trim() || `EM-${id.slice(3)}-${normaliseCode(input.code)}`;
   await db.transaction(async (tx) => {
     const prev = await tx.query<{ publication: string; published_at: unknown }>("select publication, published_at from engines where id = $1 for update", [id]);
-    const publishedAt =
-      input.publication === "published" ? (prev.rows[0]?.published_at ?? new Date().toISOString()) : (prev.rows[0]?.published_at ?? null);
+    const publishedAt = input.publication === "published" ? (prev.rows[0]?.published_at ?? new Date().toISOString()) : (prev.rows[0]?.published_at ?? null);
     const values = [
       id,
       sku,
@@ -396,10 +390,16 @@ export async function saveEngine(input: EngineInput): Promise<Engine> {
     await tx.query("delete from engine_fitments where engine_id = $1", [id]);
     let pos = 0;
     for (const f of input.fitments) {
-      await tx.query(
-        "insert into engine_fitments (engine_id, make, model, year_from, year_to, note, status, position) values ($1,$2,$3,$4,$5,$6,$7,$8)",
-        [id, f.make, f.model, f.yearFrom, f.yearTo, f.note, f.status, pos++],
-      );
+      await tx.query("insert into engine_fitments (engine_id, make, model, year_from, year_to, note, status, position) values ($1,$2,$3,$4,$5,$6,$7,$8)", [
+        id,
+        f.make,
+        f.model,
+        f.yearFrom,
+        f.yearTo,
+        f.note,
+        f.status,
+        pos++,
+      ]);
     }
   });
   return (await getEngineForAdmin(id))!;

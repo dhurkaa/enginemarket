@@ -91,8 +91,7 @@ export default async function HomePage() {
         <div className="wrap home-hero__grid">
           <div className="home-hero__copy seq">
             <h1 id="hero-h" className="display line-reveal" style={d(120)}>
-              <span style={{ ["--l" as string]: 0 }}>{t("h1a")}</span>{" "}
-              <span style={{ ["--l" as string]: 1 }}>{t("h1b")}</span>{" "}
+              <span style={{ ["--l" as string]: 0 }}>{t("h1a")}</span> <span style={{ ["--l" as string]: 1 }}>{t("h1b")}</span>{" "}
               <span style={{ ["--l" as string]: 2 }}>{t("h1c")}</span>
             </h1>
             <p className="lead" data-seq style={{ ...d(300), maxWidth: "27em" }}>

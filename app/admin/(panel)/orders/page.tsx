@@ -40,7 +40,10 @@ export default async function OrdersPage({ searchParams }: Props) {
       {(counts.attention ?? 0) > 0 && (
         <p className="notice notice--warn" role="status">
           <span style={{ gridColumn: "1 / -1" }}>
-            <strong>{counts.attention} order{counts.attention === 1 ? "" : "s"} need a person</strong> for money received late, twice, or a refund that failed.{" "}
+            <strong>
+              {counts.attention} order{counts.attention === 1 ? "" : "s"} need a person
+            </strong>{" "}
+            for money received late, twice, or a refund that failed.{" "}
             <a className="link" href="/admin/orders?attention=1" aria-current={attention ? "page" : undefined}>
               Show them
             </a>

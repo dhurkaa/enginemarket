@@ -117,9 +117,7 @@ export default async function CatalogPage({ searchParams }: Props) {
     ...(facets.fuels.length > 1 || q.fuels.length
       ? [{ name: "fuel", legend: t("fuelTitle"), options: facets.fuels.map((f) => ({ value: f.value, label: ts(`fuel.${f.value}`), count: f.count })) }]
       : []),
-    ...(splits(facets.inStock) || q.stock
-      ? [{ name: "stock", legend: t("availabilityTitle"), options: [{ value: "in_stock", label: t("inStock"), count: facets.inStock }] }]
-      : []),
+    ...(splits(facets.inStock) || q.stock ? [{ name: "stock", legend: t("availabilityTitle"), options: [{ value: "in_stock", label: t("inStock"), count: facets.inStock }] }] : []),
   ];
 
   return (
@@ -166,7 +164,10 @@ export default async function CatalogPage({ searchParams }: Props) {
                     <p className="fit__small">{[carYears(car.car) ? t("fitYears", { years: carYears(car.car) ?? "" }) : null, car.car.note].filter(Boolean).join(" · ")}</p>
                   )}
                   <p className="fit__small">{t("fitConfirm")}</p>
-                  <a className="link-red" href={`/contact?type=fitment&vehicle=${encodeURIComponent(carName(car.car) + (car.car.chassisText ? " (" + car.car.chassisText + ")" : ""))}`}>
+                  <a
+                    className="link-red"
+                    href={`/contact?type=fitment&vehicle=${encodeURIComponent(carName(car.car) + (car.car.chassisText ? " (" + car.car.chassisText + ")" : ""))}`}
+                  >
                     {t("fitCheck")}
                     <Chevron size={11} />
                   </a>

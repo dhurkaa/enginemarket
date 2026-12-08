@@ -70,9 +70,22 @@ function buildHref(params: URLSearchParams, groups: FilterGroup[], chosen: Chose
 }
 
 const readChosen = (params: URLSearchParams, groups: FilterGroup[]): Chosen => Object.fromEntries(groups.map((g) => [g.name, params.getAll(g.name)]));
-const toggled = (c: Chosen, name: string, v: string, on: boolean): Chosen => ({ ...c, [name]: on ? [...new Set([...(c[name] ?? []), v])] : (c[name] ?? []).filter((x) => x !== v) });
+const toggled = (c: Chosen, name: string, v: string, on: boolean): Chosen => ({
+  ...c,
+  [name]: on ? [...new Set([...(c[name] ?? []), v])] : (c[name] ?? []).filter((x) => x !== v),
+});
 
-function Fieldsets({ idPrefix, groups, chosen, onChange }: { idPrefix: string; groups: FilterGroup[]; chosen: Chosen; onChange: (name: string, value: string, on: boolean) => void }) {
+function Fieldsets({
+  idPrefix,
+  groups,
+  chosen,
+  onChange,
+}: {
+  idPrefix: string;
+  groups: FilterGroup[];
+  chosen: Chosen;
+  onChange: (name: string, value: string, on: boolean) => void;
+}) {
   return (
     <>
       {groups.map((g) => (

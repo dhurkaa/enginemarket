@@ -45,7 +45,15 @@ export async function readCartIds(): Promise<string[]> {
 
 /** The cart cookie is client-controlled: anything malformed is dropped, never thrown on. */
 export const parseCart = (raw: string) =>
-  [...new Set(safeDecode(String(raw ?? "").slice(0, 2000)).split(",").map((s) => s.trim()))].filter((id) => /^em-\d{4,9}$/.test(id)).slice(0, CART_MAX);
+  [
+    ...new Set(
+      safeDecode(String(raw ?? "").slice(0, 2000))
+        .split(",")
+        .map((s) => s.trim()),
+    ),
+  ]
+    .filter((id) => /^em-\d{4,9}$/.test(id))
+    .slice(0, CART_MAX);
 
 export async function orderability(e: PublicEngine): Promise<{ ok: boolean; reason: Unorderable | null; inCart: boolean }> {
   const s = await getSettings();

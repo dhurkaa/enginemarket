@@ -38,8 +38,8 @@ export function CreateUser() {
         <div className="notice notice--ok" role="status">
           <span style={{ gridColumn: "1 / -1" }} className="grid gap-2">
             <span>
-              Account created for <b>{state.created.email}</b>. Give them this first password through a separate channel; it is not shown again. They set up
-              two-factor sign-in at their first sign-in and should change the password under Security.
+              Account created for <b>{state.created.email}</b>. Give them this first password through a separate channel; it is not shown again. They set up two-factor sign-in at
+              their first sign-in and should change the password under Security.
             </span>
             <span className="secret-key">{state.created.password}</span>
           </span>

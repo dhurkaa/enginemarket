@@ -72,11 +72,20 @@ test.describe("Saving and comparing", () => {
     const rows = results(page).locator("> li");
     const tray = page.getByRole("complementary", { name: "Comparison" });
     await expect(tray).toBeHidden();
-    await rows.nth(0).getByRole("button", { name: /^Add .* to the comparison$/ }).click();
+    await rows
+      .nth(0)
+      .getByRole("button", { name: /^Add .* to the comparison$/ })
+      .click();
     await expect(tray).toBeVisible();
     await expect(tray.getByText("Add one more")).toBeVisible();
-    await rows.nth(1).getByRole("button", { name: /^Add .* to the comparison$/ }).click();
-    await rows.nth(2).getByRole("button", { name: /^Add .* to the comparison$/ }).click();
+    await rows
+      .nth(1)
+      .getByRole("button", { name: /^Add .* to the comparison$/ })
+      .click();
+    await rows
+      .nth(2)
+      .getByRole("button", { name: /^Add .* to the comparison$/ })
+      .click();
     await expect(tray.getByText("Compare 3 of 3")).toBeVisible();
     await expect(rows.nth(3).getByRole("button", { name: /The comparison holds 3 listings/ })).toHaveAttribute("aria-disabled", "true");
 
@@ -89,7 +98,10 @@ test.describe("Saving and comparing", () => {
     await expect(table.getByText("Engine family, published figures")).toBeVisible();
 
     // Removing one updates the address and the browser's list.
-    await table.getByRole("link", { name: /^Remove .* from the comparison$/ }).first().click();
+    await table
+      .getByRole("link", { name: /^Remove .* from the comparison$/ })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/compare\?ids=em-\d+,em-\d+$/);
     await expect(page.getByRole("complementary", { name: "Comparison" }).getByText("Compare 2 of 3")).toBeVisible();
   });

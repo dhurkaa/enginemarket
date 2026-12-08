@@ -35,11 +35,7 @@ function normaliseIp(raw: string): string {
 }
 
 /** A stable, non-reversible key for an address: rate limits and abuse checks never store the address itself. */
-export const hashIp = (ip: string) =>
-  createHash("sha256")
-    .update(`${sessionSecret()}:ip:${ip}`)
-    .digest("hex")
-    .slice(0, 32);
+export const hashIp = (ip: string) => createHash("sha256").update(`${sessionSecret()}:ip:${ip}`).digest("hex").slice(0, 32);
 
 export const MAX_JSON_BODY = 64 * 1024;
 

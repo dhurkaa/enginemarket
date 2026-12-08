@@ -147,17 +147,28 @@ export async function seed(db, root = process.cwd()) {
       if (!res.rows.length) return false;
       let pos = 0;
       for (const f of e.fitments ?? []) {
-        await tx.query(
-          `insert into engine_fitments (engine_id, make, model, year_from, year_to, note, status, position) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
-          [e.id, f.make, f.model, f.yearFrom, f.yearTo, f.note, f.status, pos++],
-        );
+        await tx.query(`insert into engine_fitments (engine_id, make, model, year_from, year_to, note, status, position) values ($1,$2,$3,$4,$5,$6,$7,$8)`, [
+          e.id,
+          f.make,
+          f.model,
+          f.yearFrom,
+          f.yearTo,
+          f.note,
+          f.status,
+          pos++,
+        ]);
       }
       pos = 0;
       for (const p of manifest.listings?.[e.id] ?? []) {
-        await tx.query(
-          `insert into engine_photos (engine_id, url, alt, role, width, height, position) values ($1,$2,$3,$4,$5,$6,$7)`,
-          [e.id, p.url, p.alt, p.role ?? "view", p.width, p.height, pos++],
-        );
+        await tx.query(`insert into engine_photos (engine_id, url, alt, role, width, height, position) values ($1,$2,$3,$4,$5,$6,$7)`, [
+          e.id,
+          p.url,
+          p.alt,
+          p.role ?? "view",
+          p.width,
+          p.height,
+          pos++,
+        ]);
       }
       return true;
     });

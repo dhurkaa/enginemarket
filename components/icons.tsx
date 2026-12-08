@@ -78,7 +78,6 @@ export const Chevron = ({ size = 12 }: P) => (
   </svg>
 );
 
-
 export const Bookmark = ({ size = 18, filled = false }: P & { filled?: boolean }) => (
   <svg width={size} height={size} viewBox="0 0 20 20" fill={filled ? "currentColor" : "none"} aria-hidden="true">
     <path d="M5.5 3h9a.5.5 0 0 1 .5.5V17l-5-3.4L5 17V3.5a.5.5 0 0 1 .5-.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />

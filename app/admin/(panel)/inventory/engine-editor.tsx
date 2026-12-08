@@ -1,16 +1,6 @@
 import Image from "next/image";
 import { GRADES, site } from "@/config/site";
-import {
-  CONDITIONS,
-  FUELS,
-  LISTING_KINDS,
-  PUBLICATIONS,
-  STOCK_STATUSES,
-  TEST_STATUSES,
-  VERIFICATIONS,
-  type Engine,
-  type VerifiableField,
-} from "@/lib/inventory/types";
+import { CONDITIONS, FUELS, LISTING_KINDS, PUBLICATIONS, STOCK_STATUSES, TEST_STATUSES, VERIFICATIONS, type Engine, type VerifiableField } from "@/lib/inventory/types";
 import { publishProblems, statusOf } from "@/lib/inventory/rules";
 import { deleteEngineAction, photoAction, quickStatusAction, saveEngineAction, uploadPhotosAction } from "../../actions";
 
@@ -29,12 +19,30 @@ function StatusSelect({ e, field }: { e: Engine | null; field: VerifiableField }
   );
 }
 
-function Row({ label: l, htmlFor, children, field, e, hint }: { label: string; htmlFor: string; children: React.ReactNode; field?: VerifiableField; e: Engine | null; hint?: string }) {
+function Row({
+  label: l,
+  htmlFor,
+  children,
+  field,
+  e,
+  hint,
+}: {
+  label: string;
+  htmlFor: string;
+  children: React.ReactNode;
+  field?: VerifiableField;
+  e: Engine | null;
+  hint?: string;
+}) {
   return (
     <div className="grid gap-2 border-b border-[var(--line)] py-4 md:grid-cols-[200px_minmax(0,1fr)_170px] md:items-start md:gap-4">
       <label htmlFor={htmlFor} className="h4" style={{ paddingTop: 12 }}>
         {l}
-        {hint && <span className="block prose-sm" style={{ fontWeight: 400 }}>{hint}</span>}
+        {hint && (
+          <span className="block prose-sm" style={{ fontWeight: 400 }}>
+            {hint}
+          </span>
+        )}
       </label>
       <div>{children}</div>
       <div>{field ? <StatusSelect e={e} field={field} /> : null}</div>
@@ -112,7 +120,9 @@ export function EngineEditor({ e, nextId, notice }: { e: Engine | null; nextId?:
 
         <section className="admin-card">
           <h2 className="h4">Identification</h2>
-          <p className="prose-sm">The right-hand column says how far each value can be trusted. Only verified, supplier and reference values are shown publicly; pending and flagged values stay hidden.</p>
+          <p className="prose-sm">
+            The right-hand column says how far each value can be trusted. Only verified, supplier and reference values are shown publicly; pending and flagged values stay hidden.
+          </p>
           <Row label="Manufacturer" htmlFor="manufacturer" e={e}>
             <input id="manufacturer" name="manufacturer" className="input" defaultValue={e?.manufacturer ?? ""} required list="makers" />
             <datalist id="makers">
@@ -216,7 +226,14 @@ export function EngineEditor({ e, nextId, notice }: { e: Engine | null; nextId?:
                 <option value="yes">Price includes VAT</option>
                 <option value="no">Price excludes VAT</option>
               </select>
-              <input name="vat_rate" className="input" inputMode="decimal" placeholder="Rate, e.g. 23" aria-label="VAT rate in percent" defaultValue={e?.price.vatRate != null ? Math.round(e.price.vatRate * 10000) / 100 : ""} />
+              <input
+                name="vat_rate"
+                className="input"
+                inputMode="decimal"
+                placeholder="Rate, e.g. 23"
+                aria-label="VAT rate in percent"
+                defaultValue={e?.price.vatRate != null ? Math.round(e.price.vatRate * 10000) / 100 : ""}
+              />
             </div>
           </Row>
           <Row label="Stock status" htmlFor="stock_status" e={e}>
@@ -254,7 +271,13 @@ export function EngineEditor({ e, nextId, notice }: { e: Engine | null; nextId?:
               <input id="insp_compression" name="insp_compression" className="input input--mono" defaultValue={e?.inspection?.compressionBar.join(", ") ?? ""} />
               <div className="grid gap-2 sm:grid-cols-3">
                 <input name="insp_spec_min" className="input" placeholder="Spec min" defaultValue={e?.inspection?.specMinBar ?? ""} aria-label="Specification minimum, bar" />
-                <input name="insp_spec_nominal" className="input" placeholder="Spec nominal" defaultValue={e?.inspection?.specNominalBar ?? ""} aria-label="Specification nominal, bar" />
+                <input
+                  name="insp_spec_nominal"
+                  className="input"
+                  placeholder="Spec nominal"
+                  defaultValue={e?.inspection?.specNominalBar ?? ""}
+                  aria-label="Specification nominal, bar"
+                />
                 <input name="insp_date" type="date" className="input" defaultValue={e?.inspection?.measuredAt?.slice(0, 10) ?? ""} aria-label="Measured on" />
               </div>
             </div>
@@ -307,10 +330,24 @@ export function EngineEditor({ e, nextId, notice }: { e: Engine | null; nextId?:
                       <input name={`fit_model_${i}`} className="input" defaultValue={f?.model ?? ""} aria-label={`Fitment ${i + 1} model`} />
                     </td>
                     <td>
-                      <input name={`fit_from_${i}`} className="input" inputMode="numeric" defaultValue={f?.yearFrom ?? ""} aria-label={`Fitment ${i + 1} from year`} style={{ width: 90 }} />
+                      <input
+                        name={`fit_from_${i}`}
+                        className="input"
+                        inputMode="numeric"
+                        defaultValue={f?.yearFrom ?? ""}
+                        aria-label={`Fitment ${i + 1} from year`}
+                        style={{ width: 90 }}
+                      />
                     </td>
                     <td>
-                      <input name={`fit_to_${i}`} className="input" inputMode="numeric" defaultValue={f?.yearTo ?? ""} aria-label={`Fitment ${i + 1} to year`} style={{ width: 90 }} />
+                      <input
+                        name={`fit_to_${i}`}
+                        className="input"
+                        inputMode="numeric"
+                        defaultValue={f?.yearTo ?? ""}
+                        aria-label={`Fitment ${i + 1} to year`}
+                        style={{ width: 90 }}
+                      />
                     </td>
                     <td>
                       <input name={`fit_note_${i}`} className="input" defaultValue={f?.note ?? ""} aria-label={`Fitment ${i + 1} note`} />
@@ -406,7 +443,9 @@ export function EngineEditor({ e, nextId, notice }: { e: Engine | null; nextId?:
       {e && (
         <section className="admin-card grid gap-3">
           <h2 className="h4">Delete this listing</h2>
-          <p className="prose-sm">This removes the listing, its photos and fitment lines for good. Enquiries about it are kept. To take it off the site but keep it, unpublish or mark it sold instead.</p>
+          <p className="prose-sm">
+            This removes the listing, its photos and fitment lines for good. Enquiries about it are kept. To take it off the site but keep it, unpublish or mark it sold instead.
+          </p>
           <form action={deleteEngineAction} className="flex flex-wrap items-end gap-2">
             <input type="hidden" name="id" value={e.id} />
             <div className="field">
@@ -436,7 +475,16 @@ function PhotosPanel({ e }: { e: Engine }) {
         <input type="hidden" name="id" value={e.id} />
         <div className="field">
           <label htmlFor="photos-input">Add photographs</label>
-          <input id="photos-input" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/avif" multiple className="input" style={{ paddingTop: 10 }} required />
+          <input
+            id="photos-input"
+            name="photos"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/avif"
+            multiple
+            className="input"
+            style={{ paddingTop: 10 }}
+            required
+          />
         </div>
         <div className="field">
           <label htmlFor="photos-alt">Alt text for these</label>

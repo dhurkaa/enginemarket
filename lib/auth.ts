@@ -65,10 +65,7 @@ async function bootstrap() {
 
 async function tooMany(key: string, max = LOGIN_MAX_FAILS) {
   const db = await getDb();
-  const { rows } = await db.query<{ n: number }>("select count(*)::int as n from rate_events where key = $1 and at > now() - make_interval(mins => $2)", [
-    key,
-    LOGIN_WINDOW_MIN,
-  ]);
+  const { rows } = await db.query<{ n: number }>("select count(*)::int as n from rate_events where key = $1 and at > now() - make_interval(mins => $2)", [key, LOGIN_WINDOW_MIN]);
   return rows[0].n >= max;
 }
 async function strike(key: string) {
@@ -106,10 +103,13 @@ export async function login(emailRaw: string, password: string): Promise<LoginRe
   }
   const token = randomBytes(32).toString("base64url");
   const h = await headers();
-  await db.query(
-    "insert into admin_sessions (id, user_id, expires_at, user_agent, ip_hash, mfa_ok) values ($1, $2, now() + make_interval(hours => $3), $4, $5, false)",
-    [sha(token), rows[0].id, SESSION_HOURS, (h.get("user-agent") ?? "").slice(0, 300), hashIp(ip)],
-  );
+  await db.query("insert into admin_sessions (id, user_id, expires_at, user_agent, ip_hash, mfa_ok) values ($1, $2, now() + make_interval(hours => $3), $4, $5, false)", [
+    sha(token),
+    rows[0].id,
+    SESSION_HOURS,
+    (h.get("user-agent") ?? "").slice(0, 300),
+    hashIp(ip),
+  ]);
   await db.query("update admin_users set last_login_at = now() where id = $1", [rows[0].id]);
   await db.query("delete from admin_sessions where expires_at < now() or last_seen_at < now() - make_interval(mins => $1)", [IDLE_MINUTES]);
   (await cookies()).set(SESSION_COOKIE, token, cookieOptions());

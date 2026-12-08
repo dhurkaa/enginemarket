@@ -72,7 +72,7 @@ export function useApiForm<S extends z.ZodTypeAny, R = unknown>(opts: {
         if (res.status === 422 && body.errors) {
           const errs = body.errors as FieldErrors;
           setErrors(errs);
-            setState("idle");
+          setState("idle");
           return;
         }
         if (opts.handle?.(res.status, body)) {
@@ -143,7 +143,15 @@ export function Field({ form, name, label, hint, optional, idPrefix, full, half,
         {optional && <span className="field__opt"> ({optional})</span>}
       </label>
       {as === "textarea" ? (
-        <textarea {...common} required={rest.required} placeholder={rest.placeholder} className="textarea" rows={4} maxLength={4000} onChange={(e) => form.set(name, e.target.value)} />
+        <textarea
+          {...common}
+          required={rest.required}
+          placeholder={rest.placeholder}
+          className="textarea"
+          rows={4}
+          maxLength={4000}
+          onChange={(e) => form.set(name, e.target.value)}
+        />
       ) : as === "select" ? (
         <select {...common} className="select" onChange={(e) => form.set(name, e.target.value)}>
           {children}
@@ -165,7 +173,19 @@ export function Field({ form, name, label, hint, optional, idPrefix, full, half,
   );
 }
 
-export function Segmented({ form, name, legend, options, idPrefix }: { form: FormLike; name: string; legend: string; options: { value: string; label: string }[]; idPrefix: string }) {
+export function Segmented({
+  form,
+  name,
+  legend,
+  options,
+  idPrefix,
+}: {
+  form: FormLike;
+  name: string;
+  legend: string;
+  options: { value: string; label: string }[];
+  idPrefix: string;
+}) {
   const te = useTranslations("errors");
   const err = form.errors[name];
   return (

@@ -41,7 +41,19 @@ export default async function OrderPage({ params, searchParams }: Props) {
     const st = STEPS[k];
     return Boolean(o[st.at]) || STEPS.findIndex((x) => x.status === o.status) >= k;
   };
-  const flash = one("paid") ? (o.status === "paid" ? "paid" : "paidPending") : one("failed") ? "failed" : one("cancelled") ? "payCancelled" : one("done") === "cancelled" ? "cancelled" : one("error") ? "error" : "";
+  const flash = one("paid")
+    ? o.status === "paid"
+      ? "paid"
+      : "paidPending"
+    : one("failed")
+      ? "failed"
+      : one("cancelled")
+        ? "payCancelled"
+        : one("done") === "cancelled"
+          ? "cancelled"
+          : one("error")
+            ? "error"
+            : "";
 
   return (
     <main>

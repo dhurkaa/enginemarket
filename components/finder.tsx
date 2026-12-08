@@ -167,9 +167,7 @@ export function Finder({
                     {o.car.chassis || o.car.years ? " · " : ""}
                     {t("carEngine", { family: o.car.family })}
                   </span>
-                  <span className={`finder__kind${o.car.count ? "" : " finder__kind--red"}`}>
-                    {o.car.count ? t("carCount", { count: o.car.count }) : t("carSource")}
-                  </span>
+                  <span className={`finder__kind${o.car.count ? "" : " finder__kind--red"}`}>{o.car.count ? t("carCount", { count: o.car.count }) : t("carSource")}</span>
                 </>
               ) : o.s ? (
                 <>

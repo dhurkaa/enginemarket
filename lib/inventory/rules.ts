@@ -26,14 +26,7 @@ export function verifiedPrice(e: Engine): PublicEngine["price"] {
 }
 
 export function canReserve(e: Engine, reservedUntil: string | null): boolean {
-  return (
-    site.features.reservations &&
-    e.publication === "published" &&
-    e.reservable &&
-    e.stockStatus === "available" &&
-    reservedUntil == null &&
-    verifiedPrice(e) !== null
-  );
+  return site.features.reservations && e.publication === "published" && e.reservable && e.stockStatus === "available" && reservedUntil == null && verifiedPrice(e) !== null;
 }
 
 export const isPublic = (e: Pick<Engine, "publication" | "isExample">) => e.publication === "published" && !e.isExample;

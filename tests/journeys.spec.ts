@@ -281,7 +281,9 @@ test.describe.serial("Direct ordering", () => {
     }
     await actLikeAPerson(Date.now());
     const results = await Promise.all(
-      buyers.map((b) => Promise.all([b.waitForResponse((r) => r.url().endsWith("/api/orders")), b.getByRole("button", { name: /^Place order/ }).click()]).then(([r]) => r.status())),
+      buyers.map((b) =>
+        Promise.all([b.waitForResponse((r) => r.url().endsWith("/api/orders")), b.getByRole("button", { name: /^Place order/ }).click()]).then(([r]) => r.status()),
+      ),
     );
     expect([...results].sort()).toEqual([201, 409]);
     const loser = buyers[results.indexOf(409)];
@@ -501,7 +503,9 @@ test.describe("Phone, filters", () => {
     await expect(bar).toHaveAttribute("data-show", "false");
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(bar).toHaveAttribute("data-show", "true");
-    await bar.evaluate((el) => new Promise<void>((done) => (getComputedStyle(el).transform === "none" ? done() : el.addEventListener("transitionend", () => done(), { once: true }))));
+    await bar.evaluate(
+      (el) => new Promise<void>((done) => (getComputedStyle(el).transform === "none" ? done() : el.addEventListener("transitionend", () => done(), { once: true }))),
+    );
     const link = await bar.getByRole("link", { name: "Check compatibility" }).boundingBox();
     await page.touchscreen.tap(link!.x + link!.width / 2, link!.y + link!.height / 2);
     await expect(page.getByRole("dialog", { name: "Check compatibility" })).toBeVisible();
@@ -526,7 +530,10 @@ test.describe("Motion", () => {
       await page.goto("/workshops");
       await expect(page.locator("html")).not.toHaveClass(/reveal-armed/);
       await expect(page.locator("#apply .form-card")).toHaveCSS("opacity", "1");
-      const heroDuration = await page.locator(".photo-hero [data-seq]").first().evaluate((el) => getComputedStyle(el).animationDuration);
+      const heroDuration = await page
+        .locator(".photo-hero [data-seq]")
+        .first()
+        .evaluate((el) => getComputedStyle(el).animationDuration);
       expect(parseFloat(heroDuration)).toBeLessThanOrEqual(0.001);
       await page.goto("/engines/b58b30b-bmw-em-0001");
       await page.getByRole("button", { name: "Next photo" }).first().click();

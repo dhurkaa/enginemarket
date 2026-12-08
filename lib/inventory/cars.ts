@@ -13,7 +13,11 @@ export const compact = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 
-const words = (s: string) => s.split(/[\s/,–-]+/).map(compact).filter(Boolean);
+const words = (s: string) =>
+  s
+    .split(/[\s/,–-]+/)
+    .map(compact)
+    .filter(Boolean);
 
 function queryWords(q: string): string[] {
   const out: string[] = [];
@@ -24,8 +28,7 @@ function queryWords(q: string): string[] {
   return out;
 }
 
-const boundaryPrefix = (q: string, key: string) =>
-  key.length > q.length && key.startsWith(q) && !(/\d/.test(q[q.length - 1]) && /\d/.test(key[q.length]));
+const boundaryPrefix = (q: string, key: string) => key.length > q.length && key.startsWith(q) && !(/\d/.test(q[q.length - 1]) && /\d/.test(key[q.length]));
 
 type Keys = { phrases: Set<string>; words: Set<string>; chassis: Set<string> };
 

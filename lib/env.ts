@@ -92,9 +92,18 @@ const envSchema = z
     TRUSTED_PROXY_HOPS: wholeNumber(0, 5).optional(),
     PAYMENTS_SANDBOX: flag.optional(),
     PAYMENTS_LIVE: flag.optional(),
-    STRIPE_SECRET_KEY: z.string().regex(/^(sk|rk)_(test|live)_\S+$/, { message: "must be a Stripe secret key (sk_test_…, sk_live_…)" }).optional(),
-    STRIPE_WEBHOOK_SECRET: z.string().regex(/^whsec_\S+$/, { message: "must be a Stripe webhook signing secret (whsec_…)" }).optional(),
-    MAIL_TO: z.string().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: "must be an email address" }).optional(),
+    STRIPE_SECRET_KEY: z
+      .string()
+      .regex(/^(sk|rk)_(test|live)_\S+$/, { message: "must be a Stripe secret key (sk_test_…, sk_live_…)" })
+      .optional(),
+    STRIPE_WEBHOOK_SECRET: z
+      .string()
+      .regex(/^whsec_\S+$/, { message: "must be a Stripe webhook signing secret (whsec_…)" })
+      .optional(),
+    MAIL_TO: z
+      .string()
+      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: "must be an email address" })
+      .optional(),
     SMTP_PORT: wholeNumber(1, 65535).optional(),
     SMTP_SECURE: flag.optional(),
     ERROR_WEBHOOK_URL: url(["https:", "http:"]).optional(),
@@ -112,7 +121,8 @@ const envSchema = z
     const fail = (name: string, message: string) => ctx.addIssue({ code: "custom", path: [name], message });
 
     const secret = env.SESSION_SECRET ?? "";
-    if (deployed && (secret.length < MIN_SECRET || secret === DEV_SECRET)) fail("SESSION_SECRET", `must be set to a random string of at least ${MIN_SECRET} characters (openssl rand -hex 32).`);
+    if (deployed && (secret.length < MIN_SECRET || secret === DEV_SECRET))
+      fail("SESSION_SECRET", `must be set to a random string of at least ${MIN_SECRET} characters (openssl rand -hex 32).`);
 
     if (kind === "production") {
       const site = env.NEXT_PUBLIC_SITE_URL ?? "";
@@ -123,7 +133,8 @@ const envSchema = z
 
     if (deployed && !env.DATABASE_URL && env.ALLOW_PGLITE !== "true") fail("DATABASE_URL", "must point at PostgreSQL (or set ALLOW_PGLITE=true for a single-server trial).");
 
-    if (env.STRIPE_SECRET_KEY && !env.STRIPE_WEBHOOK_SECRET) fail("STRIPE_WEBHOOK_SECRET", "is missing although STRIPE_SECRET_KEY is set: payments could be taken but never recorded.");
+    if (env.STRIPE_SECRET_KEY && !env.STRIPE_WEBHOOK_SECRET)
+      fail("STRIPE_WEBHOOK_SECRET", "is missing although STRIPE_SECRET_KEY is set: payments could be taken but never recorded.");
     if (isLiveStripeKey(env.STRIPE_SECRET_KEY)) {
       if (env.PAYMENTS_LIVE !== "true") fail("PAYMENTS_LIVE", 'is not "true" although a live Stripe key is configured. Live card payments stay off until it is set deliberately.');
       if (!deployed) fail("STRIPE_SECRET_KEY", "is a live key: it must not be used outside production or staging.");

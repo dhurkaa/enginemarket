@@ -157,17 +157,22 @@ function normalise(r: Record<string, unknown>): OrderRow {
   return out as unknown as OrderRow;
 }
 
-const PAYMENT_COLS =
-  "id, provider, provider_ref, intent_ref, status, amount::float8 as amount, checkout_url, refunded_amount::float8 as refunded_amount, expires_at, created_at";
+const PAYMENT_COLS = "id, provider, provider_ref, intent_ref, status, amount::float8 as amount, checkout_url, refunded_amount::float8 as refunded_amount, expires_at, created_at";
 
 async function load(db: Queryable, where: string, params: unknown[]): Promise<FullOrder | null> {
   const { rows } = await db.query<Record<string, unknown>>(`select * from orders where ${where} limit 1`, params);
   if (!rows.length) return null;
   const o = normalise(rows[0]);
   const [items, payments, refunds, events] = await Promise.all([
-    db.query<OrderItem>("select engine_id, sku, manufacturer, code, title, unit_gross::float8 as unit_gross, unit_vat::float8 as unit_vat, vat_rate::float8 as vat_rate from order_items where order_id = $1 order by position", [o.id]),
+    db.query<OrderItem>(
+      "select engine_id, sku, manufacturer, code, title, unit_gross::float8 as unit_gross, unit_vat::float8 as unit_vat, vat_rate::float8 as vat_rate from order_items where order_id = $1 order by position",
+      [o.id],
+    ),
     db.query<PaymentRow>(`select ${PAYMENT_COLS} from payments where order_id = $1 order by created_at, id`, [o.id]),
-    db.query<RefundRow>("select id, payment_id, amount::float8 as amount, status, provider_ref, reason, error, actor, created_at from refunds where order_id = $1 order by created_at, id", [o.id]),
+    db.query<RefundRow>(
+      "select id, payment_id, amount::float8 as amount, status, provider_ref, reason, error, actor, created_at from refunds where order_id = $1 order by created_at, id",
+      [o.id],
+    ),
     db.query<OrderEvent>("select actor, type, from_status, to_status, data, created_at from order_events where order_id = $1 order by created_at, id", [o.id]),
   ]);
   return {
@@ -230,10 +235,7 @@ async function event(db: Queryable, orderId: string, actor: string, type: string
 }
 
 async function flag(tx: Queryable, orderId: string, a: Attention) {
-  await tx.query("update orders set attention = case when $2 = any(attention) then attention else array_append(attention, $2) end, updated_at = now() where id = $1", [
-    orderId,
-    a,
-  ]);
+  await tx.query("update orders set attention = case when $2 = any(attention) then attention else array_append(attention, $2) end, updated_at = now() where id = $1", [orderId, a]);
 }
 
 async function unflag(tx: Queryable, orderId: string, a: Attention) {
@@ -377,7 +379,17 @@ export async function quote(engineIds: string[], country: string, customerType: 
     if (customerType === "business" && vatId) reasons.push("vat");
     else if (customerType === "private" && s.ordering.foreignConsumerVat === "confirm") reasons.push("vat");
   }
-  return { lines, unavailable, shipping, reasons, totals: totals(lines.map((l) => l.item), shipping), methods: paymentMethods(s) };
+  return {
+    lines,
+    unavailable,
+    shipping,
+    reasons,
+    totals: totals(
+      lines.map((l) => l.item),
+      shipping,
+    ),
+    methods: paymentMethods(s),
+  };
 }
 
 const newRef = () => `EM-${randomBytes(4).toString("hex").toUpperCase()}`;
@@ -462,10 +474,22 @@ export async function placeOrder(input: CheckoutInput, engineIds: string[], meta
       const held = await tx.query("insert into allocations (engine_id, order_id) values ($1, $2) on conflict (engine_id) do nothing returning engine_id", [engineId, id]);
       if (!held.rows.length) throw new OrderError("unavailable", [engineId]);
       await tx.query("update engines set stock_status = 'reserved', updated_at = now() where id = $1", [engineId]);
-      const e = (await tx.query<{ sku: string; manufacturer: string; engine_code: string }>("select sku, manufacturer, engine_code from engines where id = $1", [engineId])).rows[0];
+      const e = (await tx.query<{ sku: string; manufacturer: string; engine_code: string }>("select sku, manufacturer, engine_code from engines where id = $1", [engineId]))
+        .rows[0];
       await tx.query(
         "insert into order_items (order_id, engine_id, sku, manufacturer, code, title, unit_gross, unit_vat, vat_rate, position) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
-        [id, engineId, e.sku, e.manufacturer, e.engine_code, `${e.manufacturer} ${displayCode(e.engine_code)}`, toEur(l.item.gross), toEur(l.item.vat), l.item.rate, position.get(engineId)],
+        [
+          id,
+          engineId,
+          e.sku,
+          e.manufacturer,
+          e.engine_code,
+          `${e.manufacturer} ${displayCode(e.engine_code)}`,
+          toEur(l.item.gross),
+          toEur(l.item.vat),
+          l.item.rate,
+          position.get(engineId),
+        ],
       );
     }
     await event(tx, id, "customer", "placed", null, status, { reasons: q.reasons, method: input.paymentMethod });
@@ -508,7 +532,15 @@ export async function startPayment(o: Pick<FullOrder, "id" | "ref" | "email" | "
     const cur = await lockOrder(tx, o.id);
     if (!cur || cur.status !== "awaiting_payment" || cur.payment_method !== "card" || cur.total_gross == null) throw new OrderError("state", cur?.status ?? null);
     const open = (
-      await tx.query<{ id: string; provider: string; provider_ref: string | null; checkout_url: string | null; expires_at: Date | string | null; created_at: Date | string; amount: number }>(
+      await tx.query<{
+        id: string;
+        provider: string;
+        provider_ref: string | null;
+        checkout_url: string | null;
+        expires_at: Date | string | null;
+        created_at: Date | string;
+        amount: number;
+      }>(
         "select id, provider, provider_ref, checkout_url, expires_at, created_at, amount::float8 as amount from payments where order_id = $1 and status = 'pending' and provider in ('stripe','sandbox') for update",
         [o.id],
       )
@@ -530,10 +562,12 @@ export async function startPayment(o: Pick<FullOrder, "id" | "ref" | "email" | "
     }
     const hold = cur.expires_at ? time(cur.expires_at) - Date.now() : MAX_CHECKOUT_MS;
     const expiresAt = new Date(Date.now() + Math.min(MAX_CHECKOUT_MS, Math.max(MIN_CHECKOUT_MS, hold)));
-    const pay = await tx.query<{ id: string }>(
-      "insert into payments (order_id, provider, status, amount, expires_at) values ($1, $2, 'pending', $3, $4) returning id",
-      [o.id, provider.name, cur.total_gross, expiresAt.toISOString()],
-    );
+    const pay = await tx.query<{ id: string }>("insert into payments (order_id, provider, status, amount, expires_at) values ($1, $2, 'pending', $3, $4) returning id", [
+      o.id,
+      provider.name,
+      cur.total_gross,
+      expiresAt.toISOString(),
+    ]);
     return { kind: "new" as const, paymentId: pay.rows[0].id, amount: cur.total_gross, expiresAt, superseded };
   });
   if (claim.kind === "reuse") return claim.url;
@@ -592,9 +626,7 @@ export async function applyPaymentEvent(provider: string, ev: PaymentEvent): Pro
     }
     // Lock order first, then the payment (the same order as every other path).
     const o = (await lockOrder(tx, found.order_id))!;
-    const p = (
-      await tx.query<PaymentRow & { order_id: string }>(`select ${PAYMENT_COLS}, order_id from payments where id = $1 for update`, [found.id])
-    ).rows[0];
+    const p = (await tx.query<PaymentRow & { order_id: string }>(`select ${PAYMENT_COLS}, order_id from payments where id = $1 for update`, [found.id])).rows[0];
     const actor = `provider:${provider}`;
     let outcome = "applied";
 
@@ -853,10 +885,13 @@ export async function refundOrder(id: string, actor: string, opts: RefundOptions
         if (!p || left(p) <= 0) throw new OrderError("payment", "no payment with money left to refund");
         const cents = opts.amountEur == null ? left(p) : toCents(opts.amountEur);
         if (!(cents > 0) || cents > left(p)) throw new OrderError("invalid", { amount: `between 0.01 and ${toEur(left(p)).toFixed(2)}` });
-        const r = await tx.query<{ id: string }>(
-          "insert into refunds (payment_id, order_id, amount, status, reason, actor) values ($1, $2, $3, 'pending', $4, $5) returning id",
-          [p.id, id, toEur(cents), opts.note || null, actor],
-        );
+        const r = await tx.query<{ id: string }>("insert into refunds (payment_id, order_id, amount, status, reason, actor) values ($1, $2, $3, 'pending', $4, $5) returning id", [
+          p.id,
+          id,
+          toEur(cents),
+          opts.note || null,
+          actor,
+        ]);
         await event(tx, id, actor, "refund_requested", o.status, o.status, { payment: p.id, amount: toEur(cents) });
         return { refundId: r.rows[0].id, payment: p, cents };
       });

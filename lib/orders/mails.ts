@@ -49,7 +49,10 @@ export async function notify(kind: OrderMail, o: FullOrder, note = "", extra: { 
       subject: `Order ${o.ref} confirmed: ready for payment`,
       body: [`We have confirmed your order ${o.ref}.`, note, summary(o), pay, `Your order page: ${link}`],
     },
-    paid: { subject: `Payment received for ${o.ref}`, body: [`We have received ${money(o.total_gross)} for order ${o.ref}. We now prepare it for dispatch and write again with tracking.`, `Your order page: ${link}`] },
+    paid: {
+      subject: `Payment received for ${o.ref}`,
+      body: [`We have received ${money(o.total_gross)} for order ${o.ref}. We now prepare it for dispatch and write again with tracking.`, `Your order page: ${link}`],
+    },
     shipped: {
       subject: `Order ${o.ref} is on its way`,
       body: [
@@ -75,10 +78,7 @@ ${link}#review`,
     },
     refunded: {
       subject: `Refund for ${o.ref}`,
-      body: [
-        `We have refunded ${money(extra.amountEur ?? o.refunded_total ?? o.total_gross)} for order ${o.ref}. Card refunds usually show within 5–10 working days.`,
-        note,
-      ],
+      body: [`We have refunded ${money(extra.amountEur ?? o.refunded_total ?? o.total_gross)} for order ${o.ref}. Card refunds usually show within 5–10 working days.`, note],
     },
   };
 

@@ -52,7 +52,8 @@ export default async function SecurityPage({ searchParams }: Props) {
         ) : (
           <div className="grid gap-3">
             <p className="prose-sm">
-              <span className="chip chip--warn">off</span> {mfaRequired() ? "Required for every admin on this site." : "Strongly recommended: a stolen password alone then cannot open the admin."}
+              <span className="chip chip--warn">off</span>{" "}
+              {mfaRequired() ? "Required for every admin on this site." : "Strongly recommended: a stolen password alone then cannot open the admin."}
             </p>
             <a className="btn" href="/admin/login/enroll">
               Set up two-factor sign-in

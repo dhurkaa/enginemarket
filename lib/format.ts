@@ -45,4 +45,8 @@ export function splitFamily(family: string | null): { series: string | null; det
   return { series: series.trim() || null, detail: rest.join(" · ").trim() || null };
 }
 
-export const formatIban = (iban: string) => iban.replace(/\s+/g, "").toUpperCase().replace(/(.{4})(?=.)/g, "$1 ");
+export const formatIban = (iban: string) =>
+  iban
+    .replace(/\s+/g, "")
+    .toUpperCase()
+    .replace(/(.{4})(?=.)/g, "$1 ");

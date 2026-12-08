@@ -35,7 +35,10 @@ function splitLine(line, sep) {
 }
 
 export function parseSheet(text) {
-  const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim() !== "");
+  const lines = text
+    .replace(/^﻿/, "")
+    .split(/\r?\n/)
+    .filter((l) => l.trim() !== "");
   if (!lines.length) return [];
   const head = lines[0];
   const sep = [";", "\t", ","].sort((a, b) => head.split(b).length - head.split(a).length)[0];
@@ -49,7 +52,9 @@ export function parseSheet(text) {
 }
 
 export function parseEuro(v) {
-  let s = String(v ?? "").replace(/[€\s ']/g, "").replace(/eur$/i, "");
+  let s = String(v ?? "")
+    .replace(/[€\s ']/g, "")
+    .replace(/eur$/i, "");
   if (!s) return null;
   const lastDot = s.lastIndexOf(".");
   const lastComma = s.lastIndexOf(",");
@@ -65,7 +70,9 @@ export function parseEuro(v) {
 }
 
 const yesNo = (v) => {
-  const s = String(v ?? "").trim().toLowerCase();
+  const s = String(v ?? "")
+    .trim()
+    .toLowerCase();
   if (["yes", "y", "ja", "po", "áno", "ano", "true", "1"].includes(s)) return true;
   if (["no", "n", "nein", "jo", "nie", "false", "0"].includes(s)) return false;
   return null;
@@ -115,7 +122,9 @@ try {
     const plan = [];
     const report = [];
     for (const r of rows) {
-      const id = String(r.id ?? "").trim().toLowerCase();
+      const id = String(r.id ?? "")
+        .trim()
+        .toLowerCase();
       if (!id) continue;
       const where = `line ${r.line} (${id})`;
       const price = parseEuro(r.price_eur);
@@ -123,7 +132,12 @@ try {
         report.push(`${where}: no price, stays "price on request"`);
         continue;
       }
-      const e = (await db.query("select id, engine_code, manufacturer, publication, is_example, listing_kind, stock_status, price_mode, price_eur, vat_included, vat_rate, field_status from engines where id = $1", [id])).rows[0];
+      const e = (
+        await db.query(
+          "select id, engine_code, manufacturer, publication, is_example, listing_kind, stock_status, price_mode, price_eur, vat_included, vat_rate, field_status from engines where id = $1",
+          [id],
+        )
+      ).rows[0];
       const problems = [];
       if (!e) problems.push("no such listing");
       else if (e.is_example || e.publication !== "published") problems.push(`listing is ${e.is_example ? "an example record" : e.publication}, not published`);

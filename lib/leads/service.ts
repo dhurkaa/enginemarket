@@ -20,7 +20,6 @@ export type IntakeResult =
   | { ok: true; ref: string; duplicate: boolean; reservation: { ref: string; until: string } | null; reservationRefused: string | null }
   | { ok: false; reason: "spam" | "rate_limited" | "engine_missing" };
 
-
 const KIND_LABEL: Record<LeadKind, string> = {
   quote: "Quote request",
   question: "Question",
@@ -50,10 +49,10 @@ export async function intakeLead(input: LeadInput, meta: RequestMeta): Promise<I
   const db = await getDb();
   const ipHash = hashIp(meta.ip);
   const { max, windowMinutes } = site.leads.rateLimit;
-  const recent = await db.query<{ n: number }>(
-    "select count(*)::int as n from leads where ip_hash = $1 and created_at > now() - make_interval(mins => $2)",
-    [ipHash, windowMinutes],
-  );
+  const recent = await db.query<{ n: number }>("select count(*)::int as n from leads where ip_hash = $1 and created_at > now() - make_interval(mins => $2)", [
+    ipHash,
+    windowMinutes,
+  ]);
   if (recent.rows[0].n >= max) return { ok: false, reason: "rate_limited" };
 
   const engineId = "engineId" in input && input.engineId ? input.engineId : null;
@@ -69,12 +68,7 @@ export async function intakeLead(input: LeadInput, meta: RequestMeta): Promise<I
 
   const ref = newRef("Q");
   const url = engine ? `${site.url}/engines/${engine.slug}` : null;
-  const vehicle =
-    "vehicle" in input && input.vehicle
-      ? input.vehicle
-      : input.kind === "compatibility"
-        ? [input.make, input.model, input.year].filter(Boolean).join(" ")
-        : null;
+  const vehicle = "vehicle" in input && input.vehicle ? input.vehicle : input.kind === "compatibility" ? [input.make, input.model, input.year].filter(Boolean).join(" ") : null;
   const details: Record<string, unknown> = {};
   for (const k of ["topic", "volume", "businessType", "partType", "engineCode", "destination", "tailLift", "make", "model", "year"] as const) {
     if (k in input && (input as Record<string, unknown>)[k]) details[k] = (input as Record<string, unknown>)[k];
@@ -226,7 +220,9 @@ export async function listLeads(f: { status?: string; kind?: string; q?: string;
   }
   if (f.q) {
     params.push(`%${f.q.toLowerCase()}%`);
-    where.push(`(lower(name) like $${params.length} or lower(email) like $${params.length} or lower(ref) like $${params.length} or lower(coalesce(engine_code,'')) like $${params.length})`);
+    where.push(
+      `(lower(name) like $${params.length} or lower(email) like $${params.length} or lower(ref) like $${params.length} or lower(coalesce(engine_code,'')) like $${params.length})`,
+    );
   }
   const size = 50;
   const page = Math.max(1, f.page ?? 1);

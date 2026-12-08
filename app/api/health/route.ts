@@ -19,11 +19,7 @@ export async function GET(req: Request) {
     const d = await getDb();
     await d.query("select 1");
     if (detailed) {
-      jobs = (
-        await d.query(
-          "select distinct on (job) job, started_at, finished_at, ok from job_runs order by job, started_at desc",
-        )
-      ).rows;
+      jobs = (await d.query("select distinct on (job) job, started_at, finished_at, ok from job_runs order by job, started_at desc")).rows;
     }
   } catch {
     db = "down";

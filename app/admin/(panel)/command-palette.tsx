@@ -138,7 +138,13 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
             ))}
           </ul>
           <p className="palette__foot" role="status">
-            {hits.failed && hits.q === term ? "Search is not available right now. Pages still work." : searching ? "Searching…" : rows.length === 0 ? `Nothing matches “${term}”.` : "↑ ↓ to move · Enter to open · Esc to close"}
+            {hits.failed && hits.q === term
+              ? "Search is not available right now. Pages still work."
+              : searching
+                ? "Searching…"
+                : rows.length === 0
+                  ? `Nothing matches “${term}”.`
+                  : "↑ ↓ to move · Enter to open · Esc to close"}
           </p>
         </div>
       </dialog>

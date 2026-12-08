@@ -87,12 +87,20 @@ export default async function InventoryPage({ searchParams }: Props) {
                   <td>{e.listingKind.replace("_", " ")}</td>
                   <td>
                     <span className={`chip ${e.publication === "published" ? "chip--ok" : e.publication === "review" ? "chip--warn" : "chip--muted"}`}>{e.publication}</span>
-                    {e.isExample && <span className="chip chip--alert" style={{ marginLeft: 6 }}>example</span>}
+                    {e.isExample && (
+                      <span className="chip chip--alert" style={{ marginLeft: 6 }}>
+                        example
+                      </span>
+                    )}
                   </td>
                   <td>{e.stockStatus.replace("_", " ")}</td>
                   <td className="tnum">{e.price.mode === "fixed" && e.price.amountEur ? `€${e.price.amountEur}` : "on request"}</td>
                   <td className="prose-sm">
-                    {e.reviewFlags.length > 0 && <span className="chip chip--warn">{e.reviewFlags.length} flag{e.reviewFlags.length > 1 ? "s" : ""}</span>}{" "}
+                    {e.reviewFlags.length > 0 && (
+                      <span className="chip chip--warn">
+                        {e.reviewFlags.length} flag{e.reviewFlags.length > 1 ? "s" : ""}
+                      </span>
+                    )}{" "}
                     {e.publication !== "published" && problems.length > 0 && <span title={problems.join(" ")}>blocked</span>}
                   </td>
                 </tr>

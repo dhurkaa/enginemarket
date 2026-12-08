@@ -57,17 +57,14 @@ export default async function ReviewsPage({ searchParams }: Props) {
       </div>
 
       <p className="muted" style={{ maxWidth: "62em" }}>
-        Buyers can review an order once it is marked delivered, from the link in their order email. Publish every review that keeps to the rules,
-        including low ratings: the reviews page promises visitors that, and EU consumer law forbids showing only the good ones. Reply to a
-        complaint by email or phone; the review stays.
+        Buyers can review an order once it is marked delivered, from the link in their order email. Publish every review that keeps to the rules, including low ratings: the reviews
+        page promises visitors that, and EU consumer law forbids showing only the good ones. Reply to a complaint by email or phone; the review stays.
       </p>
 
       {reviews.length === 0 ? (
         <div className="admin-card">
           <p className="muted">
-            {status === "pending"
-              ? "No reviews waiting. Reviews arrive after you mark an order delivered and the buyer writes one."
-              : `No reviews ${LABEL[status]}.`}
+            {status === "pending" ? "No reviews waiting. Reviews arrive after you mark an order delivered and the buyer writes one." : `No reviews ${LABEL[status]}.`}
           </p>
         </div>
       ) : (
@@ -93,8 +90,7 @@ export default async function ReviewsPage({ searchParams }: Props) {
               <blockquote style={{ margin: 0, whiteSpace: "pre-wrap" }}>{r.body}</blockquote>
               {r.moderated_at && (
                 <p className="muted">
-                  {r.status === "rejected" ? `Not published (${REASON[r.reject_reason ?? "unrelated"]})` : "Published"} by {r.moderated_by},{" "}
-                  {formatDateTime(r.moderated_at)}
+                  {r.status === "rejected" ? `Not published (${REASON[r.reject_reason ?? "unrelated"]})` : "Published"} by {r.moderated_by}, {formatDateTime(r.moderated_at)}
                 </p>
               )}
               {r.status !== "withdrawn" && (

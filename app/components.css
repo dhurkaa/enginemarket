@@ -445,9 +445,7 @@
   color: #6b7479;
 }
 .light-panel .select {
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--light-ink) 50%),
-    linear-gradient(135deg, var(--light-ink) 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, var(--light-ink) 50%), linear-gradient(135deg, var(--light-ink) 50%, transparent 50%);
 }
 .light-panel .field .check {
   color: var(--light-muted);

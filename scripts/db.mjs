@@ -24,7 +24,9 @@ try {
     console.log(`[db] seed: ${n} listing(s) inserted`);
   }
   if (cmd === "admin") {
-    const email = String(arg ?? "").trim().toLowerCase();
+    const email = String(arg ?? "")
+      .trim()
+      .toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Usage: npm run admin:create -- you@company.eu [--role owner|admin|sales|warehouse|finance|staff]");
     const role = flag("role") ?? "owner";
     if (!ROLES.includes(role)) throw new Error(`--role must be one of ${ROLES.join(", ")}`);
@@ -47,11 +49,12 @@ try {
     if (generated) console.log(`[db] generated password (shown once, store it in your password manager): ${pw}`);
   }
   if (cmd === "reset-mfa") {
-    const email = String(arg ?? "").trim().toLowerCase();
-    const r = await db.query(
-      "update admin_users set totp_secret_enc = null, totp_enabled_at = null, totp_last_step = null, recovery_codes = '[]' where email = $1 returning id",
-      [email],
-    );
+    const email = String(arg ?? "")
+      .trim()
+      .toLowerCase();
+    const r = await db.query("update admin_users set totp_secret_enc = null, totp_enabled_at = null, totp_last_step = null, recovery_codes = '[]' where email = $1 returning id", [
+      email,
+    ]);
     if (!r.rows.length) throw new Error(`No admin account ${email}`);
     await db.query("delete from admin_sessions where user_id = $1", [r.rows[0].id]);
     console.log(`[db] two-factor sign-in reset for ${email}; they set it up again at the next sign-in.`);

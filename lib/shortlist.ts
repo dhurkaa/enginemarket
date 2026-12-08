@@ -81,7 +81,10 @@ export const has = (items: ShortItem[], id: string) => items.some((x) => x.id ==
 export function toggle(name: ListName, item: ShortItem): "added" | "removed" | "full" {
   const items = read(name);
   if (has(items, item.id)) {
-    write(name, items.filter((x) => x.id !== item.id));
+    write(
+      name,
+      items.filter((x) => x.id !== item.id),
+    );
     return "removed";
   }
   if (name === "compare" && items.length >= COMPARE_MAX) return "full";
@@ -90,7 +93,10 @@ export function toggle(name: ListName, item: ShortItem): "added" | "removed" | "
 }
 
 export function remove(name: ListName, id: string) {
-  write(name, read(name).filter((x) => x.id !== id));
+  write(
+    name,
+    read(name).filter((x) => x.id !== id),
+  );
 }
 
 export function clear(name: ListName) {

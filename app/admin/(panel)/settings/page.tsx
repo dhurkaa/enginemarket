@@ -75,7 +75,13 @@ export default async function SettingsPage({ searchParams }: Props) {
             {salesInbox() ? `, sales inbox ${salesInbox()}` : ", MAIL_TO not set"}.
           </Status>
           <Status ok={card?.name === "stripe"}>
-            Card payments: {card?.name === "stripe" ? "Stripe configured" : card?.name === "sandbox" ? "SANDBOX (test only, no money moves) — set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET for real payments" : "not configured (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET)"}.
+            Card payments:{" "}
+            {card?.name === "stripe"
+              ? "Stripe configured"
+              : card?.name === "sandbox"
+                ? "SANDBOX (test only, no money moves) — set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET for real payments"
+                : "not configured (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET)"}
+            .
           </Status>
           <Status ok={Boolean(s.bank.iban)}>Bank transfer: {s.bank.iban ? "IBAN set" : "add the IBAN below to offer it"}.</Status>
           <Status ok={Boolean(s.company.legalName && s.company.street && s.company.registerNumber)}>Company details for the imprint and invoices.</Status>
@@ -89,7 +95,8 @@ export default async function SettingsPage({ searchParams }: Props) {
         <input type="hidden" name="section" value="ordering" />
         <h2 className="h4">Ordering</h2>
         <p className="prose-sm">
-          Only listings that are published, in stock, with a verified price and verified VAT can be bought. Confirm prices, VAT handling, the terms of sale and delivery with the business before switching this on.
+          Only listings that are published, in stock, with a verified price and verified VAT can be bought. Confirm prices, VAT handling, the terms of sale and delivery with the
+          business before switching this on.
         </p>
         <label className="check">
           <input type="checkbox" name="enabled" defaultChecked={s.ordering.enabled} />
@@ -138,8 +145,8 @@ export default async function SettingsPage({ searchParams }: Props) {
         <section className="admin-card grid gap-4" id="bank">
           <h2 className="h4">Bank transfer</h2>
           <p className="prose-sm">
-            The account customers pay into. Changing it needs your password again; every owner and the sales inbox are emailed, and orders already placed keep the
-            account they were given.
+            The account customers pay into. Changing it needs your password again; every owner and the sales inbox are emailed, and orders already placed keep the account they were
+            given.
           </p>
           <StepUp fresh={stepUpFresh(session)} back="/admin/settings" what="change the bank account" />
           <form action={settingsAction} className="grid gap-4">
@@ -158,7 +165,9 @@ export default async function SettingsPage({ searchParams }: Props) {
       ) : (
         <section className="admin-card grid gap-2" id="bank">
           <h2 className="h4">Bank transfer</h2>
-          <p className="prose-sm">{s.bank.iban ? `Customers pay into ${formatIban(s.bank.iban).slice(0, 4)} … ${s.bank.iban.slice(-4)}.` : "No account set."} Only an owner can change it.</p>
+          <p className="prose-sm">
+            {s.bank.iban ? `Customers pay into ${formatIban(s.bank.iban).slice(0, 4)} … ${s.bank.iban.slice(-4)}.` : "No account set."} Only an owner can change it.
+          </p>
         </section>
       )}
 

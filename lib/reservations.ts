@@ -34,10 +34,7 @@ export async function activeHold(db: Queryable, engineId: string): Promise<{ ref
 async function takeUnit(tx: Queryable, engineId: string, leadId: string | null, hours: number) {
   const locked = await tx.query("select id from engines where id = $1 for update", [engineId]);
   if (!locked.rows.length) throw new ReservationConflict("not_found");
-  await tx.query(
-    "delete from allocations a using reservations r where a.reservation_id = r.id and a.engine_id = $1 and (r.status <> 'active' or r.ends_at <= now())",
-    [engineId],
-  );
+  await tx.query("delete from allocations a using reservations r where a.reservation_id = r.id and a.engine_id = $1 and (r.status <> 'active' or r.ends_at <= now())", [engineId]);
   const held = await activeHold(tx, engineId);
   if (held) throw new ReservationConflict("held", held.ends_at);
   const taken = await tx.query("select 1 from allocations where engine_id = $1", [engineId]);

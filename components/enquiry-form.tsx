@@ -83,12 +83,8 @@ export function EnquiryForm({
           </option>
         ))}
       </Field>
-      {askPart && !attached && (
-        <Field form={form} idPrefix="enq" name="engineCode" label={t("code")} autoComplete="off" autoCapitalize="characters" spellCheck={false} half />
-      )}
-      {askPart && (
-        <Field form={form} idPrefix="enq" name="vehicle" label={t("vehicle")} placeholder={t("vehicleHint")} autoComplete="off" half={!attached} />
-      )}
+      {askPart && !attached && <Field form={form} idPrefix="enq" name="engineCode" label={t("code")} autoComplete="off" autoCapitalize="characters" spellCheck={false} half />}
+      {askPart && <Field form={form} idPrefix="enq" name="vehicle" label={t("vehicle")} placeholder={t("vehicleHint")} autoComplete="off" half={!attached} />}
       <Field form={form} idPrefix="enq" as="textarea" name="message" label={t("message")} placeholder={t("messageHint")} required />
       <Checkbox form={form} name="consent" idPrefix="enq">
         {t.rich("consent", { link: (c) => <a href="/legal/privacy">{c}</a> })}

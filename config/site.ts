@@ -46,8 +46,33 @@ export const site = {
   },
 
   countries: [
-    "SK", "CZ", "AT", "HU", "PL", "SI", "DE", "HR", "NL", "BE", "LU", "IT", "FR", "DK", "ES", "PT",
-    "SE", "FI", "IE", "RO", "BG", "GR", "EE", "LV", "LT", "CY", "MT",
+    "SK",
+    "CZ",
+    "AT",
+    "HU",
+    "PL",
+    "SI",
+    "DE",
+    "HR",
+    "NL",
+    "BE",
+    "LU",
+    "IT",
+    "FR",
+    "DK",
+    "ES",
+    "PT",
+    "SE",
+    "FI",
+    "IE",
+    "RO",
+    "BG",
+    "GR",
+    "EE",
+    "LV",
+    "LT",
+    "CY",
+    "MT",
   ] as const,
 } as const;
 
@@ -56,4 +81,4 @@ export type CountryCode = (typeof site.countries)[number];
 export const GRADES = ["R", "A", "B", "C"] as const;
 export type Grade = (typeof GRADES)[number];
 
-export const isShown = <T,>(f: Fact<T>) => f.published && Boolean(f.value) && (!Array.isArray(f.value) || f.value.length > 0);
+export const isShown = <T>(f: Fact<T>) => f.published && Boolean(f.value) && (!Array.isArray(f.value) || f.value.length > 0);

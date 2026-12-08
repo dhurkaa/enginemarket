@@ -20,7 +20,10 @@ if (importDir) {
     if (folder.startsWith("_")) continue;
     const dir = path.join(importDir, folder);
     if (!fs.existsSync(dir)) continue;
-    const files = fs.readdirSync(dir).filter((f) => /\.jpe?g$/i.test(f)).sort();
+    const files = fs
+      .readdirSync(dir)
+      .filter((f) => /\.jpe?g$/i.test(f))
+      .sort();
     if (!files.length) index.emptyFolders = [...new Set([...(index.emptyFolders ?? []), folder])];
     for (const f of files) {
       const buf = fs.readFileSync(path.join(dir, f));
@@ -93,4 +96,6 @@ manifest.duplicates = index.duplicates;
 manifest.emptyFolders = index.emptyFolders ?? [];
 fs.writeFileSync(path.join(root, "data/media-manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
 const count = Object.values(manifest.listings).reduce((s, l) => s + l.length, 0);
-console.log(`built ${count} listing photos for ${Object.keys(manifest.listings).length} listings, ${Object.keys(manifest.site).length} brand photos; ${manifest.unused.length} originals not selected, ${manifest.unassigned.length} held back with a reason`);
+console.log(
+  `built ${count} listing photos for ${Object.keys(manifest.listings).length} listings, ${Object.keys(manifest.site).length} brand photos; ${manifest.unused.length} originals not selected, ${manifest.unassigned.length} held back with a reason`,
+);

@@ -68,7 +68,14 @@ export async function reconcilePayments() {
           });
           if (r === "applied") applied++;
         } else if (st.state === "expired" && p.status === "pending") {
-          const r = await applyPaymentEvent(p.provider, { eventId: `reconcile:${p.provider_ref}:expired`, outcome: "expired", providerRef: p.provider_ref, intentRef: null, amountCents: null, currency: null });
+          const r = await applyPaymentEvent(p.provider, {
+            eventId: `reconcile:${p.provider_ref}:expired`,
+            outcome: "expired",
+            providerRef: p.provider_ref,
+            intentRef: null,
+            amountCents: null,
+            currency: null,
+          });
           if (r === "applied") applied++;
         }
       } catch (err) {
@@ -101,8 +108,14 @@ export async function reconcilePayments() {
         } else {
           await db.transaction(async (tx) => {
             await tx.query("select id from orders where id = $1 for update", [r.order_id]);
-            await tx.query("update orders set attention = case when 'refund_unknown' = any(attention) then attention else array_append(attention, 'refund_unknown') end where id = $1", [r.order_id]);
-            await tx.query("insert into order_events (order_id, actor, type, data) values ($1, 'system:reconcile', 'refund_unknown', $2)", [r.order_id, JSON.stringify({ refund: r.id })]);
+            await tx.query(
+              "update orders set attention = case when 'refund_unknown' = any(attention) then attention else array_append(attention, 'refund_unknown') end where id = $1",
+              [r.order_id],
+            );
+            await tx.query("insert into order_events (order_id, actor, type, data) values ($1, 'system:reconcile', 'refund_unknown', $2)", [
+              r.order_id,
+              JSON.stringify({ refund: r.id }),
+            ]);
           });
           flagged++;
         }
@@ -137,7 +150,11 @@ export async function retentionJob() {
     await count("jobRuns", "delete from job_runs where started_at < now() - interval '90 days'");
     await count("spamLeads", "delete from leads where status = 'spam' and created_at < now() - interval '30 days'");
     const ipDays = Number(process.env.RETENTION_IP_DAYS ?? 90);
-    await count("leadIps", "update leads set ip_hash = null, user_agent = null where created_at < now() - make_interval(days => $1) and (ip_hash is not null or user_agent is not null)", [ipDays]);
+    await count(
+      "leadIps",
+      "update leads set ip_hash = null, user_agent = null where created_at < now() - make_interval(days => $1) and (ip_hash is not null or user_agent is not null)",
+      [ipDays],
+    );
     await count("orderIps", "update orders set ip_hash = null where created_at < now() - make_interval(days => $1) and ip_hash is not null", [ipDays]);
     const months = Number(process.env.RETENTION_LEAD_MONTHS ?? 0);
     if (months > 0) {

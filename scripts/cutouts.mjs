@@ -32,7 +32,9 @@ async function cut(file) {
   const spread = new Uint8Array(N);
   const isBack = new Uint8Array(N);
   for (let i = 0; i < N; i++) {
-    const r = data[i * 3], g = data[i * 3 + 1], b = data[i * 3 + 2];
+    const r = data[i * 3],
+      g = data[i * 3 + 1],
+      b = data[i * 3 + 2];
     const lo = Math.min(r, g, b);
     const hi = Math.max(r, g, b);
     minc[i] = lo;
@@ -129,7 +131,10 @@ async function cut(file) {
   }
 
   const out = Buffer.alloc(N * 4);
-  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  let x0 = W,
+    y0 = H,
+    x1 = 0,
+    y1 = 0;
   for (let i = 0; i < N; i++) {
     const a = alpha[i] / 255;
     for (let c = 0; c < 3; c++) {

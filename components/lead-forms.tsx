@@ -79,7 +79,9 @@ export function LeadForm({
         <Field form={form} idPrefix={idPrefix} name="email" label={t("email")} type="email" autoComplete="email" inputMode="email" required half />
       </div>
       <div className="field-row">
-        <Field form={form} idPrefix={idPrefix}
+        <Field
+          form={form}
+          idPrefix={idPrefix}
           name="phone"
           label={t("phone")}
           type="tel"
@@ -90,7 +92,16 @@ export function LeadForm({
           half
         />
         {country !== "none" && (
-          <Field form={form} idPrefix={idPrefix} as="select" name="country" label={t("country")} required={country === "required"} optional={country === "optional" ? t("optional") : undefined} half>
+          <Field
+            form={form}
+            idPrefix={idPrefix}
+            as="select"
+            name="country"
+            label={t("country")}
+            required={country === "required"}
+            optional={country === "optional" ? t("optional") : undefined}
+            half
+          >
             {countries}
           </Field>
         )}
@@ -123,7 +134,19 @@ export function LeadForm({
           {contact("required", "required")}
           {form.values.customerType === "business" && <Field form={form} idPrefix={idPrefix} name="company" label={t("company")} autoComplete="organization" />}
           <div className="field-row">
-            <Field form={form} idPrefix={idPrefix} name="vin" label={t("vin")} hint={t("vinHint")} optional={t("optional")} autoCapitalize="characters" spellCheck={false} maxLength={17} mono half />
+            <Field
+              form={form}
+              idPrefix={idPrefix}
+              name="vin"
+              label={t("vin")}
+              hint={t("vinHint")}
+              optional={t("optional")}
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={17}
+              mono
+              half
+            />
             <Field form={form} idPrefix={idPrefix} name="vehicle" label={t("vehicle")} hint={t("vehicleHint")} optional={t("optional")} half />
           </div>
           <Field form={form} idPrefix={idPrefix} as="textarea" name="message" label={t("message")} optional={t("optional")} />
@@ -139,7 +162,17 @@ export function LeadForm({
           </div>
           <div className="field-row">
             <Field form={form} idPrefix={idPrefix} name="year" label={t("year")} inputMode="numeric" maxLength={4} optional={t("optional")} half />
-            <Field form={form} idPrefix={idPrefix} name="engineCode" label={t("currentCode")} hint={t("engineCodeHint")} optional={t("optional")} autoCapitalize="characters" spellCheck={false} half />
+            <Field
+              form={form}
+              idPrefix={idPrefix}
+              name="engineCode"
+              label={t("currentCode")}
+              hint={t("engineCodeHint")}
+              optional={t("optional")}
+              autoCapitalize="characters"
+              spellCheck={false}
+              half
+            />
           </div>
           {contact("optional", "optional")}
           <Field form={form} idPrefix={idPrefix} as="textarea" name="message" label={t("message")} optional={t("optional")} />

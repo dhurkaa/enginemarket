@@ -118,7 +118,13 @@ describe("catalogue helpers", () => {
       ["bmw", 9],
       ["mercedes-benz", 3],
     ]);
-    expect(typeCounts([{ value: "complete_engine", count: 8 }, { value: "components", count: 2 }, { value: "crankshaft", count: 1 }])).toEqual({ assembly: 8, components: 3 });
+    expect(
+      typeCounts([
+        { value: "complete_engine", count: 8 },
+        { value: "components", count: 2 },
+        { value: "crankshaft", count: 1 },
+      ]),
+    ).toEqual({ assembly: 8, components: 3 });
   });
 });
 

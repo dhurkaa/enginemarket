@@ -6,7 +6,9 @@ export function StepUp({ fresh, back, what }: { fresh: boolean; back: string; wh
   if (fresh) {
     return (
       <p className="notice notice--ok" role="status">
-        <span style={{ gridColumn: "1 / -1" }}>Password confirmed: you can {what} for the next {STEP_UP_MINUTES} minutes.</span>
+        <span style={{ gridColumn: "1 / -1" }}>
+          Password confirmed: you can {what} for the next {STEP_UP_MINUTES} minutes.
+        </span>
       </p>
     );
   }

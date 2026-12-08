@@ -63,7 +63,18 @@ describe("configuration (audit 11, 12)", () => {
       JOBS_SECRET: "short",
       APP_ENV: "prod",
     }).errors.join(" | ");
-    for (const name of ["NEXT_PUBLIC_SITE_URL", "DATABASE_URL", "DATABASE_POOL_MAX", "TRUSTED_PROXY_HOPS", "PAYMENTS_SANDBOX", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "MAIL_TO", "JOBS_SECRET", "APP_ENV"]) {
+    for (const name of [
+      "NEXT_PUBLIC_SITE_URL",
+      "DATABASE_URL",
+      "DATABASE_POOL_MAX",
+      "TRUSTED_PROXY_HOPS",
+      "PAYMENTS_SANDBOX",
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET",
+      "MAIL_TO",
+      "JOBS_SECRET",
+      "APP_ENV",
+    ]) {
       expect(bad, name).toContain(name);
     }
   });

@@ -6,18 +6,7 @@ import { z } from "zod";
 import { audit, getDb } from "@/lib/db";
 import { confirmEnrollment, login as doLogin, logout as doLogout, requirePermission, verifySecondFactor } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import {
-  addPhoto,
-  deleteEngine,
-  getEngineForAdmin,
-  movePhoto,
-  removePhoto,
-  saveEngine,
-  setPublication,
-  setStockStatus,
-  updatePhoto,
-  type EngineInput,
-} from "@/lib/inventory/repo";
+import { addPhoto, deleteEngine, getEngineForAdmin, movePhoto, removePhoto, saveEngine, setPublication, setStockStatus, updatePhoto, type EngineInput } from "@/lib/inventory/repo";
 import { publishProblems } from "@/lib/inventory/rules";
 import {
   CONDITIONS,
@@ -83,7 +72,9 @@ export async function enrollAction(_prev: { error?: string; recovery?: string[] 
   const r = await confirmEnrollment(String(fd.get("code") ?? "").slice(0, 12));
   if (!r.ok) {
     if (r.reason === "no_session") redirect("/admin/login");
-    return { error: r.reason === "throttled" ? "Too many attempts. Wait 15 minutes and try again." : "That code does not match. Check the time on your phone and try the newest code." };
+    return {
+      error: r.reason === "throttled" ? "Too many attempts. Wait 15 minutes and try again." : "That code does not match. Check the time on your phone and try the newest code.",
+    };
   }
   return { recovery: r.recovery };
 }

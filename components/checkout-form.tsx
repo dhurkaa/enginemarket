@@ -207,11 +207,7 @@ export function CheckoutForm({
             <dd className="tnum">{shipGross != null ? eur(itemsGross + shipGross, locale) : `${eur(itemsGross, locale)} + ${t("deliveryShort")}`}</dd>
           </div>
         </dl>
-        {waits && (
-          <p className="form-note">
-            {crossBorderVat ? t("waitVat") : rate == null && country ? t("waitDelivery") : confirmFirst ? t("waitFit") : null}
-          </p>
-        )}
+        {waits && <p className="form-note">{crossBorderVat ? t("waitVat") : rate == null && country ? t("waitDelivery") : confirmFirst ? t("waitFit") : null}</p>}
         {unavailable > 0 && <p className="line__warn">{t("someGone", { count: unavailable })}</p>}
         {changed && (
           <p className="notice-line notice-line--bad" role="alert">

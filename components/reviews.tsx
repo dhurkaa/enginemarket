@@ -191,7 +191,16 @@ export async function OrderReview({
 
           <div className="field">
             <label htmlFor="review-name">{t("name")}</label>
-            <input id="review-name" name="displayName" className="input" defaultValue={suggestedName} maxLength={40} required aria-describedby="review-name-hint" autoComplete="off" />
+            <input
+              id="review-name"
+              name="displayName"
+              className="input"
+              defaultValue={suggestedName}
+              maxLength={40}
+              required
+              aria-describedby="review-name-hint"
+              autoComplete="off"
+            />
             <p className="field__hint" id="review-name-hint">
               {t("nameHint")}
             </p>

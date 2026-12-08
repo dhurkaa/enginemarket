@@ -10,7 +10,13 @@ const env = Object.fromEntries(
     .readFileSync(path.join(process.cwd(), ".env.local"), "utf8")
     .split(/\r?\n/)
     .filter((l) => l.includes("=") && !l.startsWith("#"))
-    .map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim().replace(/^"|"$/g, "")]),
+    .map((l) => [
+      l.slice(0, l.indexOf("=")).trim(),
+      l
+        .slice(l.indexOf("=") + 1)
+        .trim()
+        .replace(/^"|"$/g, ""),
+    ]),
 );
 const base = process.env.SHOT_BASE ?? "http://localhost:3000";
 const PAGES = only.length

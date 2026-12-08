@@ -119,8 +119,18 @@ export function SavedList({ empty }: { empty: React.ReactNode }) {
   const saved = useList("saved");
   const inBrowser = useInBrowser();
   const { items: cards, state } = useSummaries(saved);
-  if (!inBrowser || (saved.length > 0 && state === "loading")) return <p className="muted" role="status">{t("loading")}</p>;
-  if (state === "error") return <p className="notice-line notice-line--bad" role="alert">{t("error")}</p>;
+  if (!inBrowser || (saved.length > 0 && state === "loading"))
+    return (
+      <p className="muted" role="status">
+        {t("loading")}
+      </p>
+    );
+  if (state === "error")
+    return (
+      <p className="notice-line notice-line--bad" role="alert">
+        {t("error")}
+      </p>
+    );
   if (cards.length === 0) return <>{empty}</>;
   return (
     <>

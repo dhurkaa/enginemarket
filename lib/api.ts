@@ -5,10 +5,7 @@ import { fieldErrors } from "@/lib/validation";
 import { BodyTooLarge, MAX_JSON_BODY, readFields } from "@/lib/net";
 import { log } from "@/lib/log";
 
-export async function readBody<S extends z.ZodTypeAny>(
-  req: Request,
-  schema: S,
-): Promise<{ ok: true; data: z.output<S> } | { ok: false; res: NextResponse }> {
+export async function readBody<S extends z.ZodTypeAny>(req: Request, schema: S): Promise<{ ok: true; data: z.output<S> } | { ok: false; res: NextResponse }> {
   let raw: unknown;
   try {
     raw = await readFields(req, MAX_JSON_BODY);

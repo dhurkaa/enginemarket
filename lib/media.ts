@@ -39,10 +39,7 @@ export async function storeUpload(file: File): Promise<{ id: string; url: string
 export async function readBlob(id: string): Promise<{ bytes: Buffer; type: string; sha256: string } | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   const db = await getDb();
-  const { rows } = await db.query<{ bytes: Uint8Array; content_type: string; sha256: string }>(
-    "select bytes, content_type, sha256 from media_blobs where id = $1",
-    [id],
-  );
+  const { rows } = await db.query<{ bytes: Uint8Array; content_type: string; sha256: string }>("select bytes, content_type, sha256 from media_blobs where id = $1", [id]);
   if (!rows.length) return null;
   return { bytes: Buffer.from(rows[0].bytes), type: rows[0].content_type, sha256: rows[0].sha256 };
 }

@@ -33,13 +33,50 @@ export default async function AdminHome({ searchParams }: Props) {
 
   // What is waiting for a person, most pressing first. Rows with nothing waiting are left out.
   const queue = [
-    { show: may("orders.read"), n: q.attention, label: "Money needs a decision", hint: "Paid late, paid twice, or a refund that did not go through", href: "/admin/orders?attention=1", urgent: true },
-    { show: may("orders.manage"), n: q.toConfirm, label: plural(q.toConfirm, "order to confirm", "orders to confirm"), hint: "Check the fit and price the delivery; the customer pays after that", href: "/admin/orders?status=pending_confirmation" },
-    { show: may("payments.record"), n: q.transfers, label: plural(q.transfers, "bank transfer to watch for", "bank transfers to watch for"), hint: "Record each one when the money is on the account", href: "/admin/orders?status=awaiting_payment" },
-    { show: may("orders.fulfil"), n: q.toShip, label: plural(q.toShip, "paid order to ship", "paid orders to ship"), hint: "Hand to the carrier and enter the tracking number", href: "/admin/orders?status=paid" },
+    {
+      show: may("orders.read"),
+      n: q.attention,
+      label: "Money needs a decision",
+      hint: "Paid late, paid twice, or a refund that did not go through",
+      href: "/admin/orders?attention=1",
+      urgent: true,
+    },
+    {
+      show: may("orders.manage"),
+      n: q.toConfirm,
+      label: plural(q.toConfirm, "order to confirm", "orders to confirm"),
+      hint: "Check the fit and price the delivery; the customer pays after that",
+      href: "/admin/orders?status=pending_confirmation",
+    },
+    {
+      show: may("payments.record"),
+      n: q.transfers,
+      label: plural(q.transfers, "bank transfer to watch for", "bank transfers to watch for"),
+      hint: "Record each one when the money is on the account",
+      href: "/admin/orders?status=awaiting_payment",
+    },
+    {
+      show: may("orders.fulfil"),
+      n: q.toShip,
+      label: plural(q.toShip, "paid order to ship", "paid orders to ship"),
+      hint: "Hand to the carrier and enter the tracking number",
+      href: "/admin/orders?status=paid",
+    },
     { show: may("leads.read"), n: q.newLeads, label: plural(q.newLeads, "new enquiry", "new enquiries"), hint: "Not answered yet", href: "/admin/leads?status=new" },
-    { show: may("reviews.moderate"), n: q.reviews, label: plural(q.reviews, "review to check", "reviews to check"), hint: "Publish, or hold back for one of the four stated reasons", href: "/admin/reviews?status=pending" },
-    { show: may("inventory.read"), n: q.flagged, label: plural(q.flagged, "listing with open questions", "listings with open questions"), hint: "Values to confirm with the supplier or the catalogue", href: "/admin/inventory?flagged=1" },
+    {
+      show: may("reviews.moderate"),
+      n: q.reviews,
+      label: plural(q.reviews, "review to check", "reviews to check"),
+      hint: "Publish, or hold back for one of the four stated reasons",
+      href: "/admin/reviews?status=pending",
+    },
+    {
+      show: may("inventory.read"),
+      n: q.flagged,
+      label: plural(q.flagged, "listing with open questions", "listings with open questions"),
+      hint: "Values to confirm with the supplier or the catalogue",
+      href: "/admin/inventory?flagged=1",
+    },
   ].filter((r) => r.show && r.n > 0);
 
   const net = o.now.received - o.now.refunded;
@@ -324,7 +361,10 @@ export default async function AdminHome({ searchParams }: Props) {
           <dl className="system">
             <div>
               <dt>Email</dt>
-              <dd>{mode === "console" ? "not sending (no provider configured)" : `sending via ${mode}`}{salesInbox() ? ` · sales inbox ${salesInbox()}` : ""}</dd>
+              <dd>
+                {mode === "console" ? "not sending (no provider configured)" : `sending via ${mode}`}
+                {salesInbox() ? ` · sales inbox ${salesInbox()}` : ""}
+              </dd>
             </div>
             <div>
               <dt>Card payments</dt>

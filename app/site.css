@@ -40,7 +40,15 @@
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* Spacing: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 72 · 112 */
-  --s-1: 4px;  --s-2: 8px;  --s-3: 12px;  --s-4: 16px;  --s-5: 24px;  --s-6: 32px;  --s-7: 48px;  --s-8: 72px;  --s-9: 112px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 112px;
   --section: clamp(56px, 8vw, 112px);
   --wrap: 1296px;
   --gutter: clamp(20px, 5vw, 72px);
@@ -49,7 +57,16 @@
   --r-card: 10px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --t-press: 160ms;  --t-focus: 170ms;  --t-menu: 220ms;  --t-card: 260ms;  --t-photo: 220ms;  --t-dialog: 260ms;  --t-reveal: 560ms;  --t-hero: 820ms;  --rise: 12px;  --rise-sm: 6px;
+  --t-press: 160ms;
+  --t-focus: 170ms;
+  --t-menu: 220ms;
+  --t-card: 260ms;
+  --t-photo: 220ms;
+  --t-dialog: 260ms;
+  --t-reveal: 560ms;
+  --t-hero: 820ms;
+  --rise: 12px;
+  --rise-sm: 6px;
   --stagger: 60ms;
 
   color-scheme: dark;
@@ -652,7 +669,9 @@ button {
   font-weight: 800;
   font-size: 0.75rem;
   letter-spacing: 0.01em;
-  transition: border-color 0.18s, background-color 0.18s;
+  transition:
+    border-color 0.18s,
+    background-color 0.18s;
 }
 .code-chips a:hover {
   border-color: var(--red-line);
@@ -662,9 +681,7 @@ button {
 .home-hero {
   position: relative;
   overflow: visible;
-  background:
-    radial-gradient(60% 70% at 72% 45%, #1d2125 0%, rgba(14, 16, 18, 0) 70%),
-    linear-gradient(180deg, #111417 0%, var(--bg) 100%);
+  background: radial-gradient(60% 70% at 72% 45%, #1d2125 0%, rgba(14, 16, 18, 0) 70%), linear-gradient(180deg, #111417 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--line);
 }
 .home-hero__grid {
@@ -1411,8 +1428,7 @@ button {
   overflow: hidden;
   border: 1px solid var(--line-2);
   border-radius: var(--r-card);
-  background:
-    radial-gradient(70% 70% at 50% 50%, #2a2f34 0%, #1a1d21 60%, #141619 100%);
+  background: radial-gradient(70% 70% at 50% 50%, #2a2f34 0%, #1a1d21 60%, #141619 100%);
   touch-action: pan-y;
 }
 .stage img {
@@ -1432,7 +1448,9 @@ button {
   border-radius: 6px;
   background: rgba(14, 16, 18, 0.8);
   color: #fff;
-  transition: background-color 0.18s, border-color 0.18s;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s;
 }
 .stage__btn:hover {
   background: #1c2024;
@@ -1857,9 +1875,7 @@ button {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 36px;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
-    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
   background-position:
     calc(100% - 18px) 19px,
     calc(100% - 13px) 19px;
@@ -2065,7 +2081,8 @@ button {
   position: relative;
   display: inline-flex;
   flex: none;
-  justify-self: start;  width: max-content;
+  justify-self: start;
+  width: max-content;
   line-height: 0;
   vertical-align: -2px;
 }
@@ -2287,8 +2304,11 @@ a.review-summary:focus-visible strong {
   cursor: pointer;
 }
 .rate__star svg {
-  pointer-events: none;  fill: var(--line-2);
-  transition: fill var(--t-press) var(--ease), transform var(--t-press) var(--ease);
+  pointer-events: none;
+  fill: var(--line-2);
+  transition:
+    fill var(--t-press) var(--ease),
+    transform var(--t-press) var(--ease);
 }
 .rate__star:has(input:focus-visible) {
   outline: 2px solid var(--ink);
@@ -2318,4 +2338,3 @@ a.review-summary:focus-visible strong {
     transform: none;
   }
 }
-

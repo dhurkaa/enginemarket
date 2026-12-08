@@ -71,7 +71,9 @@ export async function submitReview(o: FullOrder, input: ReviewForm): Promise<Rev
     await sendMail({
       to: salesInbox(),
       subject: `[${o.ref}] New review to check: ${review.rating}/5`,
-      text: [lines({ Order: o.ref, Rating: `${review.rating}/5`, Name: review.display_name, Engines: engines }), "", review.body, "", `Admin: ${site.url}/admin/reviews`].join("\n"),
+      text: [lines({ Order: o.ref, Rating: `${review.rating}/5`, Name: review.display_name, Engines: engines }), "", review.body, "", `Admin: ${site.url}/admin/reviews`].join(
+        "\n",
+      ),
     });
   }
   return review;
@@ -79,10 +81,9 @@ export async function submitReview(o: FullOrder, input: ReviewForm): Promise<Rev
 
 export async function withdrawReview(o: FullOrder) {
   const db = await getDb();
-  const { rows } = await db.query<{ id: string }>(
-    "update reviews set status = 'withdrawn', withdrawn_at = now() where order_id = $1 and status <> 'withdrawn' returning id",
-    [o.id],
-  );
+  const { rows } = await db.query<{ id: string }>("update reviews set status = 'withdrawn', withdrawn_at = now() where order_id = $1 and status <> 'withdrawn' returning id", [
+    o.id,
+  ]);
   if (!rows[0]) throw new ReviewError("not_found");
   await orderEvent(o.id, "customer", "review_withdrawn");
   await audit("customer", "review.withdraw", "review", rows[0].id, { order: o.ref });
@@ -105,7 +106,9 @@ export async function listReviews(status?: string): Promise<AdminReview[]> {
   const db = await getDb();
   const st = (REVIEW_STATUSES as readonly string[]).includes(status ?? "") ? status : "pending";
   const { rows } = await db.query<Record<string, unknown>>(
-    `select ${COLS.split(", ").map((c) => `r.${c}`).join(", ")}, o.ref, o.email, o.name
+    `select ${COLS.split(", ")
+      .map((c) => `r.${c}`)
+      .join(", ")}, o.ref, o.email, o.name
        from reviews r join orders o on o.id = r.order_id where r.status = $1 order by r.submitted_at desc limit 200`,
     [st],
   );

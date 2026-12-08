@@ -5,7 +5,6 @@ import { site } from "@/config/site";
 import { Reveal } from "@/components/reveal";
 import { fontClasses } from "./fonts";
 
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
   return {

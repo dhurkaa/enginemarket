@@ -23,7 +23,12 @@ type Cell = { value: string | null; note?: string | null; plain?: boolean };
 export default async function ComparePage({ searchParams }: Props) {
   const sp = await searchParams;
   const raw = Array.isArray(sp.ids) ? sp.ids.join(",") : (sp.ids ?? "");
-  const ids = raw.slice(0, 200).split(",").map((s) => s.trim()).filter(Boolean).slice(0, COMPARE_MAX);
+  const ids = raw
+    .slice(0, 200)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, COMPARE_MAX);
   const engines = await getPublicEnginesByIds(ids);
   const t = await getTranslations("shortlist");
   const tp = await getTranslations("pdp");
@@ -74,7 +79,11 @@ export default async function ComparePage({ searchParams }: Props) {
   }));
 
   const differs = (cells: Cell[]) => new Set(cells.map((c) => c.value ?? "")).size > 1;
-  const without = (id: string) => `/compare?ids=${engines.filter((e) => e.id !== id).map((e) => e.id).join(",")}`;
+  const without = (id: string) =>
+    `/compare?ids=${engines
+      .filter((e) => e.id !== id)
+      .map((e) => e.id)
+      .join(",")}`;
   const cards = engines.map(summarise);
 
   // Differences are marked among the units themselves; engine families differ by nature.

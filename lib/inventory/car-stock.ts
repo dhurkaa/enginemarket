@@ -21,7 +21,11 @@ export function carResultsHref(hit: Pick<CarHit, "id" | "searchCode">) {
 export async function withStock(hits: CarHit[]): Promise<CarResult[]> {
   const counts = new Map<string, Promise<number>>();
   const count = (code: string) => {
-    if (!counts.has(code)) counts.set(code, queryPublicStock({ q: code, page: 1 }).then((p) => p.total));
+    if (!counts.has(code))
+      counts.set(
+        code,
+        queryPublicStock({ q: code, page: 1 }).then((p) => p.total),
+      );
     return counts.get(code)!;
   };
   return Promise.all(

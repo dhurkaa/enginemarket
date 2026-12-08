@@ -124,7 +124,15 @@ export async function getOverview(days: Period): Promise<Overview> {
     listedCount: listed.rows[0].n,
     series,
     byCountry: byCountry.rows,
-    latestOrders: latest.rows.map((r) => ({ id: r.id, ref: r.ref, name: r.name, status: r.status, total: r.total, createdAt: new Date(r.created_at).toISOString(), codes: r.codes ?? "" })),
+    latestOrders: latest.rows.map((r) => ({
+      id: r.id,
+      ref: r.ref,
+      name: r.name,
+      status: r.status,
+      total: r.total,
+      createdAt: new Date(r.created_at).toISOString(),
+      codes: r.codes ?? "",
+    })),
   };
 }
 
@@ -149,7 +157,9 @@ export async function adminSearch(q: string, may: { inventory: boolean; orders: 
         order by (lower(engine_code) = $2) desc, id limit 6`,
       [like, term],
     );
-    out.push(...rows.map((r) => ({ kind: "listing" as const, title: `${r.manufacturer} ${r.engine_code}`, detail: `${r.id} · ${r.publication}`, href: `/admin/inventory/${r.id}` })));
+    out.push(
+      ...rows.map((r) => ({ kind: "listing" as const, title: `${r.manufacturer} ${r.engine_code}`, detail: `${r.id} · ${r.publication}`, href: `/admin/inventory/${r.id}` })),
+    );
   }
   if (may.orders) {
     const { rows } = await db.query<{ id: string; ref: string; name: string; status: string }>(

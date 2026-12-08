@@ -11,18 +11,7 @@ import { salesInbox, sendMail } from "@/lib/mailer";
 import { formatIban } from "@/lib/format";
 import { can, type Permission } from "@/lib/permissions";
 import { log } from "@/lib/log";
-import {
-  ATTENTION,
-  cancelOrder,
-  confirmOrder,
-  deliverOrder,
-  markPaidByTransfer,
-  OrderError,
-  refundOrder,
-  resolveAttention,
-  shipOrder,
-  type Attention,
-} from "@/lib/orders/service";
+import { ATTENTION, cancelOrder, confirmOrder, deliverOrder, markPaidByTransfer, OrderError, refundOrder, resolveAttention, shipOrder, type Attention } from "@/lib/orders/service";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const back = (path: string, params: Record<string, string>) => `${path}?${new URLSearchParams(params).toString()}`;
@@ -82,7 +71,8 @@ export async function orderAction(fd: FormData) {
       if (str(fd, "confirm") !== "REFUND") redirect(back(path, { error: "Type REFUND to confirm the refund." }));
       const raw = str(fd, "amount").replace(",", ".");
       const amountEur = raw === "" ? null : Number(raw);
-      if (amountEur != null && !(Number.isFinite(amountEur) && amountEur > 0)) redirect(back(path, { error: "Enter the refund amount in euros, or leave it empty to refund everything left." }));
+      if (amountEur != null && !(Number.isFinite(amountEur) && amountEur > 0))
+        redirect(back(path, { error: "Enter the refund amount in euros, or leave it empty to refund everything left." }));
       await refundOrder(id, user.email, {
         amountEur,
         restock: fd.get("restock") === "on",

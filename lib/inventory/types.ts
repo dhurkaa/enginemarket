@@ -3,14 +3,7 @@ import type { Grade } from "@/config/site";
 export type Fuel = "petrol" | "diesel" | "hybrid" | "electric";
 export const FUELS: Fuel[] = ["petrol", "diesel", "hybrid", "electric"];
 
-export type ListingKind =
-  | "complete_engine"
-  | "long_block"
-  | "short_block"
-  | "cylinder_head"
-  | "crankshaft"
-  | "components"
-  | "unknown";
+export type ListingKind = "complete_engine" | "long_block" | "short_block" | "cylinder_head" | "crankshaft" | "components" | "unknown";
 export const LISTING_KINDS: ListingKind[] = ["complete_engine", "long_block", "short_block", "cylinder_head", "crankshaft", "components", "unknown"];
 
 export type Condition = "new" | "used" | "remanufactured" | "unknown";

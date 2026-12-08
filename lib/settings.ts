@@ -29,9 +29,7 @@ export const settingsSchema = z.object({
       managingDirector: str(200),
     })
     .default({ legalName: "", street: "", postcode: "", town: "", country: "", registerNumber: "", vatId: "", managingDirector: "" }),
-  bank: z
-    .object({ holder: str(200), iban: str(42), bic: str(11), bankName: str(200) })
-    .default({ holder: "", iban: "", bic: "", bankName: "" }),
+  bank: z.object({ holder: str(200), iban: str(42), bic: str(11), bankName: str(200) }).default({ holder: "", iban: "", bic: "", bankName: "" }),
   ordering: z
     .object({
       enabled: z.boolean().default(false),
