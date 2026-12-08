@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, main, enginemarket-build, crystallization]
+    branches: [master, main, enginemarket-build, crystallization, "upgrade/**"]
   pull_request:
 
 permissions:
@@ -12,23 +12,29 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
   checks:
-    name: Lint, types, unit and integration (PGlite)
+    name: Format, lint, types, unit, build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx next typegen
+      - run: npm run format:check
       - run: npm run lint
+      # Generates the route types itself, so it passes on a fresh checkout.
       - run: npm run typecheck
+      # Unit tests, and the order and payment integration tests on the embedded database.
       - run: npm test
+      - run: npm run build
 
-  postgres:
+  integration-postgres:
     name: Integration tests on PostgreSQL
     runs-on: ubuntu-latest
     services:
@@ -47,21 +53,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # The concurrency tests only mean something here: the embedded database runs one write at a time.
       - run: npx vitest run --project integration
 
-  e2e:
-    name: Browser journeys (production build)
+  e2e-pglite:
+    name: Browser journeys (embedded database)
     runs-on: ubuntu-latest
+    needs: checks
     env:
       PW_CHANNEL: ""
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
@@ -69,7 +77,43 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-traces
+          name: playwright-traces-pglite
+          path: test-results/
+          retention-days: 7
+
+  e2e-postgres:
+    name: Browser journeys (PostgreSQL)
+    runs-on: ubuntu-latest
+    needs: checks
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: em
+          POSTGRES_PASSWORD: em-ci-password
+          POSTGRES_DB: enginemarket_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U em" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PW_CHANNEL: ""
+      # The Playwright web server inherits this, so the same suite runs against real PostgreSQL.
+      DATABASE_URL: postgres://em:em-ci-password@localhost:5432/enginemarket_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Schema and seed listings; the suite expects a freshly seeded database.
+      - run: npm run db:setup
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces-postgres
           path: test-results/
           retention-days: 7
 
@@ -80,5 +124,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: npm audit --omit=dev --audit-level=high
