@@ -36,7 +36,24 @@
     "imprint": "Údaje o provozovateli",
     "reviews": "Recenze",
     "statistics": "Volba statistik",
-    "language": "Jazyk"
+    "language": "Jazyk",
+    "navLabel": "Patička",
+    "nav": {
+      "buy": "Nákup",
+      "service": "Služby",
+      "company": "Firma",
+      "contact": "Kontakt"
+    },
+    "findByCar": "Hledat podle auta",
+    "stock": "Sklad: {country}",
+    "whatsapp": "WhatsApp",
+    "regNo": "IČO {no}",
+    "vatId": "DIČ {id}",
+    "payment": "Platba při objednávce online",
+    "methods": {
+      "card": "platební karta",
+      "bank_transfer": "bankovní převod"
+    }
   },
   "consent": {
     "region": "Statistiky návštěvnosti",
@@ -116,6 +133,37 @@
       "line": "Hledejte v nabídce podle kódu motoru nebo podle modelu. Pokud tam není, napište nám, co potřebujete, a podíváme se po tom.",
       "search": "Hledat v nabídce",
       "source": "Napište, co potřebujete"
+    },
+    "order": {
+      "title": "Jak probíhá objednávka",
+      "lead": "Čtyři kroky. Nic neúčtujeme, dokud není potvrzena kompatibilita, obsah dodávky a cena dopravy.",
+      "steps": {
+        "find": {
+          "title": "Najděte motor",
+          "text": "Hledejte podle kódu motoru nebo vyberte své auto. Není v nabídce? Požádejte nás, ať ho seženeme."
+        },
+        "vin": {
+          "title": "Pošlete VIN",
+          "text": "Před odesláním ověříme podle VIN, zda motor pasuje do vašeho vozidla."
+        },
+        "written": {
+          "title": "Dostanete to písemně",
+          "text": "Cenu, co je součástí dodávky, provedené kontroly, případnou záruku a cenu dopravy s termínem a balením."
+        },
+        "pay": {
+          "title": "Zaplatíte, potom odesíláme",
+          "text": "Před potvrzením nic neúčtujeme. Sklad: {country}."
+        }
+      },
+      "checks": {
+        "title": "Písemně potvrzeno před odesláním",
+        "fit": "Kompatibilita s vaším vozidlem podle VIN.",
+        "included": "Co je součástí dodávky: turbodmychadla, vstřikovače, kabeláž a setrvačník se u jednotlivých kusů liší.",
+        "checks": "Které kontroly byly na daném kusu provedeny a co kontrolováno nebylo.",
+        "cover": "Případná záruka nebo podmínky vrácení pro konkrétní kus.",
+        "delivery": "Cena dopravy, termín a balení, naceněné s dopravcem pro vaši adresu."
+      },
+      "linkDelivery": "Jak se určuje cena dopravy"
     }
   },
   "catalog": {

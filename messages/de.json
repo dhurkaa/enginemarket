@@ -36,7 +36,24 @@
     "imprint": "Impressum",
     "reviews": "Bewertungen",
     "statistics": "Statistik-Auswahl",
-    "language": "Sprache"
+    "language": "Sprache",
+    "navLabel": "Fußzeile",
+    "nav": {
+      "buy": "Kaufen",
+      "service": "Service",
+      "company": "Unternehmen",
+      "contact": "Kontakt"
+    },
+    "findByCar": "Nach Fahrzeug suchen",
+    "stock": "Lagerstandort: {country}",
+    "whatsapp": "WhatsApp",
+    "regNo": "Handelsregister-Nr. {no}",
+    "vatId": "USt-IdNr. {id}",
+    "payment": "Zahlung bei Online-Bestellung",
+    "methods": {
+      "card": "Karte",
+      "bank_transfer": "Banküberweisung"
+    }
   },
   "consent": {
     "region": "Nutzungsstatistik",
@@ -116,6 +133,37 @@
       "line": "Durchsuchen Sie den Bestand nach Motorcode oder Modell. Ist er nicht gelistet, sagen Sie uns, was Sie brauchen, und wir suchen danach.",
       "search": "Bestand durchsuchen",
       "source": "Sagen Sie uns, was Sie brauchen"
+    },
+    "order": {
+      "title": "So läuft eine Bestellung ab",
+      "lead": "Vier Schritte. Berechnet wird nichts, bevor Passgenauigkeit, Lieferumfang und Lieferpreis bestätigt sind.",
+      "steps": {
+        "find": {
+          "title": "Motor finden",
+          "text": "Suchen Sie nach dem Motorcode oder wählen Sie Ihr Fahrzeug. Nicht gelistet? Wir beschaffen ihn auf Anfrage."
+        },
+        "vin": {
+          "title": "FIN senden",
+          "text": "Vor dem Versand prüfen wir anhand der FIN, ob der Motor zu Ihrem Fahrzeug passt."
+        },
+        "written": {
+          "title": "Schriftlich erhalten",
+          "text": "Den Preis, den Lieferumfang, die durchgeführten Prüfungen, eine etwaige Gewährleistung und den Lieferpreis mit Lieferzeit und Verpackung."
+        },
+        "pay": {
+          "title": "Zahlen, dann versenden wir",
+          "text": "Vor der Bestätigung wird nichts berechnet. Lagerstandort: {country}."
+        }
+      },
+      "checks": {
+        "title": "Vor dem Versand schriftlich bestätigt",
+        "fit": "Die Passgenauigkeit für Ihr Fahrzeug anhand der FIN.",
+        "included": "Der Lieferumfang: Turbolader, Injektoren, Kabelbaum und Schwungrad unterscheiden sich von Einheit zu Einheit.",
+        "checks": "Welche Prüfungen an der Einheit durchgeführt wurden und was nicht geprüft wurde.",
+        "cover": "Eine etwaige Gewährleistung oder Rückgabebedingungen für genau diese Einheit.",
+        "delivery": "Lieferpreis, Lieferzeit und Verpackung, mit dem Spediteur für Ihre Adresse kalkuliert."
+      },
+      "linkDelivery": "So wird die Lieferung kalkuliert"
     }
   },
   "catalog": {

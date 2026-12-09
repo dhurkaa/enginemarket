@@ -43,6 +43,40 @@ test.describe("Pages and navigation", () => {
     await expect(page.getByLabel("Request type")).toHaveValue("quote");
   });
 
+  test("the footer leads on: navigation, the contact address, and nothing about the company or payment that is not set", async ({ page }) => {
+    await page.goto("/about");
+    const footer = page.getByRole("contentinfo");
+    const nav = footer.getByRole("navigation", { name: "Footer" });
+    for (const [name, href] of [
+      ["Engines", "/engines"],
+      ["Find by car", "/#finder-h"],
+      ["Sourcing", "/sourcing"],
+      ["Saved engines", "/saved"],
+      ["Delivery", "/delivery"],
+      ["Standards", "/standards"],
+      ["Workshops", "/workshops"],
+      ["About", "/about"],
+    ] as const) {
+      await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+    }
+    await expect(nav.getByRole("heading", { level: 2 })).toHaveText(["Buy", "Service", "Company"]);
+    // The published contact address is a mail link; nothing else is known, so nothing else is shown.
+    const contact = footer.getByTestId("footer-contact");
+    await expect(contact.getByRole("link")).toHaveCount(1);
+    await expect(contact.getByRole("link")).toHaveAttribute("href", /^mailto:[^@]+@[^@]+$/);
+    await expect(footer).toContainText("Stock location: Slovakia");
+    // No registered company details and no online ordering yet: neither line exists.
+    await expect(footer.getByTestId("footer-company")).toHaveCount(0);
+    await expect(footer.getByTestId("footer-payment")).toHaveCount(0);
+    // No review has been published, so the footer does not send anyone to an empty page.
+    await expect(footer.getByRole("link", { name: "Reviews" })).toHaveCount(0);
+    // In another language the links stay in that language.
+    await page.goto("/de/about");
+    const de = page.getByRole("contentinfo");
+    await expect(de.getByRole("navigation", { name: "Fußzeile" }).getByRole("link", { name: "Lieferung", exact: true })).toHaveAttribute("href", "/de/delivery");
+    await expect(de).toContainText("Lagerstandort: Slowakei");
+  });
+
   test("the footer links to contact and every legal document", async ({ page }) => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");

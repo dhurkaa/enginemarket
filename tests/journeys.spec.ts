@@ -477,6 +477,13 @@ test.describe.serial("Direct ordering", () => {
     await expect(page.locator(".bank")).toContainText("SK31 1200 0000 1987 4263 7541");
     await expect(page.locator(".summary__total")).toContainText("€1,380");
 
+    // The footer now says who the business is and how an online order is paid.
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByTestId("footer-company")).toHaveText(
+      "EngineMarket s.r.o. · Priemyselná 12, 010 01 Žilina, Slovakia · Company reg. no. 55 123 456 · VAT ID SK2120000000",
+    );
+    await expect(footer.getByTestId("footer-payment")).toHaveText("Payment for online orders: card and bank transfer");
+
     // With the details entered the order has its confirmation: a PDF, for this buyer only. No invoice before payment.
     const docs = page.getByTestId("order-documents");
     await expect(docs.getByRole("link")).toHaveCount(1);

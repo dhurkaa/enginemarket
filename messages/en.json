@@ -36,7 +36,24 @@
     "imprint": "Imprint",
     "reviews": "Reviews",
     "statistics": "Statistics choice",
-    "language": "Language"
+    "language": "Language",
+    "navLabel": "Footer",
+    "nav": {
+      "buy": "Buy",
+      "service": "Service",
+      "company": "Company",
+      "contact": "Contact"
+    },
+    "findByCar": "Find by car",
+    "stock": "Stock location: {country}",
+    "whatsapp": "WhatsApp",
+    "regNo": "Company reg. no. {no}",
+    "vatId": "VAT ID {id}",
+    "payment": "Payment for online orders",
+    "methods": {
+      "card": "card",
+      "bank_transfer": "bank transfer"
+    }
   },
   "consent": {
     "region": "Usage statistics",
@@ -116,6 +133,37 @@
       "line": "Search the stock by engine code or by model. If it is not listed, tell us what you need and we look for it.",
       "search": "Search the inventory",
       "source": "Tell us what you need"
+    },
+    "order": {
+      "title": "How an order goes",
+      "lead": "Four steps. Nothing is charged until the fit, the contents and the delivery price are confirmed.",
+      "steps": {
+        "find": {
+          "title": "Find the engine",
+          "text": "Search by engine code or pick your car. Not listed? Ask us to source it."
+        },
+        "vin": {
+          "title": "Send the VIN",
+          "text": "We confirm the fit for your vehicle against the VIN before anything is dispatched."
+        },
+        "written": {
+          "title": "Get it in writing",
+          "text": "The price, what is included, the checks done, any cover, and the delivery cost with lead time and packaging."
+        },
+        "pay": {
+          "title": "Pay, then we dispatch",
+          "text": "Nothing is charged before it is confirmed. Stock location: {country}."
+        }
+      },
+      "checks": {
+        "title": "Confirmed in writing before dispatch",
+        "fit": "The fit for your vehicle, against the VIN.",
+        "included": "What is included with the unit: turbochargers, injectors, wiring loom and flywheel differ from unit to unit.",
+        "checks": "Which checks were done on the unit, and what was not checked.",
+        "cover": "Any warranty or return terms for this specific unit.",
+        "delivery": "Delivery cost, lead time and packaging, priced with the carrier for your address."
+      },
+      "linkDelivery": "How delivery is priced"
     }
   },
   "catalog": {

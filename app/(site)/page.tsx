@@ -9,11 +9,12 @@ import { catalogue, engineById, featured } from "@/lib/inventory/public";
 import { carTree } from "@/lib/inventory/car-tree";
 import type { Verification } from "@/lib/inventory/types";
 import { cutoutFor } from "@/lib/cutouts";
+import { countryName } from "@/lib/documents/model";
 import { brandPhoto } from "@/lib/brand-photos";
 import { displayCode, enginePath, formatCc, formatKm, splitFamily } from "@/lib/format";
 import { HERO_FILM, STUDIO_RENDERS } from "@/lib/renders";
 import { JsonLd } from "@/components/json-ld";
-import { Chevron } from "@/components/icons";
+import { Check, Chevron } from "@/components/icons";
 import { Finder } from "@/components/finder";
 import { CarFinder } from "@/components/car-finder";
 import { HeroFilm } from "@/components/hero-film";
@@ -33,6 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
 const POPULAR = ["B58B30B", "139580", "S58B30A", "N63B44D"];
 const BY_CAR = ["M340i", "X5", "C 43"];
 const ASK = ["checks", "documents", "included", "warranty"] as const;
+// How an order goes, and what is confirmed in writing before anything leaves the warehouse.
+const FLOW = ["find", "vin", "written", "pay"] as const;
+const CONFIRMED = ["fit", "included", "checks", "cover", "delivery"] as const;
 
 const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
 
@@ -74,6 +78,7 @@ export default async function HomePage() {
     if (lead.condition.value) proof.push({ label: ts("condition"), value: ts(`conditions.${lead.condition.value}`), status: lead.condition.status });
   }
   const pallets = brandPhoto("blocks-on-pallets");
+  const baseCountry = countryName(site.defaultCountry, locale);
   const services = [
     { key: "sourcing", href: "/sourcing" },
     { key: "trade", href: "/workshops" },
@@ -167,40 +172,6 @@ export default async function HomePage() {
         )}
       </section>
 
-      {studio.length > 0 && (
-        <section className="studio" aria-labelledby="studio-h">
-          <div className="wrap">
-            <div className="studio__head">
-              <h2 id="studio-h" className="h2">
-                {t("studio.title")}
-              </h2>
-              <p className="studio__note">{t("studio.note")}</p>
-            </div>
-            <ul className="studio__grid">
-              {studio.map(({ e, src, spec }, i) => (
-                <li key={e.id} className="studio__item" data-reveal>
-                  <a href={lp(enginePath(e))}>
-                    <span className="studio__media">
-                      <Image src={src} alt="" fill sizes={i === 0 ? "(max-width: 1360px) 100vw, 1296px" : "(max-width: 700px) 100vw, 648px"} />
-                    </span>
-                    <span className="studio__text">
-                      <span className="studio__code data">{displayCode(e.code)}</span>{" "}
-                      <span className="studio__spec">
-                        {e.manufacturer} · {spec}
-                      </span>{" "}
-                      <span className="link-red">
-                        {t("studio.view")}
-                        <Chevron size={11} />
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
       {makes.length > 0 && (
         <section className="band home-finder" aria-labelledby="finder-h">
           <div className="wrap home-finder__grid">
@@ -251,6 +222,49 @@ export default async function HomePage() {
         </section>
       )}
 
+      <section className="band order-flow" aria-labelledby="flow-h">
+        <div className="wrap">
+          <div className="order-flow__head" data-reveal>
+            <h2 id="flow-h" className="display display--sm">
+              {t("order.title")}
+            </h2>
+            <p className="lead">{t("order.lead")}</p>
+          </div>
+          <ol className="order-flow__steps">
+            {FLOW.map((k, i) => (
+              <li key={k} data-reveal style={{ ["--i" as string]: i }}>
+                <span className="order-flow__n data" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3>{t(`order.steps.${k}.title`)}</h3>
+                <p>{k === "pay" ? t("order.steps.pay.text", { country: baseCountry }) : t(`order.steps.${k}.text`)}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="order-flow__checks" data-reveal>
+            <h3 className="h3">{t("order.checks.title")}</h3>
+            <ul>
+              {CONFIRMED.map((k) => (
+                <li key={k}>
+                  <Check size={14} />
+                  <span>{t(`order.checks.${k}`)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="order-flow__links">
+              <a className="link-red" href={lp("/delivery")}>
+                {t("order.linkDelivery")}
+                <Chevron size={11} />
+              </a>
+              <a className="link-red" href={lp("/standards")}>
+                {t("faq.more")}
+                <Chevron size={11} />
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
+
       {lead && proof.length > 0 && (
         <section className="proof" aria-labelledby="proof-h">
           <div className="wrap proof__grid">
@@ -287,6 +301,40 @@ export default async function HomePage() {
                 <Chevron size={11} />
               </a>
             </div>
+          </div>
+        </section>
+      )}
+
+      {studio.length > 0 && (
+        <section className="studio" aria-labelledby="studio-h">
+          <div className="wrap">
+            <div className="studio__head">
+              <h2 id="studio-h" className="h2">
+                {t("studio.title")}
+              </h2>
+              <p className="studio__note">{t("studio.note")}</p>
+            </div>
+            <ul className="studio__grid">
+              {studio.map(({ e, src, spec }, i) => (
+                <li key={e.id} className="studio__item" data-reveal>
+                  <a href={lp(enginePath(e))}>
+                    <span className="studio__media">
+                      <Image src={src} alt="" fill sizes={i === 0 ? "(max-width: 1360px) 100vw, 1296px" : "(max-width: 700px) 100vw, 648px"} />
+                    </span>
+                    <span className="studio__text">
+                      <span className="studio__code data">{displayCode(e.code)}</span>{" "}
+                      <span className="studio__spec">
+                        {e.manufacturer} · {spec}
+                      </span>{" "}
+                      <span className="link-red">
+                        {t("studio.view")}
+                        <Chevron size={11} />
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
