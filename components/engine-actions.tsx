@@ -46,7 +46,7 @@ function FormDialog({
   );
 }
 
-export function EngineActions({ engine, quoteHref, fitHref, buy }: { engine: Engine; quoteHref: string; fitHref: string; buy?: ReactNode }) {
+export function EngineActions({ engine, summary, quoteHref, fitHref, buy }: { engine: Engine; summary?: string; quoteHref: string; fitHref: string; buy?: ReactNode }) {
   const lp = useLinker();
   const t = useTranslations("pdp");
   const [quoteRef, quote] = useDialog();
@@ -93,6 +93,11 @@ export function EngineActions({ engine, quoteHref, fitHref, buy }: { engine: Eng
       {inBrowser &&
         createPortal(
           <aside className="buy-bar" aria-label={t("barLabel")} data-show={bar} aria-hidden={!bar} inert={!bar}>
+            {/* Which engine the buttons are about: shown where there is room for it. */}
+            <p className="buy-bar__what">
+              <span className="data">{engine.label}</span>
+              {summary && <span>{summary}</span>}
+            </p>
             <a className="btn btn--red" href={lp(quoteHref)} onClick={open(quote, "quote-dialog")}>
               {t("quote")}
             </a>

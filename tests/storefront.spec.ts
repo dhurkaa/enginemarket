@@ -237,3 +237,77 @@ test.describe("New screens fit a phone", () => {
     });
   }
 });
+
+test.describe("Engine page layout", () => {
+  test("on a short laptop screen the photographs stay beside the data instead of leaving the column empty", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await page.goto(B58.path);
+    const media = page.locator(".pdp__media");
+    // The stage gives way to the window: the whole gallery fits under the header.
+    const fits = async () => {
+      const box = (await media.boundingBox())!;
+      const header = (await page.locator(".site-header").boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+      expect(box.y + box.height).toBeLessThanOrEqual(650);
+    };
+    await fits();
+    // Scrolled into the data, the gallery is still there beside it.
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(420);
+    // (Further down the two columns end together and the gallery leaves with them.)
+    await expect(media).toBeInViewport({ ratio: 0.99 });
+    await fits();
+  });
+
+  test("what a buyer needs to hear stands in the offer panel, under the buttons", async ({ page }) => {
+    await page.goto(B58.path);
+    const offer = page.locator(".offer");
+    await expect(offer.locator(".assure li")).toHaveCount(3);
+    await expect(offer.locator(".assure")).toContainText("confirmed against the VIN before dispatch");
+    const buttons = (await offer.locator(".pdp__actions").boundingBox())!;
+    const lines = (await offer.locator(".assure").boundingBox())!;
+    expect(lines.y).toBeGreaterThanOrEqual(buttons.y + buttons.height);
+    expect(lines.y - (buttons.y + buttons.height)).toBeLessThan(40);
+  });
+
+  test("on a wide screen the actions follow once the offer panel has scrolled away, naming the engine", async ({ page }) => {
+    await page.goto(B58.path);
+    const bar = page.locator(".buy-bar");
+    await expect(bar).toHaveAttribute("data-show", "false");
+    await page.locator(".about-engine").scrollIntoViewIfNeeded();
+    await expect(bar).toHaveAttribute("data-show", "true");
+    await expect(bar).toBeInViewport();
+    await expect(bar.locator(".buy-bar__what")).toContainText("BMW B58B30B");
+    // In line with the page's content column.
+    const wrap = (await page
+      .locator(".about-engine .wrap")
+      .first()
+      .evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return { left: r.left + parseFloat(cs.paddingLeft), right: r.right - parseFloat(cs.paddingRight) };
+      }))!;
+    const inner = await bar.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return { left: r.left + parseFloat(cs.paddingLeft), right: r.right - parseFloat(cs.paddingRight) };
+    });
+    expect(Math.abs(inner.left - wrap.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(inner.right - wrap.right)).toBeLessThanOrEqual(1);
+    await bar.getByRole("link", { name: "Request a quote" }).click();
+    await expect(page.locator("#quote-dialog")).toBeVisible();
+  });
+
+  test("on a phone the gallery controls are finger-sized and stand at the foot of the stage, off the engine", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 780 });
+    await page.goto(B58.path);
+    const stage = (await page.locator(".gallery__main .stage").boundingBox())!;
+    for (const name of ["stage__prev", "stage__next", "stage__expand"]) {
+      const b = (await page.locator(`.gallery__main .${name}`).boundingBox())!;
+      expect(b.width, name).toBeGreaterThanOrEqual(44);
+      expect(b.height, name).toBeGreaterThanOrEqual(44);
+      // In the bottom quarter of the stage.
+      expect(b.y, name).toBeGreaterThan(stage.y + stage.height * 0.7);
+    }
+  });
+});

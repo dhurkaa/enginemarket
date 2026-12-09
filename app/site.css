@@ -1575,6 +1575,33 @@ button {
   .stage__next {
     opacity: 1;
   }
+  /* On a touch screen the controls are finger-sized and stand along the foot of the stage, off the engine:
+     at mid-height they covered both ends of the product. */
+  .gallery__main .stage__btn {
+    width: 44px;
+    height: 44px;
+  }
+  .gallery__main .stage__prev,
+  .gallery__main .stage__next {
+    top: auto;
+    bottom: 10px;
+    margin-top: 0;
+  }
+  .gallery__main .stage__prev {
+    left: 10px;
+  }
+  .gallery__main .stage__next {
+    left: 62px;
+    right: auto;
+  }
+  .gallery__main .stage__expand {
+    right: 10px;
+    bottom: 10px;
+  }
+  /* A zoomed photograph is dragged with the finger; the page behind it must not scroll instead. */
+  .lightbox__frame[data-zoom="true"] {
+    touch-action: none;
+  }
 }
 .gallery__caption {
   display: flex;

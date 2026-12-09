@@ -56,6 +56,20 @@ export function Gallery({ photos, title, caption }: { photos: GalleryPhoto[]; ti
   const onTouchStart = (e: React.TouchEvent) => {
     touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   };
+  // A zoomed photograph is moved with the finger, so the stamping in a corner can be brought into view.
+  // The picture is scaled about a point; moving that point the other way by the drag, divided by what the
+  // scale adds, moves the picture exactly as far as the finger went.
+  const ZOOM = 2.2;
+  const onTouchPan = (e: React.TouchEvent<HTMLElement>) => {
+    const s = touch.current;
+    if (!s || !zoom) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const dx = e.touches[0].clientX - s.x;
+    const dy = e.touches[0].clientY - s.y;
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    const clamp = (v: number) => Math.min(100, Math.max(0, v));
+    setZoom((z) => (z ? { x: clamp(z.x - (dx / ((ZOOM - 1) * r.width)) * 100), y: clamp(z.y - (dy / ((ZOOM - 1) * r.height)) * 100) } : z));
+  };
   const onTouchEnd = (e: React.TouchEvent) => {
     const s = touch.current;
     touch.current = null;
@@ -154,6 +168,7 @@ export function Gallery({ photos, title, caption }: { photos: GalleryPhoto[]; ti
           className="lightbox__frame"
           data-zoom={zoom != null}
           onTouchStart={onTouchStart}
+          onTouchMove={onTouchPan}
           onTouchEnd={onTouchEnd}
           onClick={(e) => {
             const at = zoomAt(e);
@@ -170,7 +185,7 @@ export function Gallery({ photos, title, caption }: { photos: GalleryPhoto[]; ti
             fill
             sizes="100vw"
             quality={88}
-            style={zoom ? { transform: "scale(2.2)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+            style={zoom ? { transform: `scale(${ZOOM})`, transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
           />
         </div>
         {n > 1 && (

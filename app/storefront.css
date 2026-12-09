@@ -583,10 +583,13 @@
     padding-bottom: 132px;
   }
 }
+.has-buy-bar .compare-tray {
+  bottom: calc(76px + env(safe-area-inset-bottom));
+}
+.has-buy-bar.has-compare-tray .site-footer {
+  padding-bottom: calc(160px + env(safe-area-inset-bottom));
+}
 @media (max-width: 980px) {
-  .has-buy-bar .compare-tray {
-    bottom: calc(76px + env(safe-area-inset-bottom));
-  }
   .has-buy-bar.has-compare-tray .site-footer {
     padding-bottom: calc(210px + env(safe-area-inset-bottom));
   }
@@ -612,11 +615,19 @@
 .pdp__media {
   min-width: 0;
 }
-@media (min-width: 981px) and (min-height: 720px) {
-  /* The photographs stay in view while the unit's data scrolls beside them. */
+@media (min-width: 981px) and (min-height: 480px) {
+  /* The photographs stay in view while the unit's data scrolls beside them. On a short screen (a laptop
+     with toolbars) the stage is capped to the window so that it still fits, instead of scrolling away and
+     leaving the column empty. */
   .pdp__media {
     position: sticky;
     top: calc(var(--header-h) + var(--s-5));
+  }
+  .pdp__media .stage {
+    max-height: max(260px, calc(100svh - var(--header-h) - 150px));
+  }
+  .pdp__media .gallery__thumbs {
+    max-height: min(482px, max(260px, calc(100svh - var(--header-h) - 150px)));
   }
 }
 .pdp__code.data {
@@ -713,10 +724,13 @@
   font-size: 0.8125rem;
   line-height: 1.55;
 }
+/* What a buyer needs to hear at the moment of asking, directly under the buttons. */
 .assure {
   display: grid;
-  margin-top: var(--s-5);
   border-top: 1px solid var(--line-2);
+}
+.assure li:last-child {
+  border-bottom: 0;
 }
 .assure li {
   border-bottom: 1px solid var(--line);

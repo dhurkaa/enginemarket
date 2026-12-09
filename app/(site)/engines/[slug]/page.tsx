@@ -172,10 +172,24 @@ export default async function EnginePage({ params }: Props) {
               <p className="pdp__note">{order.ok ? t("noteOrder") : t("note")}</p>
               <EngineActions
                 engine={{ id: e.id, label }}
+                summary={e.price ? formatEur(e.price.amountEur, locale) : t(`status.${stock}`)}
                 quoteHref={ask("quote")}
                 fitHref={ask("fitment")}
                 buy={order.ok ? <AddToCart engineId={e.id} inCart={order.inCart} /> : undefined}
               />
+              <ul className="assure">
+                {site.baseCountry.published && (
+                  <li>
+                    <a href={lp("/delivery")}>{t("assure.delivery", { country: site.baseCountry.value })}</a>
+                  </li>
+                )}
+                <li>
+                  <a href={lp(ask("fitment"))}>{t("assure.fit")}</a>
+                </li>
+                <li>
+                  <a href={lp("/standards")}>{t("assure.written")}</a>
+                </li>
+              </ul>
               <div className="offer__tools">
                 <ShortlistButtons item={{ id: e.id, label }} labelled />
                 <PrintButton label={t("print")} />
@@ -215,19 +229,6 @@ export default async function EnginePage({ params }: Props) {
                 {t("legend")}
               </p>
             )}
-            <ul className="assure" data-seq="fade" style={d(400)}>
-              {site.baseCountry.published && (
-                <li>
-                  <a href={lp("/delivery")}>{t("assure.delivery", { country: site.baseCountry.value })}</a>
-                </li>
-              )}
-              <li>
-                <a href={lp(ask("fitment"))}>{t("assure.fit")}</a>
-              </li>
-              <li>
-                <a href={lp("/standards")}>{t("assure.written")}</a>
-              </li>
-            </ul>
             {stats.count > 0 && (
               <div className="pdp__reviews" data-seq="fade" style={d(440)}>
                 <ReviewSummary count={stats.count} average={stats.average} link />
