@@ -36,6 +36,7 @@ export async function GET(req: Request) {
       mail: mailerMode(),
       config: { errors: cfg.errors, warnings: cfg.warnings },
       dbQueries: dbQueryCount(),
+      media: process.env.MEDIA_STORE === "s3" ? "s3" : "database",
       jobs,
       mailQueue,
     });

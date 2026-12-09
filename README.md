@@ -71,6 +71,8 @@ lib/payments/          Stripe Checkout + sandbox providers, signature checks, we
 lib/leads/             enquiry intake: store, then mail; rate limit, duplicate fold, spam trap
 lib/reviews/           buyer reviews: written after delivery from the order link, published by the team
 lib/settings.ts        business settings edited in /admin/settings (contact, company, bank, ordering)
+lib/media.ts           listing photos: checked, re-encoded, kept in the database or (MEDIA_STORE=s3) in
+                       S3-compatible object storage through lib/storage/s3.ts; served from /media/<id>
 lib/csp.ts, lib/api.ts browser-side protections: the page policy, the same-origin check for API writes
 lib/privacy.ts         one customer's data: find, export, erase (rules at the top of the file)
 db/migrations/         SQL schema (0001 inventory, leads, admin; 0002 orders, payments, settings; 0003 reviews;

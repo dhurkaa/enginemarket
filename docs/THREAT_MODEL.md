@@ -111,12 +111,19 @@ Only signed-in staff with `inventory.write` can upload, and only photographs of 
 
 | Threat | Control | Guarded by | What is left |
 |---|---|---|---|
-| A file that is not a picture (script, HTML, SVG with script, polyglot) | The upload is decoded by `sharp` and must be JPEG, PNG, WebP, HEIC or AVIF; SVG is not accepted. What is stored is a **new JPEG** written by the server, never the uploaded bytes | — (**no automated test uploads a hostile file**) | A flaw in the image decoder (libvips) itself; kept current through `npm audit` |
-| A decompression bomb | 12 MB per file, 50 megapixels per image, checked before decoding; the request is cut off at 40 MB | — | Several large uploads in parallel by a signed-in member can use memory |
-| Hidden data in photos (GPS position of the yard, camera owner) | Re-encoding drops metadata | — | — |
+| A file that is not a picture (script, HTML, SVG with script, polyglot) | The upload is decoded by `sharp` and must be JPEG, PNG, WebP, HEIC or AVIF; SVG is not accepted. What is stored is a **new JPEG** written by the server, never the uploaded bytes | `tests/integration/media.test.ts` › "refuses what is not a photograph", "keeps nothing that rides along with a real photograph" | A flaw in the image decoder (libvips) itself; kept current through `npm audit` |
+| A decompression bomb | 12 MB per file, 50 megapixels per image, checked before decoding; the request is cut off at 40 MB | `media.test.ts` › "refuses an image that would decode to more than 50 megapixels" | Several large uploads in parallel by a signed-in member can use memory |
+| Hidden data in photos (GPS position of the yard, camera owner) | Re-encoding drops metadata | `media.test.ts` › "keeps nothing that rides along…" (metadata and location gone) | — |
 | A stored file served as a page | Served with its stored type (`image/jpeg`), `X-Content-Type-Options: nosniff`, and a policy that lets the response load and run nothing | `headers.spec.ts` › "an uploaded photo opened on its own may load and run nothing" | — |
 | Path tricks (`../`) in file names | File names are never used: a photo is a database row addressed by a random id | — | — |
 | Someone else's storage or bandwidth | Uploading needs a session and the permission | `security.spec.ts` › role journeys | — |
+
+With `MEDIA_STORE=s3` the bytes of new uploads are kept in S3-compatible object storage instead of the
+database (phase 3). What changes for security: the bucket's credentials are one more secret in the
+environment; requests are signed (AWS Signature Version 4) and the endpoint must be https in production;
+the bucket should be **private** — photographs are served by this site from `/media/<id>`, never by a public
+bucket address, so nothing is gained by making it public. Deleting a photo deletes its object; if that
+fails the object is left behind unreferenced and the failure is logged.
 
 Customers cannot upload anything. If that changes (photos with a claim, documents for a trade account),
 this section has to be rewritten first: an upload from a stranger is a different problem.
@@ -142,11 +149,9 @@ this section has to be rewritten first: an upload from a stranger is a different
    against the real API are unproven until someone runs them with a Stripe test account.
 2. **Row locks are proven on PostgreSQL only in CI.** Local runs use the embedded database, which runs one
    transaction at a time. The phase branches have not been pushed, so CI has not run on them.
-3. **No hostile-file test for uploads.** The control is strong (re-encode everything) but nothing fails if
-   someone weakens it.
-4. **Nobody is alerted to suspicious sign-ins.** They are recorded and shown; no mail goes out.
-5. **No CAPTCHA and no web application firewall.** Limits are per address.
-6. **Order links do not expire.**
+3. **Nobody is alerted to suspicious sign-ins.** They are recorded and shown; no mail goes out.
+4. **No CAPTCHA and no web application firewall.** Limits are per address.
+5. **Order links do not expire.**
 
 ## 10. When to update this document
 

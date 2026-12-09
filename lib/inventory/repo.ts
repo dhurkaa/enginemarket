@@ -2,6 +2,7 @@ import "server-only";
 import { invalidate } from "@/lib/cache";
 import { getDb, type Queryable } from "@/lib/db";
 import { engineSlug, normaliseCode, searchCodes } from "@/db/codes.mjs";
+import { deleteBlobs, forgetObjects } from "@/lib/media";
 import { toPublic } from "./rules";
 import type { Engine, Facets, Fitment, Fuel, ListingKind, Photo, PublicEngine, StockPage, StockQuery } from "./types";
 
@@ -437,11 +438,15 @@ async function setStockStatusImpl(id: string, status: Engine["stockStatus"]) {
 export const deleteEngine = changesCatalogue(deleteEngineImpl);
 async function deleteEngineImpl(id: string) {
   const db = await getDb();
-  await db.transaction(async (tx) => {
+  const stored = await db.transaction(async (tx) => {
     const blobs = await tx.query<{ blob_id: string }>("select blob_id from engine_photos where engine_id = $1 and blob_id is not null", [id]);
     await tx.query("delete from engines where id = $1", [id]);
-    if (blobs.rows.length) await tx.query("delete from media_blobs where id = any($1)", [blobs.rows.map((b) => b.blob_id)]);
+    return deleteBlobs(
+      tx,
+      blobs.rows.map((b) => b.blob_id),
+    );
   });
+  await forgetObjects(stored);
 }
 
 export const addPhoto = changesCatalogue(addPhotoImpl);
@@ -478,8 +483,9 @@ async function updatePhotoImpl(engineId: string, photoId: string, alt: string, r
 export const removePhoto = changesCatalogue(removePhotoImpl);
 async function removePhotoImpl(engineId: string, photoId: string) {
   const db = await getDb();
-  await db.transaction(async (tx) => {
+  const stored = await db.transaction(async (tx) => {
     const { rows } = await tx.query<{ blob_id: string | null }>("delete from engine_photos where id = $2 and engine_id = $1 returning blob_id", [engineId, photoId]);
-    if (rows[0]?.blob_id) await tx.query("delete from media_blobs where id = $1", [rows[0].blob_id]);
+    return rows[0]?.blob_id ? deleteBlobs(tx, [rows[0].blob_id]) : [];
   });
+  await forgetObjects(stored);
 }

@@ -115,6 +115,13 @@ const envSchema = z
     SECURITY_CONTACT: url(["mailto:", "https:"]).optional(),
     JOBS_SECRET: z.string().min(24, { message: "must be at least 24 characters" }).optional(),
     DATA_CACHE: z.enum(["on", "off"], { message: 'must be "on" or "off"' }).optional(),
+    MEDIA_STORE: z.enum(["database", "s3"], { message: 'must be "database" or "s3"' }).optional(),
+    S3_ENDPOINT: url(["https:", "http:"]).optional(),
+    S3_REGION: z.string().optional(),
+    S3_BUCKET: z.string().optional(),
+    S3_ACCESS_KEY_ID: z.string().optional(),
+    S3_SECRET_ACCESS_KEY: z.string().optional(),
+    S3_PREFIX: z.string().optional(),
     ADMIN_MFA_REQUIRED: flag.optional(),
     RESERVATIONS_ENABLED: flag.optional(),
     GRADES_CONFIRMED: flag.optional(),
@@ -139,6 +146,11 @@ const envSchema = z
     }
 
     if (deployed && !env.DATABASE_URL && env.ALLOW_PGLITE !== "true") fail("DATABASE_URL", "must point at PostgreSQL (or set ALLOW_PGLITE=true for a single-server trial).");
+    if (env.MEDIA_STORE === "s3") {
+      for (const k of ["S3_ENDPOINT", "S3_REGION", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"] as const)
+        if (!env[k]) fail(k, "is missing although MEDIA_STORE=s3: photo uploads would fail.");
+      if (deployed && /^http:\/\//.test(env.S3_ENDPOINT ?? "")) fail("S3_ENDPOINT", "must be an https address in production and staging.");
+    }
     if (deployed && env.DATABASE_TLS_INSECURE === "true")
       fail("DATABASE_TLS_INSECURE", "=true is not allowed in production or staging: the database certificate must be verified.");
     if (deployed && /[?&]sslmode=no-verify\b/i.test(env.DATABASE_URL ?? ""))
