@@ -97,10 +97,21 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
             {o.ref} · {o.status.replace("_", " ")}
           </h1>
         </div>
-        <a className="btn btn--secondary" href={`mailto:${o.email}?subject=${encodeURIComponent(`Your order ${o.ref}`)}`}>
-          Email the customer
-        </a>
+        {!o.erased_at && (
+          <a className="btn btn--secondary" href={`mailto:${o.email}?subject=${encodeURIComponent(`Your order ${o.ref}`)}`}>
+            Email the customer
+          </a>
+        )}
       </div>
+
+      {o.erased_at && (
+        <p className="notice" role="note">
+          <span style={{ gridColumn: "1 / -1" }}>
+            The customer asked for their data to be removed on {formatDateTime(o.erased_at)}. Contact details, vehicle, notes and the order link are gone; no mail is sent for this
+            order.{o.paid_at ? " What remains is the accounting record." : ""}
+          </span>
+        </p>
+      )}
 
       {sp.saved && (
         <p className="notice notice--ok" role="status">

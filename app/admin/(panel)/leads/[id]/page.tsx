@@ -13,6 +13,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const data = await getLead(id);
   if (!data) notFound();
   const { lead: l, notes, events, holds } = data;
+  // Set by an erasure on request (lib/privacy.ts) and by the retention job: the address is a placeholder.
+  const removed = l.email.endsWith("@invalid.example");
   const rows: [string, string | null | undefined][] = [
     ["Reference", l.ref],
     ["Type", l.kind],
@@ -40,10 +42,18 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           </p>
           <h1 className="h2">{l.name}</h1>
         </div>
-        <a className="btn" href={`mailto:${l.email}?subject=${encodeURIComponent(`Your enquiry ${l.ref}${l.engineCode ? ` (${l.engineCode})` : ""}`)}`}>
-          Reply by email
-        </a>
+        {!removed && (
+          <a className="btn" href={`mailto:${l.email}?subject=${encodeURIComponent(`Your enquiry ${l.ref}${l.engineCode ? ` (${l.engineCode})` : ""}`)}`}>
+            Reply by email
+          </a>
+        )}
       </div>
+
+      {removed && (
+        <p className="notice" role="note">
+          <span style={{ gridColumn: "1 / -1" }}>The personal data of this enquiry has been removed. Only its reference, type and dates remain.</span>
+        </p>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
         <div className="grid content-start gap-4">

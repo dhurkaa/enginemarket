@@ -20,6 +20,7 @@ export const PERMISSIONS = [
   "settings.write", // contact, company, ordering
   "settings.bank", // the account customers pay into
   "users.manage", // team accounts, roles, two-factor resets
+  "customers.privacy", // export or erase one customer's personal data
   "reports.read",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

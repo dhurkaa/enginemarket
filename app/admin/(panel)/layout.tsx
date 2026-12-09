@@ -32,6 +32,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       items: [
         { href: "/admin/settings", label: "Settings", needs: "settings.read" },
         { href: "/admin/team", label: "Team", needs: "users.manage" },
+        { href: "/admin/privacy", label: "Customer data", needs: "customers.privacy" },
         { href: "/admin/security", label: "Security", needs: null },
       ],
     },

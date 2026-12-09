@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { E2E_ADMIN } from "../playwright.config";
 import { base32Decode, base32Encode, currentStep, totpAt } from "../lib/totp";
+import { SAME_ORIGIN, freshIp, leadBody } from "./helpers";
 
 // Browser journeys for the admin security changes: roles, two-factor sign-in and password re-entry.
 
@@ -56,7 +57,8 @@ test.describe.serial("Admin security", () => {
     warehousePassword = await createMember(owner, warehouse, "warehouse");
     financePassword = await createMember(owner, finance, "finance");
     await owner.goto("/admin/team");
-    await expect(owner.getByText(warehouse, { exact: true })).toBeVisible();
+    // The team list (the activity log further down names the account too).
+    await expect(owner.getByText(warehouse, { exact: true }).first()).toBeVisible();
   });
 
   test("a warehouse account sees only its own work, and is refused the rest on the server", async ({ browser }) => {
@@ -142,5 +144,104 @@ test.describe.serial("Admin security", () => {
     await other.goto("/admin/orders");
     await expect(other).toHaveURL(/\/admin\/login$/);
     await other.context().close();
+  });
+
+  test("sign-in attempts are recorded: who got in, who was refused and why, never what was typed", async ({ browser }) => {
+    const visitor = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": freshIp() } })).newPage();
+    const attempt = async (email: string, password: string) => {
+      await visitor.goto("/admin/login");
+      await visitor.getByLabel("Email").fill(email);
+      await visitor.getByLabel("Password").fill(password);
+      await visitor.getByRole("button", { name: /sign in/i }).click();
+      await expect(visitor.getByRole("alert")).toBeVisible();
+    };
+    await attempt(finance, "not-the-password-2026");
+    await attempt(`typo-${stamp}@enginemarket.test`, "typed-a-secret-here");
+    await visitor.context().close();
+
+    await owner.goto("/admin/team");
+    const log = owner.getByRole("region", { name: "Sign-in activity, all accounts" }).getByTestId("auth-activity");
+    await expect(log.getByRole("row").filter({ hasText: finance }).filter({ hasText: "Sign-in refused: wrong password" })).toHaveCount(1);
+    await expect(log.getByRole("row").filter({ hasText: "not an account" }).filter({ hasText: "Sign-in refused: no such account" }).first()).toBeVisible();
+    await expect(log).not.toContainText(`typo-${stamp}`);
+    await expect(log).not.toContainText("typed-a-secret-here");
+    // What the two-factor journey above did to the warehouse account, each step listed under that account.
+    const ofWarehouse = log.getByRole("row").filter({ hasText: warehouse });
+    await expect(ofWarehouse.filter({ hasText: "Account created as Warehouse" }).filter({ hasText: `by ${E2E_ADMIN.email}` })).toHaveCount(1);
+    await expect(ofWarehouse.filter({ hasText: "Two-factor sign-in set up" })).toHaveCount(1);
+    await expect(ofWarehouse.filter({ hasText: "Wrong sign-in code" })).toHaveCount(2);
+    await expect(ofWarehouse.filter({ hasText: "Signed in with a recovery code (9 left)" })).toHaveCount(1);
+    await expect(ofWarehouse.filter({ hasText: "Two-factor sign-in reset" }).filter({ hasText: `by ${E2E_ADMIN.email}` })).toHaveCount(1);
+
+    await owner.goto("/admin/security");
+    const mine = owner.getByRole("region", { name: "Recent activity on your account" }).getByTestId("auth-activity");
+    await expect(mine.getByRole("row").filter({ hasText: "Signed in with password" }).first()).toBeVisible();
+    await expect(mine.getByRole("row").filter({ hasText: "Signed out all other devices" })).toHaveCount(1);
+    await expect(mine).not.toContainText(finance);
+  });
+
+  test("customer data: export, then erase with the password and the address typed again; other roles are refused", async ({ browser, request }) => {
+    const body = leadBody("privacy", { message: "Please call me about the B58, I am at home after six." });
+    expect((await request.post("/api/leads", { data: body, headers: { ...SAME_ORIGIN, "x-forwarded-for": freshIp() } })).status()).toBe(201);
+
+    // Finance has no business here: not the screen, not the download.
+    const other = await (await browser.newContext()).newPage();
+    await signIn(other, finance, financePassword);
+    await expect(other.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Customer data" })).toHaveCount(0);
+    await other.goto(`/admin/privacy?email=${encodeURIComponent(body.email)}`);
+    await expect(other).toHaveURL(/\/admin\?denied=/);
+    expect((await other.request.get(`/admin/privacy/export?email=${encodeURIComponent(body.email)}`)).status()).toBe(403);
+    await other.context().close();
+    expect((await request.get(`/admin/privacy/export?email=${encodeURIComponent(body.email)}`, { maxRedirects: 0 })).status()).not.toBe(200);
+
+    // A new owner session: the password re-entry that unlocks erasing belongs to one session and lasts minutes,
+    // and the shared session above has used it for the team.
+    const admin = await (await browser.newContext()).newPage();
+    await signIn(admin, E2E_ADMIN.email, E2E_ADMIN.password);
+    await admin.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Customer data" }).click();
+    await admin.getByLabel("Customer email address").fill("nobody-at-all@nowhere.example");
+    await admin.getByRole("button", { name: "Find their data" }).click();
+    await expect(admin.getByRole("heading", { name: "Nothing is held under nobody-at-all@nowhere.example" })).toBeVisible();
+
+    await admin.getByLabel("Customer email address").fill(body.email.toUpperCase());
+    await admin.getByRole("button", { name: "Find their data" }).click();
+    await expect(admin.getByTestId("privacy-leads").getByRole("row")).toHaveCount(2);
+    await expect(admin.getByTestId("privacy-leads")).toContainText("Emptied and closed");
+    const leadPage = (await admin.getByTestId("privacy-leads").getByRole("link").first().getAttribute("href"))!;
+
+    const downloadLink = (await admin.getByRole("link", { name: "Download everything (JSON)" }).getAttribute("href"))!;
+    const download = await admin.request.get(downloadLink);
+    expect(download.status()).toBe(200);
+    expect(download.headers()["content-disposition"]).toMatch(/^attachment; filename="customer-data-[0-9a-f]{10}\.json"$/);
+    expect(download.headers()["cache-control"]).toContain("no-store");
+    const file = await download.json();
+    expect(file.enquiries).toHaveLength(1);
+    expect(file.enquiries[0]).toMatchObject({ name: "Jana Novak", message: body.message });
+
+    // Erasing is locked until the password is entered again, and needs the address typed once more.
+    await expect(admin.getByRole("button", { name: "Erase this customer's data" })).toBeDisabled();
+    await confirmPassword(admin, "Confirm your password to erase customer data", E2E_ADMIN.password);
+    await admin.getByLabel("Customer email address").fill(body.email);
+    await admin.getByRole("button", { name: "Find their data" }).click();
+    await admin.getByLabel("Type the address again to confirm").fill("someone-else@garage.example");
+    await admin.getByRole("button", { name: "Erase this customer's data" }).click();
+    await expect(admin.getByRole("alert").filter({ hasText: "does not match. Nothing was erased." })).toBeVisible();
+    await expect(admin.getByTestId("privacy-leads")).toContainText("Emptied and closed");
+
+    await admin.getByLabel("Type the address again to confirm").fill(body.email);
+    await admin.getByRole("button", { name: "Erase this customer's data" }).click();
+    await expect(admin.getByRole("status").filter({ hasText: /Erased\. 1 enquiry · 0 orders emptied/ })).toBeVisible();
+    expect(admin.url()).not.toContain("garage.example");
+
+    await admin.getByLabel("Customer email address").fill(body.email);
+    await admin.getByRole("button", { name: "Find their data" }).click();
+    await expect(admin.getByRole("heading", { name: `Nothing is held under ${body.email}` })).toBeVisible();
+
+    await admin.goto(leadPage);
+    await expect(admin.getByRole("heading", { level: 1 })).toHaveText("[removed]");
+    await expect(admin.getByRole("note")).toContainText("The personal data of this enquiry has been removed.");
+    await expect(admin.getByRole("main")).not.toContainText("at home after six");
+    await expect(admin.getByRole("link", { name: "Reply by email" })).toHaveCount(0);
+    await admin.context().close();
   });
 });
