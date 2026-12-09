@@ -580,7 +580,7 @@
     "another": "Send another enquiry",
     "failed": "Your enquiry could not be sent. Nothing you typed is lost: try again, or write to {email}.",
     "limited": "Several enquiries have just come from this connection. Please wait ten minutes and try again.",
-    "refused": "Please check the form and send it again.",
+    "refused": "That was sent too quickly for our spam check, so it was not stored. Nothing you typed is lost: press send again.",
     "factEmail": "Email",
     "factPhone": "Phone",
     "factHours": "Hours",
@@ -734,7 +734,7 @@
     "sending": "Sending",
     "failed": "Your request could not be sent. Nothing you typed is lost: try again, or write to {email}.",
     "limited": "Several requests have just come from this connection. Please wait ten minutes and try again.",
-    "refused": "Please check the form and send it again.",
+    "refused": "That was sent too quickly for our spam check, so it was not stored. Nothing you typed is lost: press send again.",
     "sentLabel": "Received",
     "sentTitle": {
       "quote": "Your quote request is with us.",
@@ -744,7 +744,9 @@
       "delivery": "Your delivery request is with us."
     },
     "refLine": "Your reference:",
-    "sentLine": "A member of our team replies by email. Keep the reference to hand if you write again."
+    "sentLine": "A member of our team replies by email. Keep the reference to hand if you write again.",
+    "sentClose": "Close",
+    "sentBrowse": "Back to the engine list"
   },
   "specs": {
     "fuelLabel": "Fuel",
@@ -804,7 +806,8 @@
       "no_price": "That engine’s price is being confirmed. Request a quote instead.",
       "ordering_off": "Direct ordering is paused. Request a quote instead.",
       "no_payment": "Payment is not available right now. Request a quote instead."
-    }
+    },
+    "adding": "Adding to the cart"
   },
   "checkout": {
     "title": "Place your order",
@@ -924,7 +927,8 @@
     "cancel": {
       "open": "Cancel this order",
       "line": "The engine is released at once and nothing is charged.",
-      "confirm": "Yes, cancel the order"
+      "confirm": "Yes, cancel the order",
+      "cancelling": "Cancelling the order"
     },
     "summary": "Summary",
     "vatIncl": "VAT included",
@@ -976,7 +980,8 @@
       "invoice": "Invoice {number}",
       "pdf": "PDF",
       "newTab": "opens in a new tab"
-    }
+    },
+    "opening": "Opening the payment page"
   },
   "reviews": {
     "metaTitle": "Reviews from buyers",

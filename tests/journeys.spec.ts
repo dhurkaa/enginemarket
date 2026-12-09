@@ -91,6 +91,30 @@ test.describe("Requests that store a reference", () => {
     await actLikeAPerson(opened);
     await d.getByRole("button", { name: "Request a quote" }).click();
     await expect(d.getByTestId("lead-sent-quote").locator(".ref")).toHaveText(REF);
+    // The sent panel offers the way on: inside a dialog that is closing it, which returns to the button that opened it.
+    const sent = d.getByTestId("lead-sent-quote");
+    await expect(sent.getByRole("link", { name: "Back to the engine list" })).toBeHidden();
+    await sent.getByRole("button", { name: "Close" }).click();
+    await expect(d).toBeHidden();
+    await expect(page.locator(".pdp__actions").getByRole("link", { name: "Request a quote" })).toBeFocused();
+  });
+
+  test("a form sent with gaps says how many fields need attention, in sight and aloud", async ({ page }) => {
+    await page.goto("/engines/b58b30b-bmw-em-0001");
+    await whenInteractive(page);
+    await page.locator(".pdp__actions").getByRole("link", { name: "Request a quote" }).click();
+    const d = page.getByRole("dialog", { name: "Request a quote" });
+    const count = d.locator(".form-count");
+    await expect(count).toBeHidden();
+    await d.getByRole("button", { name: "Request a quote" }).click();
+    await expect(count).toBeVisible();
+    await expect(count).toHaveText(/^\d+ fields need attention\.$/);
+    await expect(count).toHaveAttribute("role", "status");
+    // Filling one field brings the number down by one.
+    const before = Number((await count.innerText()).match(/\d+/)![0]);
+    await d.getByLabel("Your name").fill("Marek Horváth");
+    await d.getByRole("button", { name: "Request a quote" }).click();
+    await expect(count).toHaveText(`${before - 1} fields need attention.`);
   });
 
   test("a compatibility check by make and model, refused without either VIN or vehicle", async ({ page }) => {
@@ -201,8 +225,35 @@ test.describe.serial("Direct ordering", () => {
     });
     await page.goto(CARD.path);
     await expect(page.locator(".offer__price")).toContainText("€9,840");
+    // On a slow connection the button says what is happening and a second press sends nothing more.
+    // Watched from inside the page: while the next page is on its way the button is all there is to see.
+    let posts = 0;
+    const seen: string[] = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST" && new URL(r.url()).pathname === "/api/cart") posts++;
+    });
+    await page.route("**/api/cart", async (route) => {
+      await new Promise((r) => setTimeout(r, 700));
+      await route.continue();
+    });
+    await page.exposeFunction("seenButton", (html: string) => void seen.push(html));
+    await whenInteractive(page);
+    await page.evaluate(() => {
+      const button = document.querySelector<HTMLButtonElement>('form[action="/api/cart"] button')!;
+      let pressedAgain = false;
+      new MutationObserver(() => {
+        (window as unknown as { seenButton: (html: string) => void }).seenButton(button.outerHTML);
+        if (!pressedAgain && button.dataset.pending) {
+          pressedAgain = true;
+          button.form!.requestSubmit(button);
+        }
+      }).observe(button, { attributes: true, childList: true, subtree: true });
+    });
     await page.getByRole("button", { name: "Add to cart" }).click();
     await expect(page).toHaveURL(/\/cart$/);
+    expect(seen.some((html) => html.includes('aria-disabled="true"') && html.includes("Adding to the cart"))).toBe(true);
+    expect(posts).toBe(1);
+    await page.unroute("**/api/cart");
     await expect(page.getByRole("banner").getByRole("link", { name: "Cart, 1 engine" })).toBeVisible();
     await expect(page.locator(".line")).toHaveCount(1);
     await page.getByRole("link", { name: "Go to checkout" }).click();

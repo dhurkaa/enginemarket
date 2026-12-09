@@ -356,6 +356,40 @@ button {
   transition: transform 0.18s var(--ease);
 }
 
+/* How many fields need attention, above the send button: the first one is focused, the others may be out of
+   sight on a long form. Announced as well as shown. */
+.form-count {
+  color: var(--warn);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.form-count:empty {
+  display: none;
+}
+/* After a form is sent: close the dialog it was in, or go back to the list from a page. */
+.form-done__next {
+  margin-top: var(--s-2);
+}
+.form-done__close {
+  display: none;
+}
+dialog .form-done__close {
+  display: inline-flex;
+}
+dialog .form-done__browse {
+  display: none;
+}
+/* A button whose form is on its way: it says so and takes no second press. */
+.btn[data-pending] {
+  cursor: progress;
+  opacity: 0.85;
+}
+.btn--outline .spinner,
+.btn--ink .spinner {
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
+}
+
 .spinner {
   width: 16px;
   height: 16px;

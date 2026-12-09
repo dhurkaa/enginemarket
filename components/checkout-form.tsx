@@ -164,7 +164,7 @@ export function CheckoutForm({
         </Checkbox>
         <Trap form={form} idPrefix="co" />
 
-        <p id="co-status" className="sr-only" role="status" aria-live="polite">
+        <p id="co-status" className="form-count" role="status" aria-live="polite">
           {form.status}
         </p>
         {gone.length > 0 && (

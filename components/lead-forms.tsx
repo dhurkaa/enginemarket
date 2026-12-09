@@ -70,6 +70,19 @@ export function LeadForm({
           {t("refLine")} <span className="ref">{form.result.ref}</span>
         </p>
         <p className="muted">{t("sentLine")}</p>
+        <div className="btn-row form-done__next">
+          {/* Inside a dialog the way on is to close it; on a page, back to the list. */}
+          <button
+            type="button"
+            className="btn btn--outline btn--sm form-done__close"
+            onClick={(e) => e.currentTarget.closest("dialog")?.dispatchEvent(new Event("cancel", { cancelable: true }))}
+          >
+            {t("sentClose")}
+          </button>
+          <a className="btn btn--outline btn--sm form-done__browse" href={lp("/engines")}>
+            {t("sentBrowse")}
+          </a>
+        </div>
       </div>
     );
   }
@@ -266,7 +279,7 @@ export function LeadForm({
       </Checkbox>
       <Trap form={form} idPrefix={idPrefix} />
 
-      <p id={`${idPrefix}-status`} className="sr-only" role="status" aria-live="polite">
+      <p id={`${idPrefix}-status`} className="form-count" role="status" aria-live="polite">
         {form.status}
       </p>
       {(form.state === "failed" || form.state === "limited" || form.state === "refused") && (

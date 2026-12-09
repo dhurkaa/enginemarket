@@ -580,7 +580,7 @@
     "another": "Poslať ďalšiu požiadavku",
     "failed": "Vašu požiadavku sa nepodarilo odoslať. Nič z toho, čo ste napísali, sa nestratilo: skúste to znova alebo napíšte na {email}.",
     "limited": "Z tohto pripojenia práve prišlo niekoľko požiadaviek. Počkajte, prosím, desať minút a skúste to znova.",
-    "refused": "Skontrolujte, prosím, formulár a odošlite ho znova.",
+    "refused": "Formulár bol odoslaný príliš rýchlo pre našu ochranu pred spamom, preto sa neuložil. Nič z toho, čo ste napísali, sa nestratilo: odošlite ho znova.",
     "factEmail": "E-mail",
     "factPhone": "Telefón",
     "factHours": "Otváracie hodiny",
@@ -734,7 +734,7 @@
     "sending": "Odosielam",
     "failed": "Vašu požiadavku sa nepodarilo odoslať. Nič z toho, čo ste napísali, sa nestratilo: skúste to znova alebo napíšte na {email}.",
     "limited": "Z tohto pripojenia práve prišlo niekoľko požiadaviek. Počkajte, prosím, desať minút a skúste to znova.",
-    "refused": "Skontrolujte, prosím, formulár a odošlite ho znova.",
+    "refused": "Formulár bol odoslaný príliš rýchlo pre našu ochranu pred spamom, preto sa neuložil. Nič z toho, čo ste napísali, sa nestratilo: odošlite ho znova.",
     "sentLabel": "Prijaté",
     "sentTitle": {
       "quote": "Vašu žiadosť o ponuku máme.",
@@ -744,7 +744,9 @@
       "delivery": "Vašu požiadavku na dopravu máme."
     },
     "refLine": "Vaše referenčné číslo:",
-    "sentLine": "Odpovie vám člen nášho tímu e-mailom. Referenčné číslo majte poruke, ak nám budete písať znova."
+    "sentLine": "Odpovie vám člen nášho tímu e-mailom. Referenčné číslo majte poruke, ak nám budete písať znova.",
+    "sentClose": "Zavrieť",
+    "sentBrowse": "Späť na zoznam motorov"
   },
   "specs": {
     "fuelLabel": "Palivo",
@@ -804,7 +806,8 @@
       "no_price": "Cena tohto motora sa potvrdzuje. Požiadajte o cenovú ponuku.",
       "ordering_off": "Priame objednávanie je pozastavené. Požiadajte o cenovú ponuku.",
       "no_payment": "Platba teraz nie je k dispozícii. Požiadajte o cenovú ponuku."
-    }
+    },
+    "adding": "Pridávame do košíka"
   },
   "checkout": {
     "title": "Odoslať objednávku",
@@ -924,7 +927,8 @@
     "cancel": {
       "open": "Zrušiť túto objednávku",
       "line": "Motor sa okamžite uvoľní a nič sa neúčtuje.",
-      "confirm": "Áno, zrušiť objednávku"
+      "confirm": "Áno, zrušiť objednávku",
+      "cancelling": "Rušíme objednávku"
     },
     "summary": "Súhrn",
     "vatIncl": "Vrátane DPH",
@@ -976,7 +980,8 @@
       "invoice": "Faktúra {number}",
       "pdf": "PDF",
       "newTab": "otvorí sa na novej karte"
-    }
+    },
+    "opening": "Otvárame platobnú stránku"
   },
   "reviews": {
     "metaTitle": "Recenzie od kupujúcich",

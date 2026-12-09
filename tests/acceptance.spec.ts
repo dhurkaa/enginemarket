@@ -572,7 +572,8 @@ test.describe("Enquiry form", () => {
     await page.goto("/contact");
     await fillEnquiry(page, person("fast"));
     await sendButton(page).click();
-    await expect(formAlert(page)).toHaveText("Please check the form and send it again.");
+    // The message says what happened and what to do; the typed values are still there.
+    await expect(formAlert(page)).toHaveText("That was sent too quickly for our spam check, so it was not stored. Nothing you typed is lost: press send again.");
     await sendButton(page).click();
     await expect(page.getByTestId("lead-sent").locator(".ref")).toHaveText(REF);
   });

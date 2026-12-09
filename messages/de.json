@@ -580,7 +580,7 @@
     "another": "Weitere Anfrage senden",
     "failed": "Ihre Anfrage konnte nicht gesendet werden. Nichts von dem, was Sie eingegeben haben, ist verloren: Versuchen Sie es erneut oder schreiben Sie an {email}.",
     "limited": "Von dieser Verbindung sind gerade mehrere Anfragen eingegangen. Bitte warten Sie zehn Minuten und versuchen Sie es erneut.",
-    "refused": "Bitte prüfen Sie das Formular und senden Sie es erneut.",
+    "refused": "Das wurde für unseren Spamschutz zu schnell gesendet und deshalb nicht gespeichert. Ihre Eingaben sind noch da: Senden Sie es bitte noch einmal.",
     "factEmail": "E-Mail",
     "factPhone": "Telefon",
     "factHours": "Öffnungszeiten",
@@ -734,7 +734,7 @@
     "sending": "Wird gesendet",
     "failed": "Ihre Anfrage konnte nicht gesendet werden. Nichts von dem, was Sie eingegeben haben, ist verloren: Versuchen Sie es erneut oder schreiben Sie an {email}.",
     "limited": "Von dieser Verbindung sind gerade mehrere Anfragen eingegangen. Bitte warten Sie zehn Minuten und versuchen Sie es erneut.",
-    "refused": "Bitte prüfen Sie das Formular und senden Sie es erneut.",
+    "refused": "Das wurde für unseren Spamschutz zu schnell gesendet und deshalb nicht gespeichert. Ihre Eingaben sind noch da: Senden Sie es bitte noch einmal.",
     "sentLabel": "Eingegangen",
     "sentTitle": {
       "quote": "Ihre Angebotsanfrage ist bei uns.",
@@ -744,7 +744,9 @@
       "delivery": "Ihre Lieferanfrage ist bei uns."
     },
     "refLine": "Ihre Referenznummer:",
-    "sentLine": "Ein Mitglied unseres Teams antwortet per E-Mail. Halten Sie die Referenznummer bereit, wenn Sie uns erneut schreiben."
+    "sentLine": "Ein Mitglied unseres Teams antwortet per E-Mail. Halten Sie die Referenznummer bereit, wenn Sie uns erneut schreiben.",
+    "sentClose": "Schließen",
+    "sentBrowse": "Zurück zur Motorenliste"
   },
   "specs": {
     "fuelLabel": "Kraftstoff",
@@ -804,7 +806,8 @@
       "no_price": "Der Preis dieses Motors wird gerade bestätigt. Fragen Sie stattdessen ein Angebot an.",
       "ordering_off": "Die Direktbestellung ist pausiert. Fragen Sie stattdessen ein Angebot an.",
       "no_payment": "Die Zahlung ist derzeit nicht verfügbar. Fragen Sie stattdessen ein Angebot an."
-    }
+    },
+    "adding": "Wird in den Warenkorb gelegt"
   },
   "checkout": {
     "title": "Bestellung aufgeben",
@@ -924,7 +927,8 @@
     "cancel": {
       "open": "Diese Bestellung stornieren",
       "line": "Der Motor wird sofort freigegeben, und es wird nichts berechnet.",
-      "confirm": "Ja, Bestellung stornieren"
+      "confirm": "Ja, Bestellung stornieren",
+      "cancelling": "Bestellung wird storniert"
     },
     "summary": "Übersicht",
     "vatIncl": "Inkl. MwSt.",
@@ -976,7 +980,8 @@
       "invoice": "Rechnung {number}",
       "pdf": "PDF",
       "newTab": "öffnet in einem neuen Tab"
-    }
+    },
+    "opening": "Zahlungsseite wird geöffnet"
   },
   "reviews": {
     "metaTitle": "Bewertungen von Käufern",

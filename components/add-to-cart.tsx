@@ -1,6 +1,7 @@
 import { linker, pageLocale } from "@/i18n/server";
 import { getTranslations } from "next-intl/server";
 import { Chevron } from "@/components/icons";
+import { PendingButton } from "@/components/pending-button";
 
 export async function AddToCart({ engineId, inCart }: { engineId: string; inCart: boolean }) {
   const lp = await linker();
@@ -17,9 +18,9 @@ export async function AddToCart({ engineId, inCart }: { engineId: string; inCart
       <input type="hidden" name="action" value="add" />
       <input type="hidden" name="locale" value={await pageLocale()} />
       <input type="hidden" name="engineId" value={engineId} />
-      <button className="btn btn--red btn--block" type="submit">
+      <PendingButton className="btn btn--red btn--block" pending={t("adding")}>
         {t("add")}
-      </button>
+      </PendingButton>
     </form>
   );
 }

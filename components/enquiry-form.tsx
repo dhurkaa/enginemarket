@@ -93,7 +93,7 @@ export function EnquiryForm({
       </Checkbox>
       <Trap form={form} idPrefix="enq" />
 
-      <p id="enquiry-status" className="sr-only" role="status" aria-live="polite">
+      <p id="enquiry-status" className="form-count" role="status" aria-live="polite">
         {form.status}
       </p>
       {(form.state === "failed" || form.state === "limited" || form.state === "refused") && (
