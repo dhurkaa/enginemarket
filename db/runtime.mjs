@@ -1,15 +1,64 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// Settings in a connection address that decide encryption. They are read here and removed before the address
+// reaches the driver, which would otherwise let them replace the options built below.
+const TLS_PARAMS = ["ssl", "sslmode", "sslrootcert", "sslcert", "sslkey", "sslnegotiation", "uselibpqcompat"];
+// Hosted PostgreSQL that is only ever offered over the internet: encrypted even when the address does not say so.
+const HOSTED = /(^|\.)(neon\.tech|supabase\.co|supabase\.com)$/i;
+
+const isDeployed = (env) => {
+  const v = (env.APP_ENV ?? "").trim().toLowerCase();
+  return ["production", "staging", "test", "development"].includes(v) ? v === "production" || v === "staging" : env.NODE_ENV === "production";
+};
+
+/** A certificate given in an environment variable: PEM text (line breaks may be written as \n) or its base64. */
+const pemFrom = (value) => `${(value.includes("-----BEGIN") ? value.replace(/\\n/g, "\n") : Buffer.from(value, "base64").toString("utf8")).trim()}\n`;
+
+/**
+ * Decides how the connection to PostgreSQL is encrypted and checked.
+ *
+ * When encryption is on, the server's certificate is always verified: it must chain to a trusted authority
+ * (the system's, or the one given in DATABASE_CA_CERT / DATABASE_CA_FILE / sslrootcert) and be issued for the
+ * host name in the address. An unverified certificate proves nothing — whoever sits between the application
+ * and the database can present their own and read every order and password hash.
+ *
+ * Encryption is on when the address asks for it (any sslmode except "disable"), when a CA is configured, or
+ * when the host is a hosted provider. `sslmode=no-verify` and DATABASE_TLS_INSECURE=true switch the check off
+ * for a local experiment and are refused in production and staging.
+ */
+export function databaseTls(rawUrl, env = process.env, readFile = (p) => fs.readFileSync(p, "utf8")) {
+  const url = new URL(rawUrl);
+  const mode = (url.searchParams.get("sslmode") ?? (["true", "1"].includes(url.searchParams.get("ssl") ?? "") ? "require" : "")).toLowerCase();
+  const rootCert = url.searchParams.get("sslrootcert");
+  for (const k of TLS_PARAMS) url.searchParams.delete(k);
+  const connectionString = url.toString();
+
+  if (mode === "disable") return { connectionString, ssl: false };
+  const inline = (env.DATABASE_CA_CERT ?? "").trim();
+  const file = (env.DATABASE_CA_FILE ?? "").trim() || rootCert;
+  const ca = inline ? pemFrom(inline) : file ? readFile(file) : undefined;
+  if (ca !== undefined && !ca.includes("-----BEGIN CERTIFICATE-----")) throw new Error("The database CA certificate is not a PEM certificate.");
+  if (!mode && !ca && !HOSTED.test(url.hostname)) return { connectionString, ssl: false };
+
+  if (mode === "no-verify" || env.DATABASE_TLS_INSECURE === "true") {
+    if (isDeployed(env)) throw new Error("The database certificate must be verified in production and staging: remove sslmode=no-verify / DATABASE_TLS_INSECURE.");
+    return { connectionString, ssl: { rejectUnauthorized: false } };
+  }
+  return { connectionString, ssl: { rejectUnauthorized: true, ...(ca ? { ca } : {}) } };
+}
+
 export async function createDb(opts = {}) {
   const url = opts.url ?? process.env.DATABASE_URL;
   if (url) {
     const { default: pg } = await import("pg");
     pg.types.setTypeParser(1700, (v) => (v === null ? null : Number(v)));
+    const { connectionString, ssl } = databaseTls(url, opts.env ?? process.env);
     const pool = new pg.Pool({
-      connectionString: url,
+      connectionString,
       max: Number(process.env.DATABASE_POOL_MAX ?? 5),
-      ssl: /sslmode=require|neon\.tech|supabase/.test(url) ? { rejectUnauthorized: false } : undefined,
+      ssl,
+      ...(opts.connectionTimeoutMillis ? { connectionTimeoutMillis: opts.connectionTimeoutMillis } : {}),
     });
     return {
       kind: "pg",
