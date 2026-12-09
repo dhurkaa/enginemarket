@@ -115,6 +115,12 @@ describe("which catalogue questions are kept in the cache", () => {
   });
 
   it("never keeps anything a visitor can make up", () => {
+    // Engine families: kept when every family exists in the stock, in one spelling whatever the order ticked.
+    expect(catalogueCacheKey({ families: ["N55", "B58", "B58"] }, makes, ["B58", "N55", "S58"])).toBe('{"families":["B58","N55"],"sort":"relevance","page":1}');
+    expect(catalogueCacheKey({ families: ["B58"] }, makes, ["B58"])).toBe(catalogueCacheKey({ families: ["B58"] }, makes, ["B58", "N55"]));
+    // A family nobody stocks cannot be used to fill the cache by typing addresses.
+    expect(catalogueCacheKey({ families: ["B58", "anything"] }, makes, ["B58"])).toBeNull();
+    expect(catalogueCacheKey({ families: ["B58"] }, makes)).toBeNull();
     expect(catalogueCacheKey({ q: "B58" }, makes)).toBeNull();
     expect(catalogueCacheKey({ q: " " }, makes)).toBeNull();
     expect(catalogueCacheKey({ make: "Trabant" }, makes)).toBeNull();

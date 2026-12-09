@@ -34,6 +34,10 @@ function readQuery(p: Params) {
     brands: many(p.brand).slice(0, 12),
     types: many(p.type).filter((t): t is TypeKey => TYPE_KEYS.includes(t as TypeKey)),
     fuels: many(p.fuel).filter((f): f is Fuel => FUELS.includes(f as Fuel)),
+    families: many(p.family)
+      .map((f) => f.trim().slice(0, 40))
+      .filter(Boolean)
+      .slice(0, 12),
     stock: many(p.stock).includes("in_stock"),
     view: one("view") === "list" ? ("list" as const) : ("grid" as const),
     sort: SORT_KEYS.includes(sort) ? sort : ("relevance" as SortKey),
@@ -50,6 +54,7 @@ function toHref(q: Query, next: Partial<Query> = {}) {
   v.brands.forEach((b) => out.append("brand", b));
   v.types.forEach((t) => out.append("type", t));
   v.fuels.forEach((f) => out.append("fuel", f));
+  v.families.forEach((f) => out.append("family", f));
   if (v.stock) out.set("stock", "in_stock");
   if (v.sort !== "relevance") out.set("sort", v.sort);
   if (v.view === "list") out.set("view", "list");
@@ -63,7 +68,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const t = await getTranslations("catalog");
   const q = readQuery(await searchParams);
   const title = q.q ? t("titleSearch", { q: q.q }) : t("title");
-  const filtered = Boolean(q.q || q.brands.length || q.types.length || q.fuels.length || q.stock || q.view === "list" || q.page > 1);
+  const filtered = Boolean(q.q || q.brands.length || q.types.length || q.fuels.length || q.families.length || q.stock || q.view === "list" || q.page > 1);
   return {
     title,
     description: t("description"),
@@ -86,11 +91,14 @@ export default async function CatalogPage({ searchParams }: Props) {
 
   const makes = brands.filter((b) => q.brands.includes(b.key)).flatMap((b) => b.makes);
   const kinds = q.types.flatMap((k) => [...TYPE_GROUPS[k]] as ListingKind[]);
+  // Only families that exist in the stock are asked for; an unknown one in the address matches nothing.
+  const families = q.families.filter((f) => facets.families.some((x) => x.value === f));
   const page = await catalogue({
     q: q.q || undefined,
     makes: q.brands.length ? (makes.length ? makes : ["—"]) : undefined,
     kinds: kinds.length ? kinds : undefined,
     fuels: q.fuels.length ? q.fuels : undefined,
+    families: families.length ? families : q.families.length ? ["—"] : undefined,
     availability: q.stock ? "in_stock" : undefined,
     sort: q.sort,
     page: q.page,
@@ -109,6 +117,7 @@ export default async function CatalogPage({ searchParams }: Props) {
     ...q.brands.map((b) => ({ label: brands.find((g) => g.key === b)?.label ?? b, href: toHref(q, { brands: q.brands.filter((x) => x !== b) }) })),
     ...q.types.map((k) => ({ label: typeLabel(k), href: toHref(q, { types: q.types.filter((x) => x !== k) }) })),
     ...q.fuels.map((f) => ({ label: ts(`fuel.${f}`), href: toHref(q, { fuels: q.fuels.filter((x) => x !== f) }) })),
+    ...q.families.map((f) => ({ label: t("family", { family: f }), href: toHref(q, { families: q.families.filter((x) => x !== f) }) })),
     ...(q.stock ? [{ label: t("inStock"), href: toHref(q, { stock: false }) }] : []),
   ];
 
@@ -121,6 +130,10 @@ export default async function CatalogPage({ searchParams }: Props) {
       legend: t("productType"),
       options: TYPE_KEYS.filter((k) => types[k] > 0 || q.types.includes(k)).map((k) => ({ value: k, label: typeLabel(k), count: types[k] })),
     },
+    // Mechanics think in families: all B58 stock at once. Offered when the stock spans more than one.
+    ...(facets.families.length > 1 || q.families.length
+      ? [{ name: "family", legend: t("familyTitle"), options: facets.families.slice(0, 12).map((f) => ({ value: f.value, label: f.value, count: f.count })) }]
+      : []),
     ...(facets.fuels.length > 1 || q.fuels.length
       ? [{ name: "fuel", legend: t("fuelTitle"), options: facets.fuels.map((f) => ({ value: f.value, label: ts(`fuel.${f.value}`), count: f.count })) }]
       : []),
@@ -161,7 +174,7 @@ export default async function CatalogPage({ searchParams }: Props) {
               id="catalog-q"
               variant="dark"
               defaultValue={car ? carName(car.car) : q.q}
-              keep={{ brand: q.brands, type: q.types, fuel: q.fuels, stock: q.stock ? ["in_stock"] : [], view: q.view === "list" ? ["list"] : [] }}
+              keep={{ brand: q.brands, type: q.types, fuel: q.fuels, family: q.families, stock: q.stock ? ["in_stock"] : [], view: q.view === "list" ? ["list"] : [] }}
             />
           </div>
         </header>

@@ -46,7 +46,6 @@
     },
     "findByCar": "Hledat podle auta",
     "stock": "Sklad: {country}",
-    "whatsapp": "WhatsApp",
     "regNo": "IČO {no}",
     "vatId": "DIČ {id}",
     "payment": "Platba při objednávce online",
@@ -238,7 +237,8 @@
     "viewGrid": "Mřížka",
     "viewList": "Seznam",
     "summary": "{count, plural, one {# nabídka} few {# nabídky} other {# nabídek}} od výrobců {makers}",
-    "allOnRequest": "Cena a dostupnost na vyžádání"
+    "allOnRequest": "Cena a dostupnost na vyžádání",
+    "familyTitle": "Řada motorů"
   },
   "pdp": {
     "engines": "Motory",

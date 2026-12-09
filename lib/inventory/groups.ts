@@ -32,6 +32,9 @@ export function brandGroups(makes: Facets["makes"]): BrandGroup[] {
     g.count += m.count;
     groups.set(key, g);
   }
+  // The filter names what it holds: with Mercedes-AMG listings in the group, a buyer looking for AMG finds the word.
+  const mercedes = groups.get("mercedes-benz");
+  if (mercedes?.makes.some((m) => /AMG/i.test(m))) mercedes.label = "Mercedes-Benz / AMG";
   return [...groups.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
 

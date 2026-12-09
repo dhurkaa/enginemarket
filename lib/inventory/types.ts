@@ -189,6 +189,8 @@ export interface StockQuery {
   fuels?: Fuel[];
   kind?: ListingKind;
   kinds?: ListingKind[];
+  /** Engine families by their short name, e.g. "B58": the part of the family text before " · ". */
+  families?: string[];
   availability?: "in_stock";
   sort?: SortKey;
   page?: number;
@@ -206,6 +208,8 @@ export interface Facets {
   makes: { value: string; count: number }[];
   fuels: { value: Fuel; count: number }[];
   kinds: { value: ListingKind; count: number }[];
+  /** Engine families among the public listings, most listings first. */
+  families: { value: string; count: number }[];
   hasPrices: boolean;
   total: number;
   inStock: number;

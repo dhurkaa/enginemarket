@@ -40,13 +40,12 @@
     "navLabel": "Fußzeile",
     "nav": {
       "buy": "Kaufen",
-      "service": "Service",
+      "service": "Leistungen",
       "company": "Unternehmen",
       "contact": "Kontakt"
     },
     "findByCar": "Nach Fahrzeug suchen",
     "stock": "Lagerstandort: {country}",
-    "whatsapp": "WhatsApp",
     "regNo": "Handelsregister-Nr. {no}",
     "vatId": "USt-IdNr. {id}",
     "payment": "Zahlung bei Online-Bestellung",
@@ -238,7 +237,8 @@
     "viewGrid": "Kacheln",
     "viewList": "Liste",
     "summary": "{count, plural, one {# Inserat} other {# Inserate}} von {makers}",
-    "allOnRequest": "Preis und Verfügbarkeit auf Anfrage"
+    "allOnRequest": "Preis und Verfügbarkeit auf Anfrage",
+    "familyTitle": "Motorbaureihe"
   },
   "pdp": {
     "engines": "Motoren",

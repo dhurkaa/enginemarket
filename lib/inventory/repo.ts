@@ -139,6 +139,9 @@ async function publicView(db: Queryable, engines: Engine[]): Promise<PublicEngin
 
 const PUBLIC_WHERE = "publication = 'published' and is_example = false";
 
+/** A listing's engine family by its short name: "B58" from "B58 · 3.0 l inline-six turbo". */
+const FAMILY_NAME = "btrim(split_part(coalesce(family, ''), ' · ', 1))";
+
 function buildWhere(q: StockQuery, params: unknown[]): string {
   const where = [PUBLIC_WHERE, "stock_status <> 'sold'"];
   if (q.q) {
@@ -170,6 +173,10 @@ function buildWhere(q: StockQuery, params: unknown[]): string {
   if (q.kind) {
     params.push(q.kind);
     where.push(`listing_kind = $${params.length} and field_status->>'listingKind' in ('verified','client_stated','reference')`);
+  }
+  if (q.families?.length) {
+    params.push(q.families);
+    where.push(`${FAMILY_NAME} = any($${params.length})`);
   }
   if (q.makes?.length) {
     params.push(q.makes);
@@ -215,7 +222,7 @@ export async function queryPublicStock(q: StockQuery): Promise<StockPage> {
 export async function getFacets(): Promise<Facets> {
   const db = await getDb();
   const base = `from engines where ${PUBLIC_WHERE} and stock_status <> 'sold'`;
-  const [makes, fuels, kinds, prices, total, inStock] = await Promise.all([
+  const [makes, fuels, kinds, families, prices, total, inStock] = await Promise.all([
     db.query<{ value: string; count: number }>(`select manufacturer as value, count(*)::int as count ${base} group by 1 order by 2 desc, 1`),
     db.query<{ value: Fuel; count: number }>(
       `select fuel as value, count(*)::int as count ${base} and fuel is not null and field_status->>'fuel' in ('verified','client_stated','reference') group by 1 order by 2 desc`,
@@ -223,11 +230,12 @@ export async function getFacets(): Promise<Facets> {
     db.query<{ value: ListingKind; count: number }>(
       `select listing_kind as value, count(*)::int as count ${base} and listing_kind <> 'unknown' and field_status->>'listingKind' in ('verified','client_stated','reference') group by 1 order by 2 desc`,
     ),
+    db.query<{ value: string; count: number }>(`select ${FAMILY_NAME} as value, count(*)::int as count ${base} and ${FAMILY_NAME} <> '' group by 1 order by 2 desc, 1 limit 40`),
     db.query<{ n: number }>(`select count(*)::int as n ${base} and ${VERIFIED_PRICE}`),
     db.query<{ n: number }>(`select count(*)::int as n ${base}`),
     db.query<{ n: number }>(`select count(*)::int as n ${base} and stock_status = 'available'`),
   ]);
-  return { makes: makes.rows, fuels: fuels.rows, kinds: kinds.rows, hasPrices: prices.rows[0].n > 0, total: total.rows[0].n, inStock: inStock.rows[0].n };
+  return { makes: makes.rows, fuels: fuels.rows, kinds: kinds.rows, families: families.rows, hasPrices: prices.rows[0].n > 0, total: total.rows[0].n, inStock: inStock.rows[0].n };
 }
 
 export async function getPublicEngineBySlug(slug: string): Promise<PublicEngine | null> {

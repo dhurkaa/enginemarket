@@ -46,7 +46,6 @@
     },
     "findByCar": "Find by car",
     "stock": "Stock location: {country}",
-    "whatsapp": "WhatsApp",
     "regNo": "Company reg. no. {no}",
     "vatId": "VAT ID {id}",
     "payment": "Payment for online orders",
@@ -238,7 +237,8 @@
     "viewGrid": "Grid",
     "viewList": "List",
     "summary": "{count, plural, one {# listing} other {# listings}} from {makers}",
-    "allOnRequest": "Price and stock on request"
+    "allOnRequest": "Price and stock on request",
+    "familyTitle": "Engine family"
   },
   "pdp": {
     "engines": "Engines",

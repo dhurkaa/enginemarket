@@ -30,6 +30,50 @@ test.describe("Catalogue tools", () => {
     await expect(card.locator(".card__foot")).toContainText("Price and stock on request");
   });
 
+  test("the engine family filter narrows the list, lives in the address and comes off again", async ({ page, request }) => {
+    const api = await (await request.get("/api/stock")).json();
+    await page.goto("/engines");
+    const families = page.getByRole("group", { name: "Engine family" });
+    // Each family with its number of listings; together they account for every listing.
+    const counts = await families.locator("label small").allTextContents();
+    expect(counts.length).toBeGreaterThan(1);
+    expect(counts.map(Number).reduce((a, b) => a + b, 0)).toBe(api.total);
+    const b58 = Number(await families.locator("label", { hasText: /^B58/ }).locator("small").textContent());
+    expect(b58).toBeGreaterThan(1);
+
+    await families.getByRole("checkbox", { name: /^B58/ }).check();
+    await expect(page).toHaveURL(/family=B58/);
+    await expect(results(page).locator("> li")).toHaveCount(b58);
+    for (const family of await results(page).locator(".card__family").allTextContents()) expect(family).toMatch(/^B58 family/);
+    // Two families add up; the choice survives a reload and a change of view.
+    await families.getByRole("checkbox", { name: /^S58/ }).check();
+    await expect(page).toHaveURL(/family=B58&family=S58/);
+    await expect(results(page).locator("> li")).toHaveCount(b58 + 1);
+    await page.reload();
+    await expect(families.getByRole("checkbox", { name: /^B58/ })).toBeChecked();
+    await page.getByRole("link", { name: "Remove filter: S58 family" }).click();
+    await expect(page).toHaveURL(/family=B58$/);
+    await expect(results(page).locator("> li")).toHaveCount(b58);
+    // A filtered list is not for search engines; a family that does not exist finds nothing, and says so.
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await page.goto("/engines?family=NOPE");
+    await expect(page.getByRole("heading", { name: "No matching engines found." })).toBeVisible();
+  });
+
+  test("a photograph without a cut-out stands whole on the same stage as the cut-outs", async ({ page }) => {
+    await page.goto("/engines");
+    const stages = new Set<string>();
+    const fits = new Set<string>();
+    for (const media of await page.locator(".card__media").all()) {
+      stages.add(await media.evaluate((el) => getComputedStyle(el).backgroundImage));
+      fits.add(await media.locator("img").evaluate((el) => getComputedStyle(el).objectFit));
+    }
+    // One stage for every card, and no photograph cropped to fill it.
+    expect(stages.size).toBe(1);
+    expect([...fits]).toEqual(["contain"]);
+    expect(await page.locator(".card__media--photo").count()).toBeGreaterThan(0);
+  });
+
   test("filters show how many listings each choice holds, and only choices that split the stock", async ({ page, request }) => {
     const api = await (await request.get("/api/stock")).json();
     await page.goto("/engines");

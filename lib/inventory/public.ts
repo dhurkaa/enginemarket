@@ -39,7 +39,7 @@ export const related = (e: PublicEngine, limit = 3) => relatedTo(e.id, Math.min(
 const page = cached("inventory.page", ["inventory"], (key: string) => repo.queryPublicStock(JSON.parse(key) as StockQuery));
 
 export async function catalogue(q: StockQuery): Promise<StockPage> {
-  const makes = q.make || q.makes?.length ? (await facets()).makes.map((m) => m.value) : [];
-  const key = catalogueCacheKey(q, makes);
+  const known = q.make || q.makes?.length || q.families?.length ? await facets() : null;
+  const key = catalogueCacheKey(q, known?.makes.map((m) => m.value) ?? [], known?.families.map((f) => f.value) ?? []);
   return key ? page(key) : repo.queryPublicStock(q);
 }

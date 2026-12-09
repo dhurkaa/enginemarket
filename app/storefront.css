@@ -88,9 +88,11 @@
   padding: 7% 9% 9%;
   transition: transform 520ms var(--ease);
 }
+/* A photograph that has no cut-out yet stands on the same stage, whole: never cropped to fill the frame.
+   The mat around it is the stage itself, so photographs and cut-outs read as one set. */
 .card__media--photo img {
-  object-fit: cover;
-  padding: 0;
+  object-fit: contain;
+  padding: 9% 11%;
 }
 .card:hover .card__media img,
 .card:focus-within .card__media img {

@@ -102,7 +102,7 @@ export async function SiteFooter({ statistics = false }: { statistics?: boolean 
                 {whatsapp && (
                   <li>
                     <a href={`https://wa.me/${tel(whatsapp).replace("+", "")}`} rel="noopener noreferrer">
-                      {t("whatsapp")} <span className="tnum">{whatsapp}</span>
+                      WhatsApp <span className="tnum">{whatsapp}</span>
                     </a>
                   </li>
                 )}

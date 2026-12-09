@@ -118,6 +118,9 @@ describe("catalogue helpers", () => {
       ["bmw", 9],
       ["mercedes-benz", 3],
     ]);
+    // The group names AMG when it holds AMG listings, and only then.
+    expect(g.map((x) => x.label)).toEqual(["BMW / BMW Group", "Mercedes-Benz / AMG"]);
+    expect(brandGroups([{ value: "Mercedes-Benz", count: 2 }])[0].label).toBe("Mercedes-Benz");
     expect(
       typeCounts([
         { value: "complete_engine", count: 8 },
