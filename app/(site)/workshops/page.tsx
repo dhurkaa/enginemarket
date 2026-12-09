@@ -1,3 +1,5 @@
+import { pageAlternates } from "@/lib/seo/alternates";
+import { linker } from "@/i18n/server";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { FactGrid, NextLinks, Steps } from "@/components/site-sections";
@@ -8,10 +10,11 @@ import { PhotoHero } from "@/components/site-ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("workshops");
-  return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/workshops" } };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: await pageAlternates("/workshops") };
 }
 
 export default async function WorkshopsPage() {
+  const lp = await linker();
   const t = await getTranslations("workshops");
   const tc = await getTranslations("common");
   const link = (key: "sourcing" | "trade" | "delivery" | "standards" | "inventory", href: string) => ({
@@ -28,7 +31,7 @@ export default async function WorkshopsPage() {
             {t("primary")}
             <Chevron size={11} />
           </a>
-          <a className="btn btn--outline" href="/engines">
+          <a className="btn btn--outline" href={lp("/engines")}>
             {t("secondary")}
           </a>
         </div>

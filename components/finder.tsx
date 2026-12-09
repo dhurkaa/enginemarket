@@ -1,5 +1,6 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Close, Search } from "@/components/icons";
@@ -19,6 +20,7 @@ export function Finder({
   variant?: "light" | "dark";
   keep?: Record<string, string[]>;
 }) {
+  const lp = useLinker();
   const t = useTranslations("finder");
   const listId = useId();
   const [value, setValue] = useState(defaultValue);
@@ -89,7 +91,7 @@ export function Finder({
       setActive((a) => (options.length ? (a <= 0 ? options.length - 1 : a - 1) : -1));
     } else if (e.key === "Enter" && showList && active >= 0 && options[active]) {
       e.preventDefault();
-      window.location.assign(options[active].href);
+      window.location.assign(lp(options[active].href));
     } else if (e.key === "Escape") {
       if (showList) setOpen(false);
       else setValue("");
@@ -99,7 +101,7 @@ export function Finder({
 
   return (
     <div className={`finder finder--${variant}`} ref={box}>
-      <form className={`search${variant === "dark" ? " search--dark" : ""}`} action="/engines" method="get" role="search">
+      <form className={`search${variant === "dark" ? " search--dark" : ""}`} action={lp("/engines")} method="get" role="search">
         <label className="sr-only" htmlFor={id}>
           {t("label")}
         </label>
@@ -157,7 +159,7 @@ export function Finder({
               data-kind={o.car ? "car" : undefined}
               onPointerEnter={() => setActive(i)}
               onPointerDown={(e) => e.preventDefault()}
-              onClick={() => window.location.assign(o.href)}
+              onClick={() => window.location.assign(lp(o.href))}
             >
               {o.car ? (
                 <>

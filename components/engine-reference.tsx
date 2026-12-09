@@ -1,8 +1,11 @@
+import { pageLocale } from "@/i18n/server";
 import { getTranslations } from "next-intl/server";
 import type { EngineReference } from "@/content/engines.en";
 
 export async function EngineAbout({ refData, code, parts }: { refData: EngineReference & { variant: string | null }; code: string; parts: boolean }) {
   const t = await getTranslations("pdp.reference");
+  const tc = await getTranslations("common");
+  const locale = await pageLocale();
   return (
     <section className="section about-engine" aria-labelledby="about-engine-h">
       <div className="wrap">
@@ -11,9 +14,14 @@ export async function EngineAbout({ refData, code, parts }: { refData: EngineRef
             {t("title", { name: refData.name })}
           </h2>
           <p className="muted about-engine__basis">{t("basis")}</p>
+          {locale !== "en" && (
+            <p className="muted about-engine__basis" data-testid="english-only">
+              {tc("englishOnlyReference")}
+            </p>
+          )}
         </header>
 
-        <div className="about-engine__grid">
+        <div className="about-engine__grid" lang={locale !== "en" ? "en" : undefined}>
           <div className="about-engine__col" data-reveal>
             <div className="about-engine__prose">
               {refData.summary.map((p) => (

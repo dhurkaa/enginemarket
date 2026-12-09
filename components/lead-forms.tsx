@@ -1,5 +1,6 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useMemo, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { site } from "@/config/site";
@@ -49,6 +50,7 @@ export function LeadForm({
   defaults?: Record<string, string>;
   onDone?: (ref: string) => void;
 }) {
+  const lp = useLinker();
   const t = useTranslations("form");
   const schema = leadSchemas[kind];
   const form = useApiForm<typeof schema, Result>({
@@ -260,7 +262,7 @@ export function LeadForm({
       )}
 
       <Checkbox form={form} name="consent" idPrefix={idPrefix}>
-        {t.rich("consent", { link: (c) => <a href="/legal/privacy">{c}</a> })}
+        {t.rich("consent", { link: (c) => <a href={lp("/legal/privacy")}>{c}</a> })}
       </Checkbox>
       <Trap form={form} idPrefix={idPrefix} />
 

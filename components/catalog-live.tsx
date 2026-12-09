@@ -1,5 +1,6 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -10,11 +11,12 @@ type Ctx = { pending: boolean; go: (href: string, opts?: { toResults?: boolean }
 const CatalogCtx = createContext<Ctx>({ pending: false, go: (href) => window.location.assign(href) });
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
+  const lp = useLinker();
   const router = useRouter();
   const [pending, start] = useTransition();
   const go: Ctx["go"] = (href, opts) =>
     start(() => {
-      router.push(href, { scroll: false });
+      router.push(lp(href), { scroll: false });
       if (opts?.toResults) {
         const top = document.getElementById("results")?.getBoundingClientRect().top ?? 0;
         if (top < 0) document.getElementById("results")?.scrollIntoView({ block: "start" });
@@ -33,11 +35,12 @@ export function ResultsRegion({ children, labelledBy }: { children: ReactNode; l
 }
 
 export function LiveLink({ href, toResults, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; toResults?: boolean }) {
+  const lp = useLinker();
   const { go } = useContext(CatalogCtx);
   return (
     <a
       {...rest}
-      href={href}
+      href={lp(href)}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
@@ -116,6 +119,7 @@ function Fieldsets({
 }
 
 export function CatalogFilters({ groups, total }: { groups: FilterGroup[]; total: number }) {
+  const lp = useLinker();
   const t = useTranslations("catalog");
   const params = useSearchParams();
   const { go, pending } = useContext(CatalogCtx);
@@ -135,7 +139,7 @@ export function CatalogFilters({ groups, total }: { groups: FilterGroup[]; total
 
   return (
     <>
-      <form className="filters filters--side" action="/engines" method="get" aria-labelledby="filters-h">
+      <form className="filters filters--side" action={lp("/engines")} method="get" aria-labelledby="filters-h">
         <h2 id="filters-h">{t("filterTitle")}</h2>
         {KEEP.map((k) => params.get(k) && <input key={k} type="hidden" name={k} value={params.get(k) ?? ""} />)}
         <Fieldsets
@@ -154,7 +158,7 @@ export function CatalogFilters({ groups, total }: { groups: FilterGroup[]; total
               {t("apply")}
             </button>
           </noscript>
-          <LiveLink className="btn btn--outline btn--sm" href={buildHref(params, groups, none)}>
+          <LiveLink className="btn btn--outline btn--sm" href={lp(buildHref(params, groups, none))}>
             {t("reset")}
           </LiveLink>
         </div>
@@ -214,6 +218,7 @@ export function CatalogFilters({ groups, total }: { groups: FilterGroup[]; total
 
 /** Grid or list. The choice is part of the address, so a shared link opens the same view. */
 export function ViewToggle({ value }: { value: "grid" | "list" }) {
+  const lp = useLinker();
   const t = useTranslations("catalog");
   const params = useSearchParams();
   const href = (v: "grid" | "list") => {
@@ -225,10 +230,10 @@ export function ViewToggle({ value }: { value: "grid" | "list" }) {
   };
   return (
     <div className="view-toggle" role="group" aria-label={t("view")}>
-      <LiveLink href={href("grid")} aria-current={value === "grid" ? "true" : undefined} aria-label={t("viewGrid")} title={t("viewGrid")}>
+      <LiveLink href={lp(href("grid"))} aria-current={value === "grid" ? "true" : undefined} aria-label={t("viewGrid")} title={t("viewGrid")}>
         <Grid size={18} />
       </LiveLink>
-      <LiveLink href={href("list")} aria-current={value === "list" ? "true" : undefined} aria-label={t("viewList")} title={t("viewList")}>
+      <LiveLink href={lp(href("list"))} aria-current={value === "list" ? "true" : undefined} aria-label={t("viewList")} title={t("viewList")}>
         <Rows size={18} />
       </LiveLink>
     </div>
@@ -236,6 +241,7 @@ export function ViewToggle({ value }: { value: "grid" | "list" }) {
 }
 
 export function SortControl({ options, value }: { options: FilterOption[]; value: string }) {
+  const lp = useLinker();
   const t = useTranslations("catalog");
   const params = useSearchParams();
   const { go } = useContext(CatalogCtx);
@@ -246,7 +252,7 @@ export function SortControl({ options, value }: { options: FilterOption[]; value
     setCurrent(value);
   }
   return (
-    <form className="sort" action="/engines" method="get">
+    <form className="sort" action={lp("/engines")} method="get">
       {[...params.entries()]
         .filter(([k]) => k !== "sort" && k !== "page")
         .map(([k, v]) => (

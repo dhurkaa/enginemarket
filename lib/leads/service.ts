@@ -1,4 +1,6 @@
 import "server-only";
+import { mailTexts } from "@/content/mails";
+import { toLocale } from "@/i18n/config";
 import { invalidate } from "@/lib/cache";
 import { site } from "@/config/site";
 import { getDb } from "@/lib/db";
@@ -110,6 +112,7 @@ export async function intakeLead(input: LeadInput, meta: RequestMeta): Promise<I
         ],
       );
       const leadId = inserted.rows[0].id;
+      await tx.query("update leads set locale = $2 where id = $1", [leadId, toLocale(input.locale)]);
 
       let reservation: { ref: string; until: string } | null = null;
       let reservationRefused: string | null = holdRefusedUpfront;
@@ -123,6 +126,9 @@ export async function intakeLead(input: LeadInput, meta: RequestMeta): Promise<I
         }
       }
 
+      // The customer's copy is in the language of the page they wrote from (content/mails.ts).
+      const mt = mailTexts[toLocale(input.locale)];
+      const customerLabel = (input.kind === "contact" && mt.leadTopics[input.topic as keyof typeof mt.leadTopics]) || mt.leadKinds[input.kind];
       const engineLine = engine ? `${engine.manufacturer} ${engine.code}${engine.family ? ` (${engine.family})` : ""}, ${engine.id}` : undefined;
       await enqueueMail(tx, {
         entity: "lead",
@@ -158,13 +164,13 @@ export async function intakeLead(input: LeadInput, meta: RequestMeta): Promise<I
         kind: "received",
         audience: "customer",
         to: input.email,
-        subject: `${site.name}: we received your ${labelOf(input).toLowerCase()} (${ref})`,
+        subject: `${site.name}: ${mt.leadSubject(customerLabel, ref)}`,
         text: [
-          `Hello ${input.name},`,
+          mt.hello(input.name),
           "",
-          `Thank you. We have your ${labelOf(input).toLowerCase()}${engine ? ` for ${engine.manufacturer} ${engine.code}` : ""}. Your reference is ${ref}.`,
-          reservation ? `The listing is held for you until ${formatDateTime(reservation.until)} (hold ${reservation.ref}).` : "",
-          "A member of our team will reply by email. Availability, price and fitment are confirmed in writing before anything is ordered.",
+          mt.leadThanks(customerLabel, engine ? `${engine.manufacturer} ${engine.code}` : null, ref),
+          reservation ? mt.leadHold(formatDateTime(reservation.until, input.locale), reservation.ref) : "",
+          mt.leadNext,
           "",
           `${site.name} · ${site.url}`,
         ]

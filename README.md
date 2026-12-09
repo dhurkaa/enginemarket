@@ -186,6 +186,31 @@ are stored in the database, so no shared disk is needed. Schedule `npm run db:ba
 
 ## Languages
 
-English today; every public string is in `messages/en.json`. To add a language, copy it to
-`messages/<locale>.json`, translate the values, add the locale to `i18n/config.ts` and choose it in
-`i18n/request.ts`. Country names come from the browser's `Intl.DisplayNames`.
+English, Slovak, Czech and German. English has no prefix in addresses (`/engines`); the others live under
+their code (`/sk/engines`, `/cs/engines`, `/de/engines`). The admin is English only.
+
+- **Routing.** `proxy.ts` reads the language from the address, shows the application the address without
+  the prefix and passes the language on in a header (`i18n/config.ts` holds the rules, `i18n/request.ts`
+  loads the texts). The route files know nothing of languages; there is no `[locale]` folder.
+- **Links.** Every internal link, page form and redirect goes through `lp()` (`await linker()` in async
+  server components, `useLinker()` elsewhere), which puts the page's language in front. It is safe on any
+  href. `tests/locale.spec.ts` crawls every page in every language and fails on a link that leaves it.
+- **Texts.** `messages/<locale>.json`, one file per language, same keys as `messages/en.json`. A missing
+  text falls back to English. `npm run messages:check` (also a unit test and a CI step) compares keys,
+  placeholders, tags and plural forms; Slovak and Czech need a `few` form.
+- **Numbers, money, dates.** `lib/format.ts` and `formatCents` take the language; English keeps its
+  launch formats.
+- **Search engines.** Each page names its own address and its counterparts (`hreflang`,
+  `lib/seo/alternates.ts`); `/sitemap.xml` is an index of one sitemap per language (`/sitemaps/sk.xml`).
+- **Mails.** A customer is written to in the language of the page they ordered or enquired from
+  (`orders.locale`, `leads.locale`, texts in `content/mails.ts`); links in the mail lead to the site in
+  that language. Mails to the team are English.
+- **English only, and marked so:** the legal texts (`content/legal.en.ts`) and the engine reference
+  information (`content/engines.en.ts`). A legal text must be translated by a qualified person, not by a
+  program. Listing data typed into the admin (family descriptions, photo descriptions) is shown as entered.
+- **Review.** The Slovak, Czech and German texts and mails were written by the developer, not by native
+  speakers. Have each read by one before launch.
+
+To add a language: add it to `locales`, `localeNames`, `intlLocales` and `ogLocales` in `i18n/config.ts`,
+add `messages/<locale>.json` and its entry in `content/mails.ts` (the compiler asks for it), and its plural
+categories in `scripts/messages-check.mjs`. Country names come from `Intl.DisplayNames`.

@@ -1,3 +1,5 @@
+import { pageAlternates, shareBasics } from "@/lib/seo/alternates";
+import { linker } from "@/i18n/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -57,6 +59,7 @@ function toHref(q: Query, next: Partial<Query> = {}) {
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const lp = await linker();
   const t = await getTranslations("catalog");
   const q = readQuery(await searchParams);
   const title = q.q ? t("titleSearch", { q: q.q }) : t("title");
@@ -64,16 +67,18 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return {
     title,
     description: t("description"),
-    alternates: { canonical: "/engines" },
+    alternates: await pageAlternates("/engines"),
     robots: filtered ? { index: false, follow: true } : undefined,
-    openGraph: { title, description: t("description"), url: "/engines" },
+    openGraph: { ...(await shareBasics()), title, description: t("description"), url: lp("/engines") },
   };
 }
 
 export default async function CatalogPage({ searchParams }: Props) {
+  const lp = await linker();
   const t = await getTranslations("catalog");
   const ts = await getTranslations("specs");
   const tl = await getTranslations("shortlist");
+  const tn = await getTranslations("nav");
   const q = readQuery(await searchParams);
   const facets = await readFacets();
   const brands = brandGroups(facets.makes);
@@ -94,7 +99,7 @@ export default async function CatalogPage({ searchParams }: Props) {
   const chosen = q.car ? carById(q.car) : null;
   const car = chosen && chosen.searchCode.toLowerCase() === q.q.toLowerCase() ? chosen : null;
   const named = !car && q.q ? matchCars(q.q) : [];
-  if (named.length === 1 && page.total === 0) redirect(carResultsHref(named[0]));
+  if (named.length === 1 && page.total === 0) redirect(lp(carResultsHref(named[0])));
   const cars = named.length ? await withStock(named) : [];
 
   const sorts = SORT_KEYS.filter((s) => facets.hasPrices || !s.startsWith("price"));
@@ -126,15 +131,15 @@ export default async function CatalogPage({ searchParams }: Props) {
     <main>
       <JsonLd
         data={breadcrumbLd(site.url, [
-          { name: "Home", path: "/" },
-          { name: t("title"), path: "/engines" },
+          { name: tn("homeCrumb"), path: lp("/") },
+          { name: t("title"), path: lp("/engines") },
         ])}
       />
       <JsonLd
         data={itemListLd(
           site.url,
           t("title"),
-          page.items.map((e) => ({ name: `${e.manufacturer} ${displayCode(e.code)}`, path: enginePath(e), image: e.photos[0]?.url })),
+          page.items.map((e) => ({ name: `${e.manufacturer} ${displayCode(e.code)}`, path: lp(enginePath(e)), image: e.photos[0]?.url })),
           page.total,
           (page.page - 1) * page.pageSize,
         )}
@@ -178,7 +183,7 @@ export default async function CatalogPage({ searchParams }: Props) {
                   <p className="fit__small">{t("fitConfirm")}</p>
                   <a
                     className="link-red"
-                    href={`/contact?type=fitment&vehicle=${encodeURIComponent(carName(car.car) + (car.car.chassisText ? " (" + car.car.chassisText + ")" : ""))}`}
+                    href={lp(`/contact?type=fitment&vehicle=${encodeURIComponent(carName(car.car) + (car.car.chassisText ? " (" + car.car.chassisText + ")" : ""))}`)}
                   >
                     {t("fitCheck")}
                     <Chevron size={11} />
@@ -193,7 +198,7 @@ export default async function CatalogPage({ searchParams }: Props) {
                   <ul className="fit__cars">
                     {cars.map((c) => (
                       <li key={c.id}>
-                        <a href={c.href}>
+                        <a href={lp(c.href)}>
                           <span className="fit__car">{c.name}</span>
                           <span className={`fit__count${c.count ? "" : " fit__count--source"}`}>{c.count ? t("carCount", { count: c.count }) : t("carSource")}</span>
                           <span className="fit__meta">{[c.chassis, c.years, t("carEngine", { family: c.family })].filter(Boolean).join(" · ")}</span>
@@ -218,7 +223,7 @@ export default async function CatalogPage({ searchParams }: Props) {
                 <ul className="active-filters">
                   {active.map((a) => (
                     <li key={a.href}>
-                      <LiveLink href={a.href} aria-label={t("remove", { label: a.label })}>
+                      <LiveLink href={lp(a.href)} aria-label={t("remove", { label: a.label })}>
                         {a.label}
                         <Close size={14} />
                       </LiveLink>
@@ -232,10 +237,10 @@ export default async function CatalogPage({ searchParams }: Props) {
                   <h2 className="h3">{t("emptyTitle")}</h2>
                   <p className="muted">{t("emptyLine")}</p>
                   <div className="btn-row">
-                    <LiveLink className="btn btn--outline btn--sm" href="/engines">
+                    <LiveLink className="btn btn--outline btn--sm" href={lp("/engines")}>
                       {t("emptyReset")}
                     </LiveLink>
-                    <a className="btn btn--red btn--sm" href={`/sourcing${q.q ? `?code=${encodeURIComponent(q.q)}` : ""}`}>
+                    <a className="btn btn--red btn--sm" href={lp(`/sourcing${q.q ? `?code=${encodeURIComponent(q.q)}` : ""}`)}>
                       {t("emptySourcing")}
                     </a>
                   </div>
@@ -256,13 +261,13 @@ export default async function CatalogPage({ searchParams }: Props) {
               {page.pages > 1 && (
                 <nav className="pager" aria-label={t("page", { page: page.page, pages: page.pages })}>
                   {page.page > 1 && (
-                    <LiveLink className="btn btn--outline btn--sm" href={toHref(q, { page: page.page - 1 })} toResults>
+                    <LiveLink className="btn btn--outline btn--sm" href={lp(toHref(q, { page: page.page - 1 }))} toResults>
                       {t("prev")}
                     </LiveLink>
                   )}
                   <span className="tnum">{t("page", { page: page.page, pages: page.pages })}</span>
                   {page.page < page.pages && (
-                    <LiveLink className="btn btn--outline btn--sm" href={toHref(q, { page: page.page + 1 })} toResults>
+                    <LiveLink className="btn btn--outline btn--sm" href={lp(toHref(q, { page: page.page + 1 }))} toResults>
                       {t("next")}
                     </LiveLink>
                   )}

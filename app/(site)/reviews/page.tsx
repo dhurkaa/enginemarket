@@ -1,3 +1,4 @@
+import { pageAlternates } from "@/lib/seo/alternates";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { publicReviews, publicReviewStats } from "@/lib/reviews/service";
@@ -5,7 +6,7 @@ import { ReviewCard, ReviewPolicy, ReviewSummary } from "@/components/reviews";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("reviews");
-  return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/reviews" } };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: await pageAlternates("/reviews") };
 }
 
 export default async function ReviewsPage() {

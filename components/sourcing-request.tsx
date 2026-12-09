@@ -1,10 +1,12 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { LeadForm } from "@/components/lead-forms";
 
 export function SourcingRequest({ code, vehicle, step }: { code: string; vehicle: string; step: 1 | 2 }) {
+  const lp = useLinker();
   const t = useTranslations("sourcing");
   const [s, setS] = useState({ step, code, vehicle });
 
@@ -18,7 +20,7 @@ export function SourcingRequest({ code, vehicle, step }: { code: string; vehicle
   return (
     <form
       className="inline-form"
-      action="/sourcing#request"
+      action={lp("/sourcing#request")}
       method="get"
       onSubmit={(e) => {
         e.preventDefault();

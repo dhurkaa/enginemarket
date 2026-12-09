@@ -78,6 +78,10 @@ PGlite and on PostgreSQL 18), but the business facts, legal texts and external a
       to work without verification will now be refused until this is done.
 - [ ] **Security contact**: set `SECURITY_CONTACT` to a mailbox someone reads, switch on GitHub private
       vulnerability reporting, and decide who answers reports (`SECURITY.md`).
+- [ ] **Translations**: have the Slovak, Czech and German texts (`messages/sk.json`, `cs.json`, `de.json`) and
+      the customer mails (`content/mails.ts`) read by a native speaker each. They were written by the developer.
+      Legal texts and engine reference information are English only and marked so on the site; a legal text
+      needs a qualified translator.
 - [ ] **Cookie notice**: `content/legal.en.ts` lists what the site stores in the browser and must be brought up
       to date by whoever reviews the legal texts. Since it was written the site also sets `em_order` (strictly
       necessary: lets the browser that opened an order link keep seeing that order, 30 days, HttpOnly). If

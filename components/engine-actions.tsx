@@ -1,5 +1,6 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -46,6 +47,7 @@ function FormDialog({
 }
 
 export function EngineActions({ engine, quoteHref, fitHref, buy }: { engine: Engine; quoteHref: string; fitHref: string; buy?: ReactNode }) {
+  const lp = useLinker();
   const t = useTranslations("pdp");
   const [quoteRef, quote] = useDialog();
   const [fitRef, fit] = useDialog();
@@ -80,10 +82,10 @@ export function EngineActions({ engine, quoteHref, fitHref, buy }: { engine: Eng
     <>
       <div className="pdp__actions" ref={anchor}>
         {buy}
-        <a className={`btn ${buy ? "btn--outline" : "btn--red"} btn--block`} href={quoteHref} onClick={open(quote, "quote-dialog")} aria-haspopup="dialog">
+        <a className={`btn ${buy ? "btn--outline" : "btn--red"} btn--block`} href={lp(quoteHref)} onClick={open(quote, "quote-dialog")} aria-haspopup="dialog">
           {t("quote")}
         </a>
-        <a className="btn btn--outline btn--block" href={fitHref} onClick={open(fit, "fit-dialog")} aria-haspopup="dialog">
+        <a className="btn btn--outline btn--block" href={lp(fitHref)} onClick={open(fit, "fit-dialog")} aria-haspopup="dialog">
           {t("compatibility")}
         </a>
       </div>
@@ -91,10 +93,10 @@ export function EngineActions({ engine, quoteHref, fitHref, buy }: { engine: Eng
       {inBrowser &&
         createPortal(
           <aside className="buy-bar" aria-label={t("barLabel")} data-show={bar} aria-hidden={!bar} inert={!bar}>
-            <a className="btn btn--red" href={quoteHref} onClick={open(quote, "quote-dialog")}>
+            <a className="btn btn--red" href={lp(quoteHref)} onClick={open(quote, "quote-dialog")}>
               {t("quote")}
             </a>
-            <a className="btn btn--outline" href={fitHref} onClick={open(fit, "fit-dialog")}>
+            <a className="btn btn--outline" href={lp(fitHref)} onClick={open(fit, "fit-dialog")}>
               {t("compatibility")}
             </a>
           </aside>,

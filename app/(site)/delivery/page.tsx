@@ -1,3 +1,4 @@
+import { pageAlternates } from "@/lib/seo/alternates";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
@@ -9,7 +10,7 @@ import { PhotoHero } from "@/components/site-ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("delivery");
-  return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/delivery" } };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: await pageAlternates("/delivery") };
 }
 
 export default async function DeliveryPage() {

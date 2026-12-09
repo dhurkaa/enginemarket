@@ -1,3 +1,4 @@
+import { linker, pageLocale } from "@/i18n/server";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -21,6 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 type Cell = { value: string | null; note?: string | null; plain?: boolean };
 
 export default async function ComparePage({ searchParams }: Props) {
+  const locale = await pageLocale();
+  const lp = await linker();
   const sp = await searchParams;
   const raw = Array.isArray(sp.ids) ? sp.ids.join(",") : (sp.ids ?? "");
   const ids = raw
@@ -45,7 +48,7 @@ export default async function ComparePage({ searchParams }: Props) {
           <div className="empty" style={{ marginBottom: 72 }}>
             <h2 className="h3">{t("compareEmptyTitle")}</h2>
             <p className="muted">{t("compareEmptyLine")}</p>
-            <a className="btn btn--red btn--sm" href="/engines">
+            <a className="btn btn--red btn--sm" href={lp("/engines")}>
               {t("savedBrowse")}
             </a>
           </div>
@@ -60,13 +63,13 @@ export default async function ComparePage({ searchParams }: Props) {
     [tp("productType"), (e) => (e.listingKind.value ? { value: tk(e.listingKind.value) } : { value: null }), false],
     [ts("fuelLabel"), (e) => shown(e.fuel, (v) => ts(`fuel.${v}`)), false],
     [ts("displacement"), (e) => shown(e.displacementCc, formatCc), true],
-    [ts("power"), (e) => shown(e.powerKw, (v) => `${formatNumber(v)} kW · ${kwToPs(v)} PS`), true],
+    [ts("power"), (e) => shown(e.powerKw, (v) => `${formatNumber(v, locale)} kW · ${kwToPs(v)} PS`), true],
     [ts("mileage"), (e) => shown(e.mileageKm, formatKm), true],
     [ts("condition"), (e) => shown(e.condition, (v) => ts(`conditions.${v}`)), false],
     [ts("tested"), (e) => shown(e.testStatus, (v) => ts(`tests.${v}`)), false],
     [ts("included"), (e) => shown(e.included, (v) => v.join(", ")), false],
     [tp("availability"), (e) => ({ value: tp(`status.${e.reservedUntil ? "reserved" : e.stockStatus}`) }), false],
-    [tp("price"), (e) => (e.price ? { value: formatEur(e.price.amountEur) } : { value: tp("priceOnRequest"), plain: true }), true],
+    [tp("price"), (e) => (e.price ? { value: formatEur(e.price.amountEur, locale) } : { value: tp("priceOnRequest"), plain: true }), true],
   ];
   const unitRows = unit.map(([label, get, mono]) => ({ label, mono, cells: engines.map(get) })).filter((r) => r.cells.some((c) => c.value != null));
 
@@ -135,12 +138,12 @@ export default async function ComparePage({ searchParams }: Props) {
                       <div className={`compare__media${s.photo && !s.photo.cut ? " compare__media--photo" : ""}`}>
                         {s.photo && <Image src={s.photo.src} alt={s.photo.alt} fill sizes="(max-width: 760px) 50vw, 340px" />}
                       </div>
-                      <CompareRemove id={s.id} href={without(s.id)} label={t("uncompare", { label: s.label })} />
+                      <CompareRemove id={s.id} href={lp(without(s.id))} label={t("uncompare", { label: s.label })} />
                       <span className="card__maker">{s.maker}</span>
-                      <a className="compare__code data" href={s.href}>
+                      <a className="compare__code data" href={lp(s.href)}>
                         {s.code}
                       </a>
-                      <a className="btn btn--outline btn--sm" href={`/contact?type=quote&engine=${encodeURIComponent(s.id)}`}>
+                      <a className="btn btn--outline btn--sm" href={lp(`/contact?type=quote&engine=${encodeURIComponent(s.id)}`)}>
                         {t("quote")}
                       </a>
                     </div>

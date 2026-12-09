@@ -1,7 +1,9 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
+import { routeLocale } from "@/i18n/config";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand";
 import { Close, Menu, Search } from "@/components/icons";
@@ -25,8 +27,10 @@ function readCartCount(): number {
 }
 
 export function SiteHeader() {
+  const lp = useLinker();
   const t = useTranslations("nav");
-  const path = usePathname();
+  // The address without its language: /sk/engines is the Engines page.
+  const path = routeLocale(usePathname()).path;
   const header = useRef<HTMLElement>(null);
   const sentinel = useRef<HTMLSpanElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -58,25 +62,25 @@ export function SiteHeader() {
           <Logo label={t("home")} />
           <nav className="nav" aria-label={t("main")}>
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} aria-current={current(n.href)}>
+              <a key={n.href} href={lp(n.href)} aria-current={current(n.href)}>
                 {t(n.key)}
               </a>
             ))}
           </nav>
           <div className="header-actions">
-            <a className="icon-btn" href="/engines#search" aria-label={t("search")}>
+            <a className="icon-btn" href={lp("/engines#search")} aria-label={t("search")}>
               <Search size={22} />
             </a>
             <SavedLink label={(count) => t("saved", { count })} />
             {cartCount > 0 && (
-              <a className="icon-btn cart-btn" href="/cart" aria-label={cartLabel} aria-current={current("/cart")}>
+              <a className="icon-btn cart-btn" href={lp("/cart")} aria-label={cartLabel} aria-current={current("/cart")}>
                 <CartIcon />
                 <span className="cart-btn__count tnum" aria-hidden="true">
                   {cartCount}
                 </span>
               </a>
             )}
-            <a className="btn btn--red btn--sm header-cta" href="/contact?type=quote">
+            <a className="btn btn--red btn--sm header-cta" href={lp("/contact?type=quote")}>
               {t("cta")}
             </a>
             <button
@@ -102,24 +106,24 @@ export function SiteHeader() {
             </div>
             <nav aria-label={t("main")}>
               {NAV.map((n, i) => (
-                <a key={n.href} href={n.href} aria-current={current(n.href)} style={{ ["--i" as string]: i }}>
+                <a key={n.href} href={lp(n.href)} aria-current={current(n.href)} style={{ ["--i" as string]: i }}>
                   {t(n.key)}
                   <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 </a>
               ))}
-              <a href="/saved" aria-current={current("/saved")} style={{ ["--i" as string]: NAV.length }}>
+              <a href={lp("/saved")} aria-current={current("/saved")} style={{ ["--i" as string]: NAV.length }}>
                 {t("savedMenu")}
                 <span aria-hidden="true">{String(NAV.length + 1).padStart(2, "0")}</span>
               </a>
               {cartCount > 0 && (
-                <a href="/cart" aria-current={current("/cart")} style={{ ["--i" as string]: NAV.length + 1 }}>
+                <a href={lp("/cart")} aria-current={current("/cart")} style={{ ["--i" as string]: NAV.length + 1 }}>
                   {cartLabel}
                   <span aria-hidden="true">{String(cartCount).padStart(2, "0")}</span>
                 </a>
               )}
             </nav>
             <div className="menu-sheet__cta" style={{ marginTop: 28, ["--i" as string]: NAV.length + 2 }}>
-              <a className="btn btn--red btn--block" href="/contact?type=quote">
+              <a className="btn btn--red btn--block" href={lp("/contact?type=quote")}>
                 {t("cta")}
               </a>
             </div>

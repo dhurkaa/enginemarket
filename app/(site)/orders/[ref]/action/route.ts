@@ -1,3 +1,4 @@
+import { LOCALE_HEADER, localePath, toLocale } from "@/i18n/config";
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/api";
 import { readFields } from "@/lib/net";
@@ -21,7 +22,8 @@ export async function POST(req: Request, ctx: RouteContext<"/orders/[ref]/action
   const action = String(fd.get("action") ?? "");
   const o = await getOrderForCustomer(ref, await orderToken());
   if (!o) return NextResponse.json({ error: "not found" }, { status: 404 });
-  const page = new URL(orderPagePath(o.ref), req.url);
+  // Back to the order page in the language the buyer is reading it in.
+  const page = new URL(localePath(toLocale(req.headers.get(LOCALE_HEADER)), orderPagePath(o.ref)), req.url);
   try {
     if (action === "pay") {
       const url = await startPayment(o, new URL(req.url).origin);

@@ -1,3 +1,4 @@
+import { useLinker } from "@/i18n/link";
 import type { ReactNode } from "react";
 import { Chevron } from "@/components/icons";
 
@@ -55,6 +56,7 @@ export function FactGrid({ id, title, intro, items, children }: { id: string; ti
 
 /** Where to go next: the neighbouring services, as rows. */
 export function NextLinks({ id, title, items }: { id: string; title: string; items: { href: string; title: string; text: string; cta: string }[] }) {
+  const lp = useLinker();
   return (
     <section className="nextlinks" aria-labelledby={id}>
       <div className="wrap">
@@ -64,7 +66,7 @@ export function NextLinks({ id, title, items }: { id: string; title: string; ite
         <ul className="services__list">
           {items.map((it, i) => (
             <li key={it.href} data-reveal>
-              <a href={it.href}>
+              <a href={lp(it.href)}>
                 <span className="services__n data" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
                 </span>

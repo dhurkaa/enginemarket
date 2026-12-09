@@ -1,3 +1,5 @@
+import { pageAlternates } from "@/lib/seo/alternates";
+import { linker } from "@/i18n/server";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { FactGrid, NextLinks } from "@/components/site-sections";
@@ -8,10 +10,11 @@ import { PhotoHero } from "@/components/site-ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("about");
-  return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/about" } };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: await pageAlternates("/about") };
 }
 
 export default async function AboutPage() {
+  const lp = await linker();
   const t = await getTranslations("about");
   const tc = await getTranslations("common");
   const link = (key: "sourcing" | "trade" | "delivery" | "standards" | "inventory", href: string) => ({
@@ -35,11 +38,11 @@ export default async function AboutPage() {
     <main>
       <PhotoHero id="about-h" title={t("h1")} lead={t("lead")} photo={brandPhoto("block-stacks")} caption={t("caption")}>
         <div className="btn-row">
-          <a className="btn btn--red arrow-nudge" href="/engines">
+          <a className="btn btn--red arrow-nudge" href={lp("/engines")}>
             {t("primary")}
             <Chevron size={11} />
           </a>
-          <a className="btn btn--outline" href="/contact">
+          <a className="btn btn--outline" href={lp("/contact")}>
             {t("secondary")}
           </a>
         </div>

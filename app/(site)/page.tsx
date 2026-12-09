@@ -1,3 +1,6 @@
+import { localePath } from "@/i18n/config";
+import { pageAlternates, shareBasics } from "@/lib/seo/alternates";
+import { linker, pageLocale } from "@/i18n/server";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -22,8 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: t("homeTitle") },
     description: t("homeDescription"),
-    alternates: { canonical: "/" },
-    openGraph: { title: t("homeTitle"), description: t("homeDescription"), url: "/" },
+    alternates: await pageAlternates("/"),
+    openGraph: { ...(await shareBasics()), title: t("homeTitle"), description: t("homeDescription"), url: localePath(await pageLocale(), "/") },
   };
 }
 
@@ -34,6 +37,8 @@ const ASK = ["checks", "documents", "included", "warranty"] as const;
 const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
 
 export default async function HomePage() {
+  const locale = await pageLocale();
+  const lp = await linker();
   const t = await getTranslations("home");
   const tr = await getTranslations("reviews");
   const tk = await getTranslations("kind");
@@ -62,9 +67,10 @@ export default async function HomePage() {
   if (lead) {
     proof.push({ label: tp("engineCode"), value: displayCode(lead.code), status: lead.codeStatus, data: true });
     if (lead.listingKind.value) proof.push({ label: tp("productType"), value: tk(lead.listingKind.value), status: lead.listingKind.status });
-    if (lead.displacementCc.value != null) proof.push({ label: ts("displacement"), value: formatCc(lead.displacementCc.value), status: lead.displacementCc.status, data: true });
+    if (lead.displacementCc.value != null)
+      proof.push({ label: ts("displacement"), value: formatCc(lead.displacementCc.value, locale), status: lead.displacementCc.status, data: true });
     if (lead.fuel.value) proof.push({ label: ts("fuelLabel"), value: ts(`fuel.${lead.fuel.value}`), status: lead.fuel.status });
-    if (lead.mileageKm.value != null) proof.push({ label: ts("mileage"), value: formatKm(lead.mileageKm.value), status: lead.mileageKm.status, data: true });
+    if (lead.mileageKm.value != null) proof.push({ label: ts("mileage"), value: formatKm(lead.mileageKm.value, locale), status: lead.mileageKm.status, data: true });
     if (lead.condition.value) proof.push({ label: ts("condition"), value: ts(`conditions.${lead.condition.value}`), status: lead.condition.status });
   }
   const pallets = brandPhoto("blocks-on-pallets");
@@ -101,7 +107,7 @@ export default async function HomePage() {
                 <p className="code-chips">
                   <span>{t("popular")}</span>
                   {POPULAR.map((c) => (
-                    <a key={c} className="data" href={`/engines?q=${encodeURIComponent(c)}`}>
+                    <a key={c} className="data" href={lp(`/engines?q=${encodeURIComponent(c)}`)}>
                       {displayCode(c)}
                     </a>
                   ))}
@@ -109,7 +115,7 @@ export default async function HomePage() {
                 <p className="code-chips">
                   <span>{t("byCar")}</span>
                   {BY_CAR.map((c) => (
-                    <a key={c} href={`/engines?q=${encodeURIComponent(c)}`}>
+                    <a key={c} href={lp(`/engines?q=${encodeURIComponent(c)}`)}>
                       {c}
                     </a>
                   ))}
@@ -117,11 +123,11 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="btn-row" data-seq style={{ ...d(500), marginTop: 4 }}>
-              <a className="btn btn--red arrow-nudge" href="/engines">
+              <a className="btn btn--red arrow-nudge" href={lp("/engines")}>
                 {t("primary")}
                 <Chevron size={11} />
               </a>
-              <a className="btn btn--outline arrow-nudge" href="/sourcing">
+              <a className="btn btn--outline arrow-nudge" href={lp("/sourcing")}>
                 {t("secondary")}
                 <Chevron size={11} />
               </a>
@@ -144,7 +150,7 @@ export default async function HomePage() {
           </div>
         </div>
         {lead && (
-          <a className="featured-tag seq" href={enginePath(lead)}>
+          <a className="featured-tag seq" href={lp(enginePath(lead))}>
             <span className="featured-tag__slash" aria-hidden="true" />
             <small data-seq="fade" style={d(650)}>
               {t("featured")}
@@ -173,7 +179,7 @@ export default async function HomePage() {
             <ul className="studio__grid">
               {studio.map(({ e, src, spec }, i) => (
                 <li key={e.id} className="studio__item" data-reveal>
-                  <a href={enginePath(e)}>
+                  <a href={lp(enginePath(e))}>
                     <span className="studio__media">
                       <Image src={src} alt="" fill sizes={i === 0 ? "(max-width: 1360px) 100vw, 1296px" : "(max-width: 700px) 100vw, 648px"} />
                     </span>
@@ -219,7 +225,7 @@ export default async function HomePage() {
               <h2 id="index-h" className="h2">
                 {t("index.title")}
               </h2>
-              <a className="link-red" href="/engines">
+              <a className="link-red" href={lp("/engines")}>
                 {stock.total > stock.items.length ? t("index.all", { count: stock.total }) : t("index.filter")}
                 <Chevron size={11} />
               </a>
@@ -229,7 +235,7 @@ export default async function HomePage() {
                 const { series } = splitFamily(e.family);
                 return (
                   <li key={e.id}>
-                    <a href={enginePath(e)}>
+                    <a href={lp(enginePath(e))}>
                       <span className="code-index__code data">{displayCode(e.code)}</span>{" "}
                       <span className="code-index__meta">
                         {e.manufacturer}
@@ -253,7 +259,7 @@ export default async function HomePage() {
                 {t("proof.title")}
               </h2>
               <p className="lead">{t("proof.body")}</p>
-              <a className="link-red" href="/standards">
+              <a className="link-red" href={lp("/standards")}>
                 {t("proof.cta")}
                 <Chevron size={11} />
               </a>
@@ -276,7 +282,7 @@ export default async function HomePage() {
                   </div>
                 ))}
               </dl>
-              <a className="plate__link" href={enginePath(lead)}>
+              <a className="plate__link" href={lp(enginePath(lead))}>
                 {t("proof.open")}
                 <Chevron size={11} />
               </a>
@@ -298,7 +304,7 @@ export default async function HomePage() {
             <ol className="services__list">
               {services.map((s, i) => (
                 <li key={s.key} data-reveal>
-                  <a href={s.href}>
+                  <a href={lp(s.href)}>
                     <span className="services__n data" aria-hidden="true">
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -323,7 +329,7 @@ export default async function HomePage() {
               {tst("askTitle")}
             </h2>
             <p className="lead">{tst("askLine")}</p>
-            <a className="link-red" href="/standards">
+            <a className="link-red" href={lp("/standards")}>
               {t("faq.more")}
               <Chevron size={11} />
             </a>
@@ -356,7 +362,7 @@ export default async function HomePage() {
               ))}
             </ul>
             <p data-reveal>
-              <a className="btn btn--outline arrow-nudge" href="/reviews">
+              <a className="btn btn--outline arrow-nudge" href={lp("/reviews")}>
                 {tr("homeAll")}
                 <Chevron size={11} />
               </a>
@@ -374,11 +380,11 @@ export default async function HomePage() {
             <p>{t("closing.line")}</p>
           </div>
           <div className="btn-row closing__actions" data-reveal>
-            <a className="btn btn--red arrow-nudge" href="/engines#search">
+            <a className="btn btn--red arrow-nudge" href={lp("/engines#search")}>
               {t("closing.search")}
               <Chevron size={11} />
             </a>
-            <a className="btn btn--ink arrow-nudge" href="/sourcing">
+            <a className="btn btn--ink arrow-nudge" href={lp("/sourcing")}>
               {t("closing.source")}
               <Chevron size={11} />
             </a>

@@ -217,6 +217,85 @@ test.describe.serial("Direct ordering", () => {
     await expect(page.getByRole("button", { name: "Add to cart" })).toHaveCount(0);
   });
 
+  test("a buyer on the Slovak site orders in Slovak: cart, checkout, order page, redirects and mails stay Slovak", async ({ page }) => {
+    const SK = { id: "em-0003", path: "/engines/139580-mercedes-amg-em-0003" };
+    await makeOrderable(admin, SK.id, "4920");
+    await ownAddress(page);
+    const who = email("sk");
+    const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, " ");
+
+    await page.goto(`/sk${SK.path}`);
+    expect(plain(await page.locator(".offer__price").innerText())).toContain("4 920 €");
+    // Adding to the cart is a plain form post to the API; it comes back to the Slovak cart.
+    await page.getByRole("button", { name: "Pridať do košíka" }).click();
+    await expect(page).toHaveURL(/\/sk\/cart$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Košík");
+    await page.getByRole("link", { name: "Pokračovať k objednávke" }).click();
+    await expect(page).toHaveURL(/\/sk\/checkout$/);
+
+    const f = page.getByTestId("checkout-form");
+    const opened = await whenInteractive(page);
+    await f.getByLabel("Vaše meno").fill("Jana Nováková");
+    await f.getByLabel("E-mailová adresa").fill(who);
+    await f.getByLabel("Telefónne číslo").fill("+421 900 123 456");
+    await f.getByLabel("Ulica a číslo").fill("Hlavná 12");
+    await f.getByLabel("PSČ").fill("040 01");
+    await f.getByLabel("Obec").fill("Košice");
+    await f.getByLabel("Krajina").selectOption("SK");
+    // "VIN" alone would also match every field marked "(nepovinné)".
+    await f.locator("#co-vin").fill("WDD2050641R123456");
+    await f.getByRole("radio", { name: "Bankovým prevodom" }).check();
+    await f.getByRole("checkbox", { name: /Prijímam obchodné podmienky/ }).check();
+    expect(plain(await page.locator(".summary__total").innerText())).toContain("5 040,00 €");
+    await actLikeAPerson(opened);
+    await page.getByRole("button", { name: /^Odoslať objednávku/ }).click();
+
+    // The order page, in Slovak, at a Slovak address without the secret.
+    await expect(page).toHaveURL(/\/sk\/orders\/EM-[0-9A-F]{8}$/);
+    const ref = page.url().split("/").pop()!;
+    await expect(page.locator(".status-pill")).toHaveText("Čaká na platbu");
+    await expect(page.getByRole("heading", { name: "Zaplaťte, prosím, bankovým prevodom" })).toBeVisible();
+    expect(plain(await page.locator(".bank").innerText())).toContain("5 040,00 €");
+    await expect(page.locator(".bank")).toContainText("Majiteľ účtu");
+
+    // The order's cookie is set for the order page in every language: switching language keeps the buyer in.
+    const cookies = (await page.context().cookies()).filter((c) => c.name === "em_order");
+    expect(cookies.map((c) => c.path).sort()).toEqual([`/cs/orders/${ref}`, `/de/orders/${ref}`, `/orders/${ref}`, `/sk/orders/${ref}`]);
+    for (const c of cookies) expect(c).toMatchObject({ httpOnly: true, sameSite: "Lax" });
+    await page.getByRole("navigation", { name: "Jazyk" }).getByRole("link", { name: "Deutsch" }).click();
+    await expect(page).toHaveURL(new RegExp(`/de/orders/${ref}$`));
+    await expect(page.locator(".status-pill")).toHaveText("Zahlung ausstehend");
+
+    // The mails: the buyer's in Slovak with a link into the Slovak site, the team's in English.
+    const file = await (await admin.request.get(`/admin/privacy/export?email=${encodeURIComponent(who)}`)).json();
+    const placed = file.mailsSent.find((m: { kind: string }) => m.kind === "placed");
+    expect(placed.subject).toBe(`EngineMarket: Vaša objednávka ${ref}`);
+    expect(placed.body).toContain("Dobrý deň, Jana Nováková,");
+    expect(placed.body).toContain("Zaplaťte, prosím, bankovým prevodom");
+    expect(plain(placed.body)).toContain("Spolu s DPH  5 040,00 €");
+    expect(placed.body).toMatch(new RegExp(`/sk/orders/${ref}\\?t=\\[removed\\]`));
+    expect(placed.body).not.toMatch(/Thank you|Total incl\. VAT/);
+
+    // The mailed link opens the Slovak page in a browser that has never seen the order.
+    const token = cookies[0].value;
+    const fresh = await page.context().browser()!.newContext();
+    const other = await fresh.newPage();
+    await other.goto(`/sk/orders/${ref}?t=${encodeURIComponent(token)}`);
+    await expect(other).toHaveURL(new RegExp(`/sk/orders/${ref}$`));
+    await expect(other.locator(".status-pill")).toHaveText("Čaká na platbu");
+
+    // Cancelling from the Slovak page stays on it, and releases the engine for the tests that follow.
+    await other.getByText("Zrušiť túto objednávku").click();
+    await other.getByRole("button", { name: "Áno, zrušiť objednávku" }).click();
+    await expect(other).toHaveURL(new RegExp(`/sk/orders/${ref}\\?done=cancelled$`));
+    await expect(other.getByText("Vaša objednávka bola zrušená. Nič nebolo účtované.")).toBeVisible();
+    await fresh.close();
+    const cancelled = (await (await admin.request.get(`/admin/privacy/export?email=${encodeURIComponent(who)}`)).json()).mailsSent.find(
+      (m: { kind: string }) => m.kind === "cancelled",
+    );
+    expect(cancelled.subject).toBe(`EngineMarket: Objednávka ${ref} zrušená`);
+  });
+
   test("the admin ships the paid order and the buyer sees the tracking", async () => {
     await admin.goto("/admin/orders?status=paid");
     await admin.locator("table.data-table a").first().click();

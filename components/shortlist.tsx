@@ -1,5 +1,6 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -24,6 +25,7 @@ export function RecordView({ item }: { item: ShortItem }) {
 
 /** The comparison list, docked at the foot of the page while it holds anything. */
 export function CompareTray() {
+  const lp = useLinker();
   const t = useTranslations("shortlist");
   const items = useList("compare");
   const inBrowser = useInBrowser();
@@ -53,7 +55,7 @@ export function CompareTray() {
           {t("clear")}
         </button>
         {items.length >= 2 ? (
-          <a className="btn btn--red btn--sm" href={compareHref(items)}>
+          <a className="btn btn--red btn--sm" href={lp(compareHref(items))}>
             {t("compareNow")}
           </a>
         ) : (
@@ -155,9 +157,10 @@ export function SavedList({ empty }: { empty: React.ReactNode }) {
 
 /** Header link to the Saved page, with the count once something is saved. */
 export function SavedLink({ label }: { label: (count: number) => string }) {
+  const lp = useLinker();
   const n = useList("saved").length;
   return (
-    <a className="icon-btn cart-btn saved-btn" href="/saved" aria-label={label(n)}>
+    <a className="icon-btn cart-btn saved-btn" href={lp("/saved")} aria-label={label(n)}>
       <Bookmark size={21} filled={n > 0} />
       {n > 0 && (
         <span className="cart-btn__count tnum" aria-hidden="true">

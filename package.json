@@ -22,7 +22,8 @@
     "db:restore": "node scripts/backup.mjs restore",
     "media:cutouts": "node scripts/cutouts.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "messages:check": "node scripts/messages-check.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",

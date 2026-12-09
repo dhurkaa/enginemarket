@@ -1,3 +1,4 @@
+import { defaultLocale, intlLocales, toLocale } from "@/i18n/config";
 export const toCents = (eur: number) => Math.round(eur * 100);
 export const toEur = (cents: number) => Math.round(cents) / 100;
 
@@ -83,8 +84,13 @@ export function parseEuros(text: string): number | null {
   return Number.isSafeInteger(cents) ? cents : null;
 }
 
-const centsFormat = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-/** "€1,230.00". Order money always shows its cents. */
-export const formatCents = (cents: number) => centsFormat.format(cents / 100);
+const centsFormats = new Map<string, Intl.NumberFormat>();
+/** "€1,230.00" in English, "1 230,00 €" in Slovak: order money always shows its cents, written as the reader's language writes it. */
+export function formatCents(cents: number, locale: string = defaultLocale): string {
+  const tag = intlLocales[toLocale(locale)];
+  let f = centsFormats.get(tag);
+  if (!f) centsFormats.set(tag, (f = new Intl.NumberFormat(tag, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 })));
+  return f.format(cents / 100);
+}
 /** "12.50": for messages that state a bound. */
 export const centsToDecimal = (cents: number) => (cents / 100).toFixed(2);

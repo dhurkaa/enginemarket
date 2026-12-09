@@ -1,3 +1,4 @@
+import { pageLocale } from "@/i18n/server";
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 import { engineBySlug } from "@/lib/inventory/public";
@@ -14,6 +15,7 @@ export const alt = "The engine as listed on EngineMarket: photograph, maker and 
 type Params = { slug: string };
 
 export default async function EngineShareImage({ params }: { params: Params | Promise<Params> }) {
+  const locale = await pageLocale();
   const { slug } = await params;
   const e = await engineBySlug(slug);
   if (!e) return new Response("Not found", { status: 404 });
@@ -22,7 +24,7 @@ export default async function EngineShareImage({ params }: { params: Params | Pr
   const kind = e.listingKind.value ? tk(e.listingKind.value) : null;
   const { series, detail } = splitFamily(e.family);
   const picture = await shareImageSource(e.photos[0]?.url ?? null);
-  const price = e.price ? (e.price.vatShown && e.price.vatIncluded ? tp("priceVat", { price: formatEur(e.price.amountEur) }) : formatEur(e.price.amountEur)) : null;
+  const price = e.price ? (e.price.vatShown && e.price.vatIncluded ? tp("priceVat", { price: formatEur(e.price.amountEur, locale) }) : formatEur(e.price.amountEur, locale)) : null;
   const code = displayCode(e.code);
 
   return new ImageResponse(

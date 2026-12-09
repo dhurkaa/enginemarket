@@ -1,0 +1,1030 @@
+{
+  "meta": {
+    "siteTitle": "EngineMarket: motory a diely motorov podľa kódu motora",
+    "siteDescription": "Kompletné motory, hlavy valcov a vnútorné diely pre servisy aj súkromných zákazníkov. Prezrite si ponuku podľa kódu motora alebo nás požiadajte o zabezpečenie konkrétneho kusu.",
+    "homeTitle": "EngineMarket: motory BMW a Mercedes, vyhľadávanie podľa kódu motora",
+    "homeDescription": "Motory, hlavy valcov a vnútorné diely pre servisy aj súkromných zákazníkov. Skutočné fotografie pri každej ponuke, vhodnosť overená pred objednávkou, doprava po celej Európe."
+  },
+  "nav": {
+    "home": "EngineMarket, úvodná stránka",
+    "main": "Hlavná navigácia",
+    "skip": "Preskočiť na obsah",
+    "engines": "Motory",
+    "sourcing": "Zabezpečenie",
+    "workshops": "Servisy",
+    "standards": "Štandardy",
+    "delivery": "Doprava",
+    "about": "O nás",
+    "contact": "Kontakt",
+    "search": "Hľadať motory",
+    "cta": "Požiadať o ponuku",
+    "open": "Otvoriť menu",
+    "close": "Zavrieť menu",
+    "cart": "{count, plural, one {Košík, # motor} few {Košík, # motory} other {Košík, # motorov}}",
+    "saved": "{count, plural, =0 {Uložené motory} one {Uložené motory, # ponuka} few {Uložené motory, # ponuky} other {Uložené motory, # ponúk}}",
+    "savedMenu": "Uložené motory",
+    "homeCrumb": "Úvod"
+  },
+  "footer": {
+    "tagline": "Motory, diely a zabezpečenie",
+    "contact": "Kontaktovať EngineMarket",
+    "rights": "© {year} EngineMarket",
+    "legal": "Právne informácie",
+    "terms": "Obchodné podmienky",
+    "privacy": "Ochrana súkromia",
+    "cookies": "Cookies",
+    "imprint": "Údaje o prevádzkovateľovi",
+    "reviews": "Recenzie",
+    "statistics": "Voľba štatistík",
+    "language": "Jazyk"
+  },
+  "consent": {
+    "region": "Štatistiky návštevnosti",
+    "text": "Môžeme počítať návštevy, aby sme stránku zlepšovali? Žiadne cookies, žiadna reklama, nič, čo by vás identifikovalo.",
+    "allow": "Áno, započítať moju návštevu",
+    "deny": "Nie, ďakujem",
+    "more": "Čo sa počíta"
+  },
+  "home": {
+    "h1a": "Motory",
+    "h1b": "BMW a",
+    "h1c": "Mercedes",
+    "lead": "Kompletné motory, hlavy valcov a vnútorné diely pre servisy aj súkromných zákazníkov v celej Európe. Hľadajte podľa kódu motora alebo podľa auta, prípadne nás požiadajte, aby sme motor zabezpečili.",
+    "searchLabel": "Hľadať podľa kódu motora",
+    "searchHint": "Hľadať podľa kódu motora, napr. B58B30B",
+    "search": "Hľadať",
+    "popular": "Obľúbené kódy",
+    "primary": "Prezrieť ponuku",
+    "secondary": "Požiadať o zabezpečenie",
+    "featured": "Vybraný motor",
+    "index": {
+      "title": "Kódy motorov v ponuke",
+      "family": "rad {family}",
+      "filter": "Filtrovať podľa výrobcu a typu",
+      "all": "Všetkých {count} ponúk s filtrami"
+    },
+    "studio": {
+      "title": "Zo štúdia",
+      "note": "Štúdiové vizualizácie vytvorené z našich fotografií týchto troch motorov. Každá ponuka zobrazuje pôvodné fotografie.",
+      "view": "Zobraziť ponuku"
+    },
+    "byCar": "Alebo podľa auta",
+    "finder": {
+      "title": "Poznáte auto, nie kód?",
+      "body": "Vyberte auto. Ukážeme motor, s ktorým bolo vyrobené, a čo k nemu máme.",
+      "confirm": "Verzie sa líšia podľa roku, výkonu a softvéru. Pošlite s požiadavkou VIN a presný motor potvrdíme ešte pred objednávkou.",
+      "make": "Značka",
+      "series": "Rad",
+      "model": "Model",
+      "otherModels": "Ďalšie modely",
+      "builtWith": "vyrábané s motorom {family}",
+      "listings": "{count, plural, one {# ponuka} few {# ponuky} other {# ponúk}}",
+      "source": "Požiadajte nás o zabezpečenie"
+    },
+    "proof": {
+      "title": "Pri každej hodnote je uvedené, odkiaľ pochádza.",
+      "body": "Ponuka ukazuje, čo sme skontrolovali na samotnom kuse, čo uvádza dodávateľ a čo výrobca zverejňuje pre daný typ motora. Každá hodnota je označená ako jedna z týchto troch. Čo sa ešte overuje, na stránke nie je, kým to nepotvrdíme.",
+      "example": "Z ponuky {label}",
+      "verified": "overené na kuse",
+      "cta": "Ako opisujeme stav",
+      "open": "Otvoriť ponuku"
+    },
+    "services": {
+      "title": "Viac než skladový zoznam",
+      "caption": "Bloky motorov BMW na paletách",
+      "sourcing": {
+        "title": "Zabezpečenie motora",
+        "line": "Povedzte nám kód motora alebo vozidlo. Motor alebo diel hľadáme cez našu sieť dodávateľov.",
+        "cta": "Požiadať o zabezpečenie"
+      },
+      "trade": {
+        "title": "Obchodné účty",
+        "line": "Dodávky pre servisy a predajcov. Každú žiadosť posudzuje človek a odpovedáme písomne.",
+        "cta": "Opýtať sa na obchodný účet"
+      },
+      "delivery": {
+        "title": "Doprava po celej Európe",
+        "line": "Trasu naceníme s dopravcom a odpovieme cenou, termínom a spôsobom balenia. Nič neuvádzame, kým to nie je potvrdené.",
+        "cta": "Opýtať sa na dopravu"
+      }
+    },
+    "faq": {
+      "more": "Hodnotenie stavu a kontrola"
+    },
+    "closing": {
+      "title": "Začnite kódom alebo autom.",
+      "line": "Hľadajte v ponuke podľa kódu motora alebo podľa modelu. Ak tam nie je, napíšte nám, čo potrebujete, a pozrieme sa po tom.",
+      "search": "Hľadať v ponuke",
+      "source": "Napíšte, čo potrebujete"
+    }
+  },
+  "catalog": {
+    "title": "Ponuka motorov",
+    "titleSearch": "„{q}“ v ponuke motorov",
+    "description": "Kompletné motory a diely podľa kódu motora, so skutočnými fotografiami pri každej ponuke. Filtrujte podľa výrobcu, typu produktu a paliva.",
+    "h1": "Ponuka motorov",
+    "lead": "Hľadajte podľa kódu motora alebo podľa auta. Každá ponuka ukazuje naše vlastné fotografie a pri každej hodnote uvádza jej pôvod.",
+    "searchLabel": "Hľadať podľa kódu motora",
+    "searchHint": "Kód motora alebo auto, napr. 340i",
+    "search": "Hľadať",
+    "filterTitle": "Filtrovať ponuku",
+    "manufacturer": "Výrobca",
+    "productType": "Typ produktu",
+    "assemblies": "Kompletné motory",
+    "components": "Diely",
+    "apply": "Použiť filtre",
+    "applySort": "Použiť zoradenie",
+    "reset": "Zrušiť filtre",
+    "results": "{count, plural, one {# výsledok} few {# výsledky} other {# výsledkov}}",
+    "sort": "Zoradiť",
+    "sorts": {
+      "relevance": "Odporúčané",
+      "newest": "Najnovšie",
+      "code": "Kód motora",
+      "price-asc": "Cena, od najnižšej",
+      "price-desc": "Cena, od najvyššej"
+    },
+    "remove": "Odstrániť filter: {label}",
+    "searchChip": "„{q}“",
+    "family": "rad {family}",
+    "noPhoto": "Fotografie na požiadanie",
+    "emptyTitle": "Nenašli sa žiadne zodpovedajúce motory.",
+    "emptyLine": "Skúste kratší kód alebo menej filtrov, prípadne nám napíšte, čo potrebujete, a pozrieme sa v našej sieti dodávateľov.",
+    "emptyReset": "Zrušiť filtre",
+    "emptySourcing": "Požiadať o zabezpečenie motora",
+    "page": "Strana {page} z {pages}",
+    "prev": "Predchádzajúca strana",
+    "next": "Ďalšia strana",
+    "loading": "Načítavam ponuku",
+    "errorTitle": "Ponuku sa nepodarilo načítať.",
+    "errorLine": "Chyba je na našej strane. Skúste to o chvíľu znova.",
+    "retry": "Skúsiť znova",
+    "filtersButton": "Filtre",
+    "filtersActive": "{count, plural, one {# aktívny} few {# aktívne} other {# aktívnych}}",
+    "close": "Zavrieť filtre",
+    "showResults": "Zobraziť {count, plural, one {# výsledok} few {# výsledky} other {# výsledkov}}",
+    "updating": "Aktualizujem výsledky…",
+    "price": "{price}",
+    "listTitle": "Ponuky",
+    "fitLine": "Z výroby s motorom {family}. Toto sú naše motory a diely {code}.",
+    "fitYears": "Pre autá vyrobené {years}",
+    "fitConfirm": "Verzie sa líšia podľa roku, výkonu a softvéru. Pošlite s požiadavkou VIN a presný motor potvrdíme ešte pred objednávkou.",
+    "fitCheck": "Overiť moje auto podľa VIN",
+    "carsTitle": "Motory montované do „{q}“",
+    "carEngine": "vyrábané s motorom {family}",
+    "carCount": "{count, plural, one {# ponuka} few {# ponuky} other {# ponúk}}",
+    "carSource": "Požiadajte nás o zabezpečenie",
+    "carsMatch": "{count, plural, one {Zodpovedá # auto} few {Zodpovedajú # autá} other {Zodpovedá # áut}}, vyberte svoje",
+    "priceOnRequest": "Cena na požiadanie",
+    "stock": {
+      "available": "Skladom",
+      "on_request": "Dostupnosť na požiadanie",
+      "reserved": "Rezervované",
+      "sold": "Predané",
+      "unavailable": "Nedostupné"
+    },
+    "fuelTitle": "Palivo",
+    "availabilityTitle": "Dostupnosť",
+    "inStock": "Teraz skladom",
+    "view": "Zobrazenie",
+    "viewGrid": "Mriežka",
+    "viewList": "Zoznam",
+    "summary": "{count, plural, one {# ponuka} few {# ponuky} other {# ponúk}} od výrobcov {makers}",
+    "allOnRequest": "Cena a dostupnosť na požiadanie"
+  },
+  "pdp": {
+    "engines": "Motory",
+    "breadcrumb": "Navigačná cesta",
+    "photos": "Fotografie z archívu EngineMarket",
+    "manufacturer": "Výrobca",
+    "engineCode": "Kód motora",
+    "productType": "Typ produktu",
+    "availability": "Dostupnosť",
+    "price": "Cena",
+    "priceVat": "{price} s DPH",
+    "status": {
+      "available": "Skladom",
+      "on_request": "Opýtajte sa na aktuálnu dostupnosť",
+      "reserved": "Rezervované",
+      "sold": "Predané",
+      "unavailable": "Nedostupné"
+    },
+    "note": "Pošlite údaje o vozidle alebo VIN, aby sme v ponuke mohli potvrdiť vhodnosť, stav a čo je súčasťou dodávky.",
+    "quote": "Požiadať o ponuku",
+    "compatibility": "Overiť kompatibilitu",
+    "metaDescription": "{maker} {code} {kind}: skutočné fotografie z archívu EngineMarket. Požiadajte o cenovú ponuku alebo si overte kompatibilitu so svojím vozidlom.",
+    "closeForm": "Zavrieť",
+    "quoteTitle": "Požiadať o ponuku",
+    "quoteLine": "Pre {engine}. Odpovieme e-mailom s cenou, stavom, obsahom dodávky a dopravou.",
+    "fitTitle": "Overiť kompatibilitu",
+    "fitLine": "Bude {engine} pasovať do vášho vozidla? Uveďte VIN alebo značku a model.",
+    "unverified": "Najazdené kilometre, stav a výsledky testov tohto kusu ešte nie sú overené. Potvrdíme ich písomne v ponuke spolu s tým, čo je súčasťou dodávky.",
+    "noteOrder": "Tento kus je skladom za uvedenú cenu s DPH. Pred odoslaním potvrdíme vhodnosť pre vaše vozidlo; pri objednávke uveďte VIN.",
+    "source": {
+      "client_stated": "údaj dodávateľa",
+      "reference": "údaj výrobcu",
+      "pending": "overuje sa",
+      "flagged": "preveruje sa"
+    },
+    "errorTitle": "Túto ponuku sa nepodarilo zobraziť.",
+    "errorLine": "Pri jej zobrazení sa na našej strane niečo pokazilo. Skúste to znova alebo sa vráťte do ponuky.",
+    "retry": "Skúsiť znova",
+    "backToInventory": "Späť do ponuky",
+    "barLabel": "Ponuka a kompatibilita",
+    "reference": {
+      "title": "O motore {name}",
+      "basis": "Zverejnené údaje pre tento typ motora od výrobcu a zo zdrojov uvedených nižšie. Opisujú motor tak, ako bol vyrobený, nie merania tohto kusu. Presnú verziu overíme podľa čísla dielu pred odoslaním.",
+      "variant": "O kóde {code}",
+      "facts": "Technické údaje",
+      "outputs": "Výkon podľa verzie",
+      "outputsNote": "Výkon závisí od verzie a softvéru motora, preto nie je uvedený ako údaj tohto kusu.",
+      "applications": "Z výroby montovaný do",
+      "applicationsNote": "Príklady podľa modelu a kódu karosérie. Či sa hodí do vášho auta, závisí od verzie: pošlite nám VIN a potvrdíme to.",
+      "notes": "Dobré vedieť",
+      "sources": "Zdroje ({count})",
+      "newTab": "(otvorí sa na novej karte)",
+      "researched": "Spracované v decembri 2026. Ak sa zdroj líši od dokladov vášho auta, platia doklady: napíšte nám a stránku opravíme.",
+      "partsNote": "Táto ponuka sú diely pre motor {name}, nie kompletný motor. Údaje vyššie opisujú motor, ku ktorému patria. Napíšte nám, čo staviate, a potvrdíme, ktoré diely sa hodia."
+    },
+    "priceOnRequest": "Cena na požiadanie",
+    "inclVat": "s DPH",
+    "print": "Vytlačiť technický list",
+    "thisUnit": "Tento kus",
+    "sku": "SKU",
+    "legend": "Hodnoty bez poznámky sú overené na tomto kuse. Pri ostatných poznámka uvádza zdroj. Časť nižšie opisuje typ motora, nie tento kus.",
+    "assure": {
+      "delivery": "Odosielame z krajiny {country}. Dopravu naceňujeme pre každú objednávku s dopravcom.",
+      "fit": "Vhodnosť pre vaše vozidlo overíme podľa VIN pred odoslaním.",
+      "written": "Obsah dodávky, vykonané kontroly a prípadné krytie potvrdíme písomne v ponuke."
+    },
+    "related": "Súvisiace ponuky",
+    "relatedAll": "Všetky ponuky {maker}",
+    "printedFrom": "Technický list · {url}"
+  },
+  "gallery": {
+    "label": "Fotografie: {title}",
+    "show": "Zobraziť fotografiu {n} z {total}",
+    "prev": "Predchádzajúca fotografia",
+    "next": "Ďalšia fotografia",
+    "expand": "Otvoriť fotografie na celú obrazovku",
+    "close": "Zavrieť",
+    "counter": "{n} / {total}",
+    "none": "Fotografie posielame na požiadanie.",
+    "zoomIn": "Priblížiť",
+    "zoomOut": "Oddialiť"
+  },
+  "sourcing": {
+    "metaTitle": "Zabezpečenie motora",
+    "metaDescription": "Povedzte nám kód motora alebo údaje o vozidle a my cez našu sieť dodávateľov pohľadáme správny motor alebo diel.",
+    "h1": "Nenašli ste motor, ktorý potrebujete?",
+    "lead": "Povedzte nám kód motora alebo údaje o vozidle. Podľa nich pohľadáme správny motor alebo diel cez našu sieť dodávateľov.",
+    "caption": "Bloky motorov BMW N55",
+    "formTitle": "Požiadať o zabezpečenie motora",
+    "formLine": "Začnite dielom alebo vozidlom, ktoré hľadáte.",
+    "code": "Kód motora alebo diel",
+    "codeHint": "napr. N63B44D",
+    "vehicle": "Údaje o vozidle",
+    "vehicleHint": "Značka, model a rok",
+    "continue": "Pokračovať v požiadavke",
+    "howTitle": "Ako zabezpečenie funguje",
+    "howIntro": "Pre motory a diely, ktoré nie sú v ponuke.",
+    "steps": {
+      "1": {
+        "title": "Pošlite kód alebo auto",
+        "text": "Kód motora, ak ho poznáte. Inak značku, model a rok, alebo VIN."
+      },
+      "2": {
+        "title": "Hľadáme kus",
+        "text": "Cez našu sieť dodávateľov hľadáme motor alebo diel, ktorý zodpovedá tomu, čo ste poslali."
+      },
+      "3": {
+        "title": "Písomná ponuka",
+        "text": "E-mailom: cena, stav, obsah dodávky a doprava."
+      },
+      "4": {
+        "title": "Vhodnosť potvrdená pred odoslaním",
+        "text": "Presnú verziu overíme podľa vášho VIN skôr, než čokoľvek odošleme."
+      }
+    }
+  },
+  "workshops": {
+    "metaTitle": "Obchodné účty pre servisy",
+    "metaDescription": "Dodávky motorov a dielov pre servisy a predajcov: zabezpečenie, podpora pri overovaní vhodnosti a možnosti dopravy.",
+    "h1": "Obchodné účty pre servisy",
+    "lead": "Opýtajte sa na dodávky pre servisy a predajcov. Napíšte nám, na čom pracujete a ktoré motory alebo diely pravidelne nakupujete.",
+    "primary": "Opýtať sa na obchodný účet",
+    "secondary": "Prezrieť ponuku",
+    "caption": "BMW i3 REx · fotografia zo servisu",
+    "applyTitle": "Požiadať o obchodný účet",
+    "applyLine": "Napíšte nám o svojej firme a o tom, čo nakupujete. Každú žiadosť posudzuje človek a písomne odpovieme, aké podmienky vieme ponúknuť.",
+    "howTitle": "Ako obchodný účet vzniká",
+    "steps": {
+      "1": {
+        "title": "Požiadajte",
+        "text": "Napíšte nám o firme, IČ DPH, ak ho máte, a na čom pracujete a čo pravidelne nakupujete."
+      },
+      "2": {
+        "title": "Posúdi človek",
+        "text": "Každú žiadosť číta človek. Nič sa neudeľuje automaticky."
+      },
+      "3": {
+        "title": "Podmienky písomne",
+        "text": "Obchodné podmienky, ceny a prístup k účtu vám potvrdíme písomne."
+      }
+    },
+    "toolsTitle": "Robené pre prácu za pultom",
+    "toolsIntro": "Čo stránka pre servis robí už teraz, aj bez účtu.",
+    "tools": {
+      "search": {
+        "title": "Hľadanie podľa kódu alebo auta",
+        "text": "B58B30B, 340i, G30 alebo C 43: každé nájde motor, s ktorým bolo auto vyrobené, a čo k nemu máme."
+      },
+      "list": {
+        "title": "Zoznam a porovnanie",
+        "text": "Prejdite ponuku v riadkoch a potom si dajte až tri kusy vedľa seba, so zdrojom každej hodnoty."
+      },
+      "saved": {
+        "title": "Uložené motory",
+        "text": "Majte užší výber v prehliadači, kým sa zákazník rozhoduje. Bez prihlásenia."
+      },
+      "sheet": {
+        "title": "Technické listy na tlač",
+        "text": "Každá ponuka sa vytlačí ako jednostranový technický list do zákazky."
+      }
+    }
+  },
+  "standards": {
+    "metaTitle": "Hodnotenie stavu a kontrola motorov",
+    "metaDescription": "Ako EngineMarket opisuje stav motora alebo dielu a na čo sa opýtať pred objednávkou.",
+    "h1": "Hodnotenie stavu a kontrola motorov",
+    "lead": "Pomocou tohto sprievodcu si pred objednávkou vyjasnite stav. Opýtajte sa, aké kontroly boli vykonané a aká dokumentácia je ku konkrétnemu kusu k dispozícii.",
+    "cta": "Opýtať sa na stav",
+    "caption": "Detail piesta a valca",
+    "gradesTitle": "Stupne stavu",
+    "grades": {
+      "A": {
+        "name": "Výborný",
+        "text": "Dobre zachovaný stav. Opýtajte sa na dostupné výsledky testov a najazdené kilometre."
+      },
+      "B": {
+        "name": "Dobrý",
+        "text": "Bežné známky používania. Overte si vykonané kontroly a obsah dodávky."
+      },
+      "C": {
+        "name": "Môže byť potrebný servis",
+        "text": "Viditeľné opotrebenie alebo potrebná práca. Opýtajte sa, aké opravy alebo diely môžu byť potrebné."
+      }
+    },
+    "disclosure": "Tieto stupne opisujú, ako hovoríme o stave. Zatiaľ nie sú zverejnené ako záruka ani záručné podmienky: pri každom kuse písomne potvrdíme, čo bolo skontrolované, čo je zdokumentované a aké krytie platí.",
+    "askTitle": "Na čo sa opýtať pred objednávkou",
+    "askLine": "Každý kus je iný. Na tieto otázky odpovedáme písomne pre konkrétny motor.",
+    "ask": {
+      "checks": {
+        "q": "Aké kontroly boli vykonané?",
+        "a": "Opýtajte sa, ktoré kontroly boli na tomto kuse urobené, napríklad kompresný test alebo vizuálna kontrola turbodúchadla a ložísk, a kedy. Povieme vám, čo bolo zmerané, a jasne povieme aj to, keď niečo skontrolované nebolo."
+      },
+      "documents": {
+        "q": "Aká dokumentácia je k dispozícii?",
+        "a": "Fotografie vyrazeného kódu motora a štítkov, údaje o darcovskom vozidle a doklad o najazdených kilometroch, ak ich máme. Ak doklad neexistuje, povieme to, neodhadujeme."
+      },
+      "included": {
+        "q": "Čo presne je súčasťou dodávky?",
+        "a": "Motory sa dodávajú s rôznym príslušenstvom: turbodúchadlá, vstrekovače, káblové zväzky, zotrvačník. Pred objednávkou si vypýtajte zoznam pre tento kus, aby sa nič nepredpokladalo."
+      },
+      "warranty": {
+        "q": "Aké krytie platí?",
+        "a": "Záruku alebo podmienky vrátenia potvrdzujeme písomne v ponuke pre konkrétny kus; závisia od jeho stavu a správnej montáže. Nič sa nepredpokladá, kým to nie je potvrdené."
+      }
+    },
+    "marksTitle": "Ako je označená každá hodnota",
+    "marksIntro": "Pri každej ponuke je hodnota jedným z troch druhov. Čo sa ešte overuje, sa nezobrazuje, kým to nepotvrdíme.",
+    "marks": {
+      "verified": {
+        "title": "Overené na kuse",
+        "text": "Skontrolovali sme to na samotnom motore alebo dieli. Zobrazené bez poznámky."
+      },
+      "supplier": {
+        "title": "Údaj dodávateľa",
+        "text": "Čo uvádza dodávateľ. Pred objednávkou to overíme podľa dokladov."
+      },
+      "reference": {
+        "title": "Údaj výrobcu",
+        "text": "Zverejnené pre typ motora, napríklad zdvihový objem. Opisuje typ, nie tento kus."
+      }
+    }
+  },
+  "delivery": {
+    "metaTitle": "Doprava po celej Európe",
+    "metaDescription": "Pri žiadosti o ponuku uveďte adresu doručenia. Prejdeme s vami náklady na dopravu, termíny a balenie vášho motora alebo dielu.",
+    "h1": "Doprava po celej Európe",
+    "lead": "Pri žiadosti o ponuku uveďte adresu doručenia. Prejdeme s vami náklady na dopravu, termíny a balenie vášho motora alebo dielu.",
+    "cta": "Opýtať sa na dopravu",
+    "caption": "Bloky motorov BMW na paletách",
+    "requestTitle": "Opýtajte sa, koľko stojí doprava",
+    "requestLine": "Napíšte nám, kam má motor ísť. Trasu naceníme s dopravcom a odpovieme cenou, termínom a spôsobom balenia; nič neuvádzame, kým to nie je potvrdené.",
+    "howTitle": "Ako sa naceňuje doprava",
+    "steps": {
+      "1": {
+        "title": "Napíšte, kam to ide",
+        "text": "Adresu doručenia a či sa na mieste dá vyložiť paleta."
+      },
+      "2": {
+        "title": "Naceníme trasu",
+        "text": "S dopravcom, pre tento motor alebo diel a túto adresu."
+      },
+      "3": {
+        "title": "Cena, termín, balenie",
+        "text": "Všetko tri dostanete písomne skôr, než sa rozhodnete."
+      },
+      "4": {
+        "title": "Potvrdené pred účtovaním",
+        "text": "Nič neuvádzame, kým to nie je potvrdené, a dovtedy sa nič neúčtuje."
+      }
+    },
+    "countriesTitle": "Krajiny, do ktorých môžete objednať",
+    "countriesFrom": "Tovar odosielame z krajiny {country}.",
+    "countriesNote": "Iná krajina? Opýtajte sa: trasu preveríme s dopravcom."
+  },
+  "about": {
+    "metaTitle": "O EngineMarket",
+    "metaDescription": "EngineMarket zabezpečuje motory a diely pre servisy, predajcov a súkromných zákazníkov v celej Európe.",
+    "h1": "O EngineMarket",
+    "lead": "EngineMarket sa zameriava na zabezpečovanie motorov a dielov pre servisy, predajcov a súkromných zákazníkov. Začnite kódom motora, prezrite si fotografie a pred objednávkou si s nami vyjasnite vhodnosť, stav a dopravu.",
+    "primary": "Prezrieť ponuku",
+    "secondary": "Napíšte nám",
+    "caption": "Bloky motorov · archív katalógu",
+    "companyTitle": "Údaje o spoločnosti",
+    "facts": {
+      "legalName": "Spoločnosť",
+      "address": "Sídlo",
+      "register": "Obchodný register",
+      "vatId": "IČ DPH",
+      "director": "Konateľ",
+      "email": "E-mail",
+      "phone": "Telefón"
+    },
+    "waysTitle": "Ako uvádzame motor v ponuke",
+    "ways": {
+      "photos": {
+        "title": "Naše vlastné fotografie",
+        "text": "Každá ponuka ukazuje naše fotografie toho, čo ponúkame. Vizualizácie používame len na úvodnej stránke a sú označené."
+      },
+      "sources": {
+        "title": "Hodnoty so zdrojom",
+        "text": "Každá hodnota je označená ako overená na kuse, údaj dodávateľa alebo údaj výrobcu."
+      },
+      "written": {
+        "title": "Potvrdené písomne",
+        "text": "Vhodnosť, obsah dodávky a dopravu potvrdzujeme písomne pred objednávkou."
+      }
+    }
+  },
+  "contact": {
+    "metaTitle": "Kontaktujte nás",
+    "metaDescription": "Požiadajte o cenovú ponuku, overenie vhodnosti, zabezpečenie motora alebo obchodný účet. Ak máte kód motora, uveďte ho.",
+    "h1": "Kontaktujte nás",
+    "lead": "Máte otázku, potrebujete ponuku alebo hľadáte konkrétny motor? Napíšte nám, čo potrebujete, a ak máte kód motora, uveďte ho.",
+    "pointsTitle": "Čo uviesť",
+    "points": {
+      "quotes": {
+        "h": "Pre cenovú ponuku",
+        "p": "Kód motora a krajinu doručenia."
+      },
+      "fitment": {
+        "h": "Pre overenie vhodnosti",
+        "p": "Značku, model a rok, alebo VIN."
+      },
+      "workshops": {
+        "h": "Pre obchodný účet",
+        "p": "Vašu firmu a čo pravidelne nakupujete."
+      }
+    },
+    "mail": "Radšej e-mailom? Napíšte na <link>{email}</link>.",
+    "formTitle": "Poslať požiadavku",
+    "formLine": "Vyplňte svoje údaje a odpovieme e-mailom.",
+    "name": "Vaše meno",
+    "email": "E-mailová adresa",
+    "phone": "Telefónne číslo",
+    "type": "Typ požiadavky",
+    "types": {
+      "quote": "Cenová ponuka",
+      "sourcing": "Zabezpečenie motora",
+      "fitment": "Overenie vhodnosti",
+      "trade": "Obchodný účet",
+      "delivery": "Doprava",
+      "condition": "Stav a hodnotenie",
+      "general": "Všeobecná otázka"
+    },
+    "code": "Kód motora alebo diel",
+    "vehicle": "Údaje o vozidle",
+    "vehicleHint": "Značka, model a rok, alebo VIN",
+    "message": "Vaša správa",
+    "messageHint": "Napíšte nám, čo hľadáte.",
+    "about": "K ponuke",
+    "detach": "Odstrániť",
+    "consent": "Súhlasím, aby EngineMarket uchoval tieto údaje na účel odpovede na moju požiadavku, ako je opísané v <link>zásadách ochrany súkromia</link>.",
+    "submit": "Odoslať požiadavku",
+    "sending": "Odosielam",
+    "sentLabel": "Prijaté",
+    "sentTitle": "Vašu požiadavku máme.",
+    "sentRef": "Vaše referenčné číslo:",
+    "sentLine": "Odpovieme e-mailom. Referenčné číslo majte poruke, ak nám budete písať znova.",
+    "another": "Poslať ďalšiu požiadavku",
+    "failed": "Vašu požiadavku sa nepodarilo odoslať. Nič z toho, čo ste napísali, sa nestratilo: skúste to znova alebo napíšte na {email}.",
+    "limited": "Z tohto pripojenia práve prišlo niekoľko požiadaviek. Počkajte, prosím, desať minút a skúste to znova.",
+    "refused": "Skontrolujte, prosím, formulár a odošlite ho znova.",
+    "factEmail": "E-mail",
+    "factPhone": "Telefón",
+    "factHours": "Otváracie hodiny",
+    "factAddress": "Adresa"
+  },
+  "kind": {
+    "complete_engine": "Kompletný motor",
+    "long_block": "Long block",
+    "short_block": "Short block",
+    "cylinder_head": "Hlava valcov",
+    "crankshaft": "Kľukový hriadeľ",
+    "components": "Diely",
+    "unknown": "Ponuka"
+  },
+  "errors": {
+    "count": "{count, plural, one {Jedno pole treba opraviť.} few {# polia treba opraviť.} other {# polí treba opraviť.}}",
+    "name": "Zadajte svoje meno.",
+    "email": "Zadajte e-mailovú adresu v tvare meno@example.com.",
+    "phone": "Zadajte telefónne číslo s aspoň šiestimi číslicami.",
+    "country": "Vyberte krajinu.",
+    "vin": "VIN má 17 písmen a číslic, bez I, O a Q.",
+    "vinOrVehicle": "Zadajte VIN alebo značku a model.",
+    "year": "Zadajte rok štyrmi číslicami.",
+    "engine": "Táto ponuka už nie je dostupná. Načítajte stránku znova.",
+    "message": "Napíšte pár slov o tom, čo potrebujete.",
+    "consent": "Potvrďte, prosím, súhlas, aby sme vašu požiadavku mohli uložiť a odpovedať na ňu.",
+    "company": "Zadajte názov firmy.",
+    "vatId": "IČ DPH sa začína kódom krajiny, napr. SK2020123456.",
+    "volume": "Vyberte objem.",
+    "businessType": "Vyberte typ podnikania.",
+    "customerType": "Vyberte, či nakupujete súkromne alebo ako firma.",
+    "destination": "Zadajte obec alebo PSČ.",
+    "engineCode": "Tento kód motora je príliš dlhý.",
+    "sourcingNeed": "Zadajte kód motora, VIN alebo vozidlo.",
+    "vehicle": "Tento opis je príliš dlhý.",
+    "trap": "Skúste to, prosím, znova.",
+    "kind": "Neznámy typ požiadavky.",
+    "street": "Zadajte ulicu a číslo.",
+    "postcode": "Zadajte PSČ.",
+    "town": "Zadajte obec.",
+    "terms": "Pre odoslanie objednávky, prosím, prijmite obchodné podmienky.",
+    "paymentMethod": "Vyberte spôsob platby."
+  },
+  "legal": {
+    "home": "Úvod",
+    "updated": "Aktualizované {date}",
+    "other": "Právne dokumenty",
+    "draft": "Tento dokument je návrh, ktorý čaká na právnu kontrolu. Pre objednávku sú záväzné podmienky potvrdené v jej písomnej ponuke."
+  },
+  "notFound": {
+    "eyebrow": "Chyba 404",
+    "h1": "Táto stránka v katalógu nie je.",
+    "line": "Ponuka mohla byť predaná alebo je adresa nesprávne napísaná. Hľadajte podľa kódu motora a nájdete, čo potrebujete.",
+    "searchLabel": "Hľadať podľa kódu motora",
+    "searchHint": "Hľadať podľa kódu motora, napr. B58B30B",
+    "search": "Hľadať",
+    "home": "Späť na úvodnú stránku"
+  },
+  "error": {
+    "label": "Chyba",
+    "h1": "Na našej strane sa niečo pokazilo.",
+    "line": "Skúste to o chvíľu znova. Ak sa to opakuje, napíšte na {email}.",
+    "button": "Skúsiť znova"
+  },
+  "finder": {
+    "label": "Hľadať podľa kódu motora alebo auta",
+    "placeholder": "Kód motora alebo auto, napr. 340i",
+    "clear": "Vymazať hľadanie",
+    "submit": "Hľadať",
+    "listLabel": "Zodpovedajúce motory",
+    "family": "rad {series}",
+    "all": "Zobraziť {count, plural, one {# výsledok} few {všetky # výsledky} other {všetkých # výsledkov}} pre „{q}“",
+    "none": "Žiadny motor nezodpovedá „{q}“. Hľadať v celej ponuke",
+    "source": "Požiadajte nás o zabezpečenie {q}",
+    "loading": "Hľadám v ponuke…",
+    "error": "Návrhy sú teraz nedostupné. Stlačte Enter a vyhľadajte.",
+    "count": "{count, plural, =0 {Žiadne zodpovedajúce motory} one {Jeden zodpovedajúci motor} few {# zodpovedajúce motory} other {# zodpovedajúcich motorov}}",
+    "carEngine": "vyrábané s motorom {family}",
+    "carCount": "{count, plural, one {# ponuka} few {# ponuky} other {# ponúk}}",
+    "carSource": "Požiadajte nás o zabezpečenie",
+    "countCars": "Zodpovedá: {cars, plural, one {jedno auto} few {# autá} other {# áut}} a {count, plural, =0 {žiadna ponuka} one {jedna ponuka} few {# ponuky} other {# ponúk}}"
+  },
+  "form": {
+    "about": "K ponuke",
+    "customerType": "Nakupujem ako",
+    "private": "Súkromný zákazník",
+    "business": "Firma",
+    "name": "Vaše meno",
+    "email": "E-mailová adresa",
+    "phone": "Telefónne číslo",
+    "optional": "nepovinné",
+    "country": "Krajina",
+    "choose": "Vyberte…",
+    "company": "Firma",
+    "vin": "VIN",
+    "vinHint": "17 znakov, nájdete ho v technickom preukaze. Umožní nám potvrdiť vhodnosť.",
+    "vinOrCar": "17 znakov, nájdete ho v technickom preukaze. Nemáte VIN poruke? Uveďte namiesto neho značku a model.",
+    "vehicle": "Vozidlo",
+    "vehicleHint": "Značka, model a rok, napr. BMW 540i G30 2019",
+    "make": "Značka",
+    "model": "Model",
+    "year": "Rok",
+    "currentCode": "Kód motora, ktorý je teraz namontovaný",
+    "engineCodeHint": "Ako je vyrazený na bloku, ak ho máte",
+    "engineCodeOrPart": "Kód motora alebo diel",
+    "message": "Správa",
+    "partType": "Čo potrebujete",
+    "partTypes": {
+      "unsure": "Ešte neviem",
+      "complete_engine": "Kompletný motor",
+      "long_block": "Long block",
+      "short_block": "Short block",
+      "cylinder_head": "Hlava valcov",
+      "crankshaft": "Kľukový hriadeľ",
+      "components": "Iné diely"
+    },
+    "vatId": "IČ DPH (EÚ)",
+    "vatIdHint": "S kódom krajiny, napr. SK2020123456",
+    "businessType": "Podnikanie",
+    "businessTypes": {
+      "workshop": "Autoservis",
+      "dealer": "Predajca áut",
+      "reseller": "Predajca dielov",
+      "fleet": "Prevádzkovateľ vozového parku",
+      "other": "Iné"
+    },
+    "volume": "Motory a veľké diely mesačne",
+    "volumeOption": "{range}",
+    "tradeMessage": "Na čom pracujete a čo pravidelne nakupujete",
+    "tradeNote": "Žiadosti posudzuje človek. Obchodné podmienky, ceny a prístup k účtu vám potvrdíme písomne; nič sa neudeľuje automaticky.",
+    "deliveryCountry": "Krajina doručenia",
+    "destination": "PSČ a obec",
+    "destinationHint": "Stačí toľko, aby dopravca vedel naceniť trasu",
+    "tailLift": "Viete vyložiť paletu bez hydraulického čela?",
+    "tailLiftOptions": {
+      "unsure": "Neviem",
+      "yes": "Áno, vysokozdvižný vozík alebo rampa",
+      "no": "Nie, hydraulické čelo je potrebné"
+    },
+    "deliveryMessage": "Údaje o motore alebo objednávke",
+    "deliveryMessageHint": "Kód motora, ponuka alebo referencia objednávky",
+    "fitNote": "Vhodnosť overujeme ručne podľa katalógu dielov výrobcu a odpovedáme písomne. Nič tu nie je automatický výsledok kompatibility.",
+    "consent": "Súhlasím, aby EngineMarket uchoval tieto údaje na účel odpovede na moju požiadavku, ako je opísané v <link>zásadách ochrany súkromia</link>.",
+    "submit": {
+      "quote": "Požiadať o ponuku",
+      "compatibility": "Overiť kompatibilitu",
+      "sourcing": "Odoslať požiadavku na zabezpečenie",
+      "trade": "Požiadať o obchodný účet",
+      "delivery": "Požiadať o cenu dopravy"
+    },
+    "sending": "Odosielam",
+    "failed": "Vašu požiadavku sa nepodarilo odoslať. Nič z toho, čo ste napísali, sa nestratilo: skúste to znova alebo napíšte na {email}.",
+    "limited": "Z tohto pripojenia práve prišlo niekoľko požiadaviek. Počkajte, prosím, desať minút a skúste to znova.",
+    "refused": "Skontrolujte, prosím, formulár a odošlite ho znova.",
+    "sentLabel": "Prijaté",
+    "sentTitle": {
+      "quote": "Vašu žiadosť o ponuku máme.",
+      "compatibility": "Vašu žiadosť o overenie kompatibility máme.",
+      "sourcing": "Vašu požiadavku na zabezpečenie máme.",
+      "trade": "Vašu žiadosť o obchodný účet máme.",
+      "delivery": "Vašu požiadavku na dopravu máme."
+    },
+    "refLine": "Vaše referenčné číslo:",
+    "sentLine": "Odpovie vám člen nášho tímu e-mailom. Referenčné číslo majte poruke, ak nám budete písať znova."
+  },
+  "specs": {
+    "fuelLabel": "Palivo",
+    "fuel": {
+      "petrol": "Benzín",
+      "diesel": "Nafta",
+      "hybrid": "Hybrid",
+      "electric": "Elektrina"
+    },
+    "displacement": "Zdvihový objem",
+    "power": "Výkon",
+    "mileage": "Najazdené",
+    "condition": "Stav",
+    "conditions": {
+      "new": "Nový",
+      "used": "Použitý",
+      "remanufactured": "Repasovaný"
+    },
+    "tested": "Testované",
+    "tests": {
+      "tested": "Testované",
+      "untested": "Netestované"
+    },
+    "grade": "Stupeň",
+    "included": "Súčasťou dodávky"
+  },
+  "cart": {
+    "title": "Košík",
+    "add": "Pridať do košíka",
+    "inCart": "V košíku · k objednávke",
+    "empty": "Váš košík je prázdny.",
+    "emptyLine": "Motory, ktoré sa dajú objednať priamo, majú tlačidlo Pridať do košíka. Na všetko ostatné vám pripravíme ponuku ručne.",
+    "browse": "Prezrieť ponuku",
+    "lines": "Motory vo vašom košíku",
+    "remove": "Odstrániť",
+    "removeLabel": "Odstrániť {code} z košíka",
+    "unique": "Každá ponuka je jeden fyzický kus. Rezervovaný pre vás je až po odoslaní objednávky.",
+    "summary": "Súhrn",
+    "items": "{count, plural, one {# motor} few {# motory} other {# motorov}}",
+    "vatIncluded": "Vrátane DPH",
+    "delivery": "Doprava",
+    "deliveryLater": "Podľa vašej adresy pri objednávke",
+    "confirmFirst": "Vhodnosť pre vaše vozidlo a cenu dopravy potvrdíme skôr, než sa čokoľvek účtuje.",
+    "checkout": "Pokračovať k objednávke",
+    "continue": "Pokračovať v prezeraní",
+    "nothingOrderable": "Nič z toho sa teraz nedá objednať. Odstráňte tieto položky alebo požiadajte o cenovú ponuku.",
+    "reasons": {
+      "ordering_off": "Priame objednávanie je pozastavené. Požiadajte o cenovú ponuku.",
+      "no_payment": "Platba teraz nie je k dispozícii. Požiadajte o cenovú ponuku.",
+      "not_available": "Už nie je dostupný: bol rezervovaný alebo predaný.",
+      "no_price": "Cena sa potvrdzuje. Požiadajte o cenovú ponuku.",
+      "not_public": "Už nie je v ponuke."
+    },
+    "errors": {
+      "full": "Do košíka sa zmestí najviac desať motorov.",
+      "not_available": "Tento motor sa už nedá objednať: bol rezervovaný alebo predaný.",
+      "no_price": "Cena tohto motora sa potvrdzuje. Požiadajte o cenovú ponuku.",
+      "ordering_off": "Priame objednávanie je pozastavené. Požiadajte o cenovú ponuku.",
+      "no_payment": "Platba teraz nie je k dispozícii. Požiadajte o cenovú ponuku."
+    }
+  },
+  "checkout": {
+    "title": "Odoslať objednávku",
+    "sandbox": "Testovací režim: platby idú cez testovacie prostredie. Žiadna karta sa nezaťaží a žiadne peniaze sa nepresunú.",
+    "buyer": "Kupujúci",
+    "phoneHint": "Pre dopravcu a pre prípad, že sa potrebujeme opýtať na vhodnosť",
+    "address": "Adresa doručenia",
+    "shipName": "Príjemca",
+    "shipNameHint": "Ak to nie ste vy, napr. servis, ktorý motor preberá",
+    "street": "Ulica a číslo",
+    "postcode": "PSČ",
+    "town": "Obec",
+    "vehicleH": "Vaše vozidlo",
+    "vehicleLine": "Vhodnosť overujeme pred odoslaním. VIN nám umožní potvrdiť ju presne.",
+    "notes": "Poznámky pre nás",
+    "payment": "Platba",
+    "payWith": "Zaplatiť",
+    "methods": {
+      "card": "Kartou",
+      "bank_transfer": "Bankovým prevodom"
+    },
+    "methodNote": {
+      "card": "Platíte na zabezpečenej stránke poskytovateľa platieb. Údaje o vašej karte sa k EngineMarket nedostanú.",
+      "bank_transfer": "Dostanete naše bankové údaje a referenciu, ktorú treba uviesť. Motor odošleme, keď prevod príde."
+    },
+    "terms": "Prijímam <terms>obchodné podmienky</terms> a prečítal som si <privacy>zásady ochrany súkromia</privacy>.",
+    "gone": "Jeden z týchto motorov si pred chvíľou objednal niekto iný. Nič nebolo účtované.",
+    "backToCart": "Späť do košíka",
+    "failed": "Vašu objednávku sa nepodarilo odoslať. Nič nebolo účtované a vaše údaje tu zostali: skúste to znova.",
+    "placeWait": "Odoslať objednávku",
+    "placePay": "Odoslať objednávku a zaplatiť",
+    "placing": "Odosielam vašu objednávku",
+    "afterWait": "Teraz sa nič neúčtuje. Motor je pre vás rezervovaný {hours} hodín, kým objednávku potvrdíme; potom zaplatíte zo stránky objednávky.",
+    "afterPay": "Motor je pre vás rezervovaný a prejdete rovno k platbe.",
+    "summary": "Súhrn objednávky",
+    "vatIncl": "Vrátane DPH",
+    "delivery": "Doprava",
+    "deliveryConfirm": "Potvrdíme pred platbou",
+    "deliveryChoose": "Vyberte krajinu",
+    "deliveryShort": "doprava",
+    "total": "Spolu",
+    "waitFit": "Vhodnosť pre vaše vozidlo potvrdíme pred platbou.",
+    "waitDelivery": "Dopravu do tejto krajiny naceňujeme ručne a potvrdíme ju pred platbou.",
+    "waitVat": "Pri firme mimo Slovenska s IČ DPH potvrdíme pred platbou, ako sa uplatní DPH.",
+    "someGone": "{count, plural, one {Jeden motor vo vašom košíku} few {# motory vo vašom košíku} other {# motorov vo vašom košíku}} sa už nedá objednať a {count, plural, one {nie je zahrnutý} few {nie sú zahrnuté} other {nie je zahrnutých}}.",
+    "changed": "Počas objednávania sa zmenila cena alebo dostupnosť, preto nič nebolo objednané ani účtované.",
+    "changedReload": "Zobraziť aktuálnu sumu"
+  },
+  "order": {
+    "locked": {
+      "eyebrow": "Vaša objednávka",
+      "h1": "Otvorte túto stránku z odkazu vo vašom e-maile.",
+      "line": "Stránka objednávky sa otvára len z odkazu, ktorý sme poslali s objednávkou. Nájdite e-mail s referenciou objednávky a kliknite na odkaz znova; tento prehliadač si ho potom zapamätá na 30 dní.",
+      "contact": "Neviem nájsť e-mail"
+    },
+    "eyebrow": "Vaša objednávka",
+    "placedOn": "Odoslaná {date}",
+    "progress": "Priebeh objednávky",
+    "status": {
+      "pending_confirmation": "Potvrdzuje sa",
+      "awaiting_payment": "Čaká na platbu",
+      "paid": "Zaplatená",
+      "shipped": "Odoslaná",
+      "delivered": "Doručená",
+      "cancelled": "Zrušená",
+      "expired": "Vypršala",
+      "refunded": "Vrátená platba"
+    },
+    "steps": {
+      "pending_confirmation": "Objednávka odoslaná",
+      "awaiting_payment": "Potvrdená",
+      "paid": "Zaplatená",
+      "shipped": "Odoslaná",
+      "delivered": "Doručená"
+    },
+    "flash": {
+      "paid": "Ďakujeme. Vašu platbu sme prijali.",
+      "paidPending": "Ďakujeme. Čakáme, kým poskytovateľ platieb platbu potvrdí; táto stránka sa potom aktualizuje.",
+      "failed": "Platba neprešla. Nič nebolo účtované; môžete to skúsiť znova.",
+      "payCancelled": "Platba bola zrušená. Vaša objednávka je stále rezervovaná; zaplatiť môžete nižšie.",
+      "cancelled": "Vaša objednávka bola zrušená. Nič nebolo účtované.",
+      "error": "To sa nepodarilo. Skúste to, prosím, znova alebo odpovedzte na e-mail k objednávke."
+    },
+    "next": {
+      "pending": "Vašu objednávku potvrdzujeme",
+      "payCard": "Pripravená na platbu",
+      "payTransfer": "Zaplaťte, prosím, bankovým prevodom",
+      "paid": "Zaplatené: objednávku pripravujeme na odoslanie.",
+      "shipped": "Na ceste",
+      "delivered": "Doručená"
+    },
+    "reasons": {
+      "fitment": "Overujeme, či motor pasuje do vášho vozidla.",
+      "delivery": "Naceňujeme dopravu na vašu adresu.",
+      "vat": "Potvrdzujeme, ako sa pre vašu firmu uplatní DPH."
+    },
+    "heldUntil": "Motor je pre vás rezervovaný do {date}.",
+    "payNow": "Zaplatiť {amount} kartou",
+    "cardNote": "Platíte na zabezpečenej stránke poskytovateľa platieb. Údaje o vašej karte sa k EngineMarket nedostanú.",
+    "bank": {
+      "holder": "Majiteľ účtu",
+      "iban": "IBAN",
+      "bic": "BIC",
+      "name": "Banka",
+      "amount": "Suma",
+      "reference": "Referencia platby"
+    },
+    "carrier": "Dopravca",
+    "tracking": "Sledovanie zásielky",
+    "closed": {
+      "cancelled": "Táto objednávka bola zrušená.",
+      "expired": "Rezervácia tejto objednávky vypršala pred zaplatením.",
+      "refunded": "Platba za túto objednávku bola vrátená."
+    },
+    "deliverTo": "Adresa doručenia",
+    "contact": "Kontakt",
+    "cancel": {
+      "open": "Zrušiť túto objednávku",
+      "line": "Motor sa okamžite uvoľní a nič sa neúčtuje.",
+      "confirm": "Áno, zrušiť objednávku"
+    },
+    "summary": "Súhrn",
+    "vatIncl": "Vrátane DPH",
+    "delivery": "Doprava",
+    "total": "Spolu",
+    "toConfirm": "Bude potvrdené",
+    "keepLink": "Táto stránka je súkromná, len pre vás. Odkaz z e-mailu si ponechajte, aby ste sa na ňu mohli vrátiť.",
+    "review": {
+      "h": "Ohodnoťte svoju objednávku",
+      "lead": "Ako to dopadlo: motor, doručenie, komunikácia s nami? Vaša recenzia sa po krátkej kontrole zobrazí na našej stránke s recenziami, s menom uvedeným nižšie a vašou krajinou.",
+      "rating": "Vaše hodnotenie",
+      "ratingN": "{n, plural, one {# hviezdička} few {# hviezdičky} other {# hviezdičiek}}",
+      "body": "Vaša recenzia",
+      "bodyHint": "Aspoň 10 znakov. Neuvádzajte, prosím, telefónne čísla, adresy ani iné osobné údaje.",
+      "name": "Meno, ktoré sa zobrazí",
+      "nameHint": "Navrhujeme krstné meno a iniciálu. Môžete to zmeniť.",
+      "consent": "EngineMarket môže túto recenziu zverejniť na svojej stránke s menom uvedeným vyššie a mojou krajinou.",
+      "submit": "Odoslať recenziu",
+      "yours": "Vaša recenzia",
+      "flash": {
+        "sent": "Ďakujeme za vašu recenziu.",
+        "invalid": "Vyberte, prosím, hodnotenie, napíšte aspoň 10 znakov, zadajte meno a zaškrtnite políčko.",
+        "exists": "Túto objednávku ste už hodnotili.",
+        "not_delivered": "Objednávku môžete hodnotiť po jej doručení.",
+        "withdrawn": "Vaša recenzia bola stiahnutá.",
+        "not_found": "Nebola tu žiadna recenzia na stiahnutie.",
+        "state": "To sa nepodarilo. Načítajte, prosím, stránku znova."
+      },
+      "status": {
+        "pending": "Čaká na našu kontrolu: každú recenziu čítame predtým, než sa zobrazí na stránke s recenziami.",
+        "published": "Zverejnená na našej stránke s recenziami.",
+        "rejected": "Nezverejnená, pretože {reason}. Ak si myslíte, že je to chyba, odpovedzte na e-mail k objednávke.",
+        "withdrawn": "Túto recenziu ste stiahli. Už sa nezobrazuje."
+      },
+      "reasons": {
+        "personal_data": "obsahuje osobné údaje",
+        "offensive": "obsahuje urážlivé výrazy",
+        "unrelated": "netýka sa tejto objednávky",
+        "customer_request": "požiadali ste nás o jej odstránenie"
+      },
+      "seeAll": "Zobraziť všetky recenzie",
+      "withdraw": "Stiahnuť moju recenziu",
+      "withdrawLine": "Vaša recenzia sa už na stránke nebude zobrazovať.",
+      "withdrawConfirm": "Áno, stiahnuť ju"
+    }
+  },
+  "reviews": {
+    "metaTitle": "Recenzie od kupujúcich",
+    "metaDescription": "Recenzie, ktoré kupujúci EngineMarket napísali po doručení motora: jedna na objednávku, zverejnené dobré aj zlé.",
+    "title": "Recenzie od kupujúcich",
+    "lead": "Každú recenziu tu napísal kupujúci, ktorému sme objednávku doručili, zo súkromného odkazu v e-maile k objednávke.",
+    "stars": "Hodnotenie {rating} z 5",
+    "average": "{average} z 5",
+    "basedOn": "{count, plural, one {z # recenzie} few {z # recenzií} other {z # recenzií}}",
+    "verified": "Doručená objednávka",
+    "deliveredOn": "doručené {date}",
+    "listLabel": "Recenzie, od najnovšej",
+    "empty": {
+      "h": "Zatiaľ žiadne recenzie",
+      "p": "Recenzie sa tu objavia, keď kupujúci dostanú svoje motory a napíšu o tom. Recenzie sami nepíšeme ani ich nepreberáme z iných stránok."
+    },
+    "homeTitle": "Od kupujúcich, po doručení",
+    "homeAll": "Prečítať všetky recenzie",
+    "policy": {
+      "h": "Ako fungujú recenzie",
+      "items": [
+        "Recenziu môže napísať len kupujúci, ktorému bola objednávka doručená, zo súkromného odkazu v e-maile k objednávke. Jedna recenzia na objednávku.",
+        "Každú recenziu čítame predtým, než sa zobrazí, a zverejníme ju, či je dobrá, alebo zlá.",
+        "Nezverejníme recenziu, ktorá obsahuje osobné údaje, je urážlivá alebo sa netýka objednávky, a kupujúcemu povieme prečo.",
+        "Za recenzie neplatíme, nič za ne neponúkame a neupravujeme, čo kupujúci napíšu.",
+        "Kupujúci môžu svoju recenziu kedykoľvek stiahnuť."
+      ]
+    }
+  },
+  "shortlist": {
+    "save": "Uložiť {label}",
+    "unsave": "Odstrániť {label} z uložených",
+    "saveShort": "Uložiť",
+    "savedShort": "Uložené",
+    "compare": "Pridať {label} do porovnania",
+    "uncompare": "Odstrániť {label} z porovnania",
+    "compareShort": "Porovnať",
+    "comparingShort": "V porovnaní",
+    "compareFullShort": "Porovnanie je plné",
+    "compareFull": "Do porovnania sa zmestí {max} ponúk. Najprv jednu odstráňte.",
+    "trayLabel": "Porovnanie",
+    "trayCount": "Porovnať {count} z {max}",
+    "clear": "Vymazať",
+    "compareNow": "Porovnať",
+    "addOneMore": "Pridajte ešte jednu",
+    "recentTitle": "Naposledy zobrazené",
+    "savedTitle": "Uložené motory",
+    "savedAll": "Všetky uložené motory",
+    "savedCount": "{count, plural, one {# uložená ponuka} few {# uložené ponuky} other {# uložených ponúk}}",
+    "clearSaved": "Odstrániť všetky",
+    "loading": "Načítavam vaše uložené motory",
+    "error": "Vaše uložené motory sa nepodarilo načítať. Skúste to o chvíľu znova.",
+    "savedLink": "{count, plural, =0 {Uložené motory} one {Uložené motory, # ponuka} few {Uložené motory, # ponuky} other {Uložené motory, # ponúk}}",
+    "savedMeta": "Uložené motory",
+    "savedLead": "Uložené v tomto prehliadači, na tomto zariadení. Bez účtu, u nás sa nič neukladá.",
+    "savedEmptyTitle": "Zatiaľ nič uložené.",
+    "savedEmptyLine": "Záložkou pri ktorejkoľvek ponuke si ju tu ponechajte, kým porovnávate možnosti alebo čakáte na ponuku.",
+    "savedBrowse": "Prezrieť ponuku",
+    "compareMeta": "Porovnať motory",
+    "compareH1": "Porovnanie",
+    "compareLead": "Vedľa seba, so zdrojom každej hodnoty. Rozdiely sú vyznačené.",
+    "compareEmptyTitle": "Vyberte dve alebo tri ponuky na porovnanie.",
+    "compareEmptyLine": "Použite tlačidlo porovnania pri ktorejkoľvek ponuke.",
+    "unit": "Tento kus",
+    "family": "Rad motora, zverejnené údaje",
+    "familyNote": "Zverejnené údaje pre typ motora, nie merania týchto kusov.",
+    "remove": "Odstrániť",
+    "quote": "Požiadať o ponuku",
+    "openListing": "Otvoriť ponuku",
+    "differs": "líši sa",
+    "notStated": "Neuvedené",
+    "photo": "Fotografia"
+  },
+  "common": {
+    "next": "Súvisiace",
+    "links": {
+      "sourcing": {
+        "title": "Zabezpečenie motora",
+        "text": "Nie je v ponuke? Povedzte nám kód alebo auto.",
+        "cta": "Požiadať o zabezpečenie"
+      },
+      "trade": {
+        "title": "Obchodné účty",
+        "text": "Dodávky pre servisy a predajcov.",
+        "cta": "Opýtať sa na obchodný účet"
+      },
+      "delivery": {
+        "title": "Doprava po celej Európe",
+        "text": "Naceňujeme pre každú objednávku s dopravcom.",
+        "cta": "Opýtať sa na dopravu"
+      },
+      "standards": {
+        "title": "Hodnotenie stavu a kontrola",
+        "text": "Ako sa opisuje stav a na čo sa opýtať pred objednávkou.",
+        "cta": "Prečítať sprievodcu"
+      },
+      "inventory": {
+        "title": "Ponuka motorov",
+        "text": "Hľadajte podľa kódu motora alebo podľa auta.",
+        "cta": "Prezrieť ponuku"
+      }
+    },
+    "englishOnlyLegal": "Tento dokument je k dispozícii len v angličtine. Nebol preložený, pretože právny text má prekladať osoba, ktorá je na to kvalifikovaná.",
+    "englishOnlyReference": "Referenčné informácie nižšie sú len v angličtine."
+  }
+}

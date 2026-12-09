@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { z } from "zod";
 import { fieldErrors, type FieldErrors } from "@/lib/validation";
 import { track } from "@/components/analytics";
@@ -22,6 +22,7 @@ export function useApiForm<S extends z.ZodTypeAny, R = unknown>(opts: {
   const busy = useRef(false);
   const started = useRef(0);
   const te = useTranslations("errors");
+  const locale = useLocale();
 
   useEffect(() => {
     started.current = Date.now();
@@ -51,7 +52,7 @@ export function useApiForm<S extends z.ZodTypeAny, R = unknown>(opts: {
       e?.preventDefault();
       const formEl = e?.currentTarget ?? null;
       if (busy.current) return;
-      const payload = { ...values, startedAt: String(started.current) };
+      const payload = { ...values, startedAt: String(started.current), locale };
       const parsed = opts.schema.safeParse(payload);
       if (!parsed.success) {
         const errs = fieldErrors(parsed.error);
@@ -98,7 +99,7 @@ export function useApiForm<S extends z.ZodTypeAny, R = unknown>(opts: {
         busy.current = false;
       }
     },
-    [opts, values],
+    [opts, values, locale],
   );
 
   const errorCount = Object.keys(errors).length;

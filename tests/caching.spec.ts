@@ -38,7 +38,7 @@ test.describe("Cached reads", () => {
   });
 
   test("a repeat view of the home page, the catalogue, an engine and the static pages reads nothing from the database", async ({ request }) => {
-    for (const path of ["/", "/engines", "/engines?brand=bmw&sort=code", "/engines?view=list", B58.path, "/reviews", "/about", "/standards", "/delivery", "/sitemap.xml"]) {
+    for (const path of ["/", "/engines", "/engines?brand=bmw&sort=code", "/engines?view=list", B58.path, "/reviews", "/about", "/standards", "/delivery", "/sitemaps/en.xml"]) {
       await request.get(path);
       // Entries are renewed after a minute, in the background of whichever view notices; a view that happens to
       // do that costs a few statements once. A page that is kept settles at zero; one that is not never does.
@@ -74,7 +74,7 @@ test.describe("Cached reads", () => {
     // Warm every cached read that knows this listing.
     expect((await request.get(path)).status()).toBe(200);
     expect(await inCatalogue()).toBe(true);
-    expect(await (await request.get("/sitemap.xml")).text()).toContain(path);
+    expect(await (await request.get("/sitemaps/en.xml")).text()).toContain(path);
 
     await adminLogin(page);
     await page.goto(`/admin/inventory/${id}`);
@@ -83,7 +83,7 @@ test.describe("Cached reads", () => {
 
     expect((await request.get(path)).status()).toBe(404);
     expect(await inCatalogue()).toBe(false);
-    expect(await (await request.get("/sitemap.xml")).text()).not.toContain(path);
+    expect(await (await request.get("/sitemaps/en.xml")).text()).not.toContain(path);
 
     await page.getByRole("button", { name: "Publish", exact: true }).click();
     await expect(page.getByRole("button", { name: "Unpublish" })).toBeVisible();

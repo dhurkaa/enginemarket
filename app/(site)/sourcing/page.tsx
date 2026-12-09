@@ -1,3 +1,4 @@
+import { pageAlternates } from "@/lib/seo/alternates";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { NextLinks, Steps } from "@/components/site-sections";
@@ -7,7 +8,7 @@ import { SourcingRequest } from "@/components/sourcing-request";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("sourcing");
-  return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/sourcing" } };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: await pageAlternates("/sourcing") };
 }
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

@@ -1,3 +1,4 @@
+import { linker } from "@/i18n/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -16,12 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CheckoutPage() {
+  const lp = await linker();
   const t = await getTranslations("checkout");
   const ids = await readCartIds();
-  if (!ids.length) redirect("/cart");
+  if (!ids.length) redirect(lp("/cart"));
   const s = await getSettings();
   const q = await quote(ids, "", "private", "");
-  if (!q.lines.length || !s.ordering.enabled) redirect("/cart");
+  if (!q.lines.length || !s.ordering.enabled) redirect(lp("/cart"));
 
   return (
     <main>

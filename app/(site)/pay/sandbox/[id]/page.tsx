@@ -1,3 +1,4 @@
+import { pageLocale } from "@/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Test payment", robots: { index: false, follow: false } };
 
 export default async function SandboxPay({ params }: { params: Promise<{ id: string }> }) {
+  const locale = await pageLocale();
   if (!isSandbox()) notFound();
   const { id } = await params;
   if (!/^sbx_[0-9a-f]+$/.test(id)) notFound();
@@ -27,7 +29,7 @@ export default async function SandboxPay({ params }: { params: Promise<{ id: str
             TEST PAYMENT — sandbox mode. No card is charged and no money moves.
           </p>
           <div className="form-card__head">
-            <h1>Pay {formatCents(p.amount_cents)}</h1>
+            <h1>Pay {formatCents(p.amount_cents, locale)}</h1>
             <p>Order {p.ref}</p>
           </div>
           {p.status !== "pending" ? (
@@ -36,7 +38,7 @@ export default async function SandboxPay({ params }: { params: Promise<{ id: str
             <form action="/api/payments/sandbox" method="post" className="sandbox__actions">
               <input type="hidden" name="ref" value={id} />
               <button className="btn btn--red btn--block" type="submit" name="outcome" value="succeeded">
-                Pay {formatCents(p.amount_cents)} (test)
+                Pay {formatCents(p.amount_cents, locale)} (test)
               </button>
               <button className="btn btn--outline btn--block" type="submit" name="outcome" value="failed">
                 Decline the card (test)

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { site } from "@/config/site";
+import { defaultLocale, locales } from "@/i18n/config";
 
 // In the browser zod would test whether it may compile schemas with `new Function`. The page's Content
 // Security Policy forbids that; the test is caught, but the browser still reports a violation. Tell zod
@@ -35,7 +36,11 @@ const engineId = z.string().regex(/^em-\d{4,}$/, "engine");
 const consent = z.union([z.literal(true), z.literal("true"), z.literal("on")], { message: "consent" }).transform(() => true as const);
 const message = text(4000, "message").optional().default("");
 
+/** The language of the page a form was sent from: mails about it are written in that language. */
+const locale = z.enum(locales).optional().default(defaultLocale);
+
 const guard = {
+  locale,
   website: z.string().max(0, "trap").optional().default(""),
   startedAt: z.coerce.number().int().nonnegative().optional().default(0),
 };
@@ -238,6 +243,7 @@ export const checkoutSchema = z
     // The items total the buyer was shown, in cents. If prices change before the order is placed, the order is
     // refused and the buyer sees the new total instead of being charged something they did not see.
     expectedItemsCents: z.coerce.number().int().nonnegative().optional(),
+    locale,
   })
   .refine((v) => v.customerType === "private" || v.company.length >= 2, { message: "company", path: ["company"] });
 export type CheckoutForm = z.output<typeof checkoutSchema>;

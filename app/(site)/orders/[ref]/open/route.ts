@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrderForCustomer, orderPagePath } from "@/lib/orders/service";
-import { orderCookie } from "@/lib/orders/access";
+import { setOrderCookies } from "@/lib/orders/access";
+import { LOCALE_HEADER, localePath, toLocale } from "@/i18n/config";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +23,10 @@ export async function GET(req: Request, ctx: RouteContext<"/orders/[ref]/open">)
     if (v) rest.set(k, v.slice(0, 40));
   }
   // A relative Location: correct behind any proxy, whatever host name this server knows itself by.
-  const location = `${orderPagePath(ref)}${rest.size ? `?${rest}` : ""}`;
+  // In the language of the link that was followed (proxy.ts read it from the address).
+  const locale = toLocale(req.headers.get(LOCALE_HEADER));
+  const location = `${localePath(locale, orderPagePath(ref))}${rest.size ? `?${rest}` : ""}`;
   const res = new NextResponse(null, { status: 303, headers: { location } });
-  if (await getOrderForCustomer(ref, token)) res.cookies.set(orderCookie(ref, token));
+  if (await getOrderForCustomer(ref, token)) setOrderCookies(res, ref, token);
   return res;
 }

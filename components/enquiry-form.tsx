@@ -1,5 +1,6 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useTranslations } from "next-intl";
 import { contactSchema, FORM_TOPICS, type ContactTopic } from "@/lib/validation";
 import { Checkbox, Field, SubmitButton, Trap, useApiForm } from "@/components/form-kit";
@@ -20,6 +21,7 @@ export function EnquiryForm({
   defaults: { engineCode: string; vehicle: string };
   email: string;
 }) {
+  const lp = useLinker();
   const t = useTranslations("contact");
   const form = useApiForm<typeof contactSchema, Result>({
     schema: contactSchema,
@@ -49,7 +51,7 @@ export function EnquiryForm({
         </p>
         <p className="muted">{t("sentLine")}</p>
         <p>
-          <a className="btn btn--outline btn--sm" href="/contact">
+          <a className="btn btn--outline btn--sm" href={lp("/contact")}>
             {t("another")}
           </a>
         </p>
@@ -87,7 +89,7 @@ export function EnquiryForm({
       {askPart && <Field form={form} idPrefix="enq" name="vehicle" label={t("vehicle")} placeholder={t("vehicleHint")} autoComplete="off" half={!attached} />}
       <Field form={form} idPrefix="enq" as="textarea" name="message" label={t("message")} placeholder={t("messageHint")} required />
       <Checkbox form={form} name="consent" idPrefix="enq">
-        {t.rich("consent", { link: (c) => <a href="/legal/privacy">{c}</a> })}
+        {t.rich("consent", { link: (c) => <a href={lp("/legal/privacy")}>{c}</a> })}
       </Checkbox>
       <Trap form={form} idPrefix="enq" />
 

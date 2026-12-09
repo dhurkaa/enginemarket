@@ -712,7 +712,9 @@ test.describe("Phone, 375 px", () => {
 
 test.describe("Search engines", () => {
   test("the sitemap lists the pages and listings, not the old addresses", async ({ request }) => {
-    const xml = await (await request.get("/sitemap.xml")).text();
+    // The index points to one sitemap per language; the English one lists the plain addresses.
+    expect(await (await request.get("/sitemap.xml")).text()).toContain("/sitemaps/en.xml</loc>");
+    const xml = await (await request.get("/sitemaps/en.xml")).text();
     for (const p of ["/engines", "/sourcing", "/workshops", "/standards", "/delivery", "/about", "/contact", B58.path]) {
       expect(xml, p).toContain(`${p}</loc>`);
     }

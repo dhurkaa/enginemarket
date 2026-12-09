@@ -2,6 +2,7 @@ import "server-only";
 import { invalidate } from "@/lib/cache";
 import { createHash, randomBytes } from "node:crypto";
 import { site } from "@/config/site";
+import { defaultLocale, localePath, toLocale } from "@/i18n/config";
 import { audit, getDb, type Queryable } from "@/lib/db";
 import { getEngineForAdmin } from "@/lib/inventory/repo";
 import { verifiedPrice } from "@/lib/inventory/rules";
@@ -68,8 +69,8 @@ const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 /** The order page. Whoever opens it needs the order's cookie (lib/orders/access.ts). */
 export const orderPagePath = (ref: string) => `/orders/${ref}`;
 /** The link sent by e-mail: the only place the secret appears in an address. Opening it swaps it for the cookie. */
-export const orderPath = (ref: string, token: string) => `${orderPagePath(ref)}?t=${encodeURIComponent(token)}`;
-export const orderUrl = (ref: string, token: string) => `${site.url}${orderPath(ref, token)}`;
+export const orderPath = (ref: string, token: string, locale: string = defaultLocale) => `${localePath(toLocale(locale), orderPagePath(ref))}?t=${encodeURIComponent(token)}`;
+export const orderUrl = (ref: string, token: string, locale: string = defaultLocale) => `${site.url}${orderPath(ref, token, locale)}`;
 
 export interface BankSnapshot {
   holder: string;
@@ -121,6 +122,8 @@ export interface OrderRow {
   token_hash: string;
   /** When the buyer's personal data was removed on request (lib/privacy.ts). The order has no link and gets no mail. */
   erased_at: string | null;
+  /** The language the buyer ordered in: their mails are written in it and their links lead to it. */
+  locale: string;
   created_at: string;
   updated_at: string;
 }
@@ -219,7 +222,7 @@ export async function getOrderForCustomer(ref: string, token: string): Promise<F
   return load(await getDb(), "ref = $1 and token_hash = $2", [ref, sha(token)]);
 }
 
-export const customerLink = (o: Pick<OrderRow, "ref" | "token_enc">) => orderUrl(o.ref, unseal(o.token_enc));
+export const customerLink = (o: Pick<OrderRow, "ref" | "token_enc" | "locale">) => orderUrl(o.ref, unseal(o.token_enc), o.locale);
 
 const bankOf = (o: Pick<OrderRow, "bank_snapshot">, s: Settings): BankSnapshot | null => (o.bank_snapshot?.iban ? o.bank_snapshot : s.bank.iban ? s.bank : null);
 
@@ -415,6 +418,8 @@ export interface CheckoutInput {
   notes: string;
   paymentMethod: PaymentMethod;
   expectedItemsCents?: number;
+  /** The language of the checkout page; English when a caller does not say. */
+  locale?: string;
 }
 
 export async function quote(engineIds: string[], country: string, customerType: "private" | "business", vatId: string) {
@@ -560,6 +565,7 @@ async function placeOrderImpl(
         );
       }
       await event(tx, id, "customer", "placed", null, status, { reasons: q.reasons, method: input.paymentMethod });
+      await tx.query("update orders set locale = $2 where id = $1", [id, toLocale(input.locale)]);
       await queueMails(tx, "placed", id, s);
       return id;
     });
@@ -657,7 +663,9 @@ export async function startPayment(o: Pick<FullOrder, "id" | "ref" | "email" | "
 
   // The return address carries no secret: the buyer's browser already holds the order's cookie, and the
   // payment provider has no need to know it.
-  const back = `${origin}${orderPagePath(o.ref)}`;
+  // … and it is in the buyer's language.
+  const lang = (await db.query<{ locale: string }>("select locale from orders where id = $1", [o.id])).rows[0]?.locale;
+  const back = `${origin}${localePath(toLocale(lang), orderPagePath(o.ref))}`;
   let session: { providerRef: string; url: string };
   try {
     session = await provider.createCheckout({

@@ -1,3 +1,4 @@
+import { localePath, toLocale } from "@/i18n/config";
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
@@ -19,14 +20,14 @@ export async function POST(req: Request) {
 
   const db = await getDb();
   const p = (
-    await db.query<{ amount_cents: number; order_id: string; ref: string }>(
-      "select p.amount_cents, p.order_id, o.ref from payments p join orders o on o.id = p.order_id where p.provider = 'sandbox' and p.provider_ref = $1",
+    await db.query<{ amount_cents: number; order_id: string; ref: string; locale: string }>(
+      "select p.amount_cents, p.order_id, o.ref, o.locale from payments p join orders o on o.id = p.order_id where p.provider = 'sandbox' and p.provider_ref = $1",
       [ref],
     )
   ).rows[0];
   if (!p) return NextResponse.json({ error: "unknown session" }, { status: 404 });
 
-  const back = new URL(orderPagePath(p.ref), req.url);
+  const back = new URL(localePath(toLocale(p.locale), orderPagePath(p.ref)), req.url);
   if (outcome === "cancel") {
     back.searchParams.set("cancelled", "1");
     return NextResponse.redirect(back, 303);

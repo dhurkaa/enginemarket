@@ -1,3 +1,4 @@
+import { useLinker } from "@/i18n/link";
 export function Mark({ size = 30, className = "brand__mark" }: { size?: number; className?: string }) {
   return (
     <svg width={(size * 34) / 24} height={size} viewBox="0 0 34 24" fill="none" aria-hidden="true" className={className}>
@@ -13,8 +14,9 @@ export function Wordmark() {
 }
 
 export function Logo({ label, small = false }: { label: string; small?: boolean }) {
+  const lp = useLinker();
   return (
-    <a className={`brand${small ? " brand--sm" : ""}`} href="/" aria-label={label}>
+    <a className={`brand${small ? " brand--sm" : ""}`} href={lp("/")} aria-label={label}>
       <Mark size={small ? 20 : 24} />
       <Wordmark />
     </a>

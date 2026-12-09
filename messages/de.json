@@ -1,0 +1,1030 @@
+{
+  "meta": {
+    "siteTitle": "EngineMarket: Motoren und Motorteile nach Motorcode",
+    "siteDescription": "Komplettmotoren, Zylinderköpfe und Innenteile für Werkstätten und Privatkunden. Durchsuchen Sie den Bestand nach Motorcode oder lassen Sie uns ein bestimmtes Aggregat beschaffen.",
+    "homeTitle": "EngineMarket: BMW- und Mercedes-Motoren, Suche nach Motorcode",
+    "homeDescription": "Motoren, Zylinderköpfe und Innenteile für Werkstätten und Privatkunden. Echte Fotos zu jedem Inserat, Passung vor der Bestellung geprüft, Lieferung in ganz Europa."
+  },
+  "nav": {
+    "home": "EngineMarket, Startseite",
+    "main": "Hauptnavigation",
+    "skip": "Zum Inhalt springen",
+    "engines": "Motoren",
+    "sourcing": "Beschaffung",
+    "workshops": "Werkstätten",
+    "standards": "Standards",
+    "delivery": "Lieferung",
+    "about": "Über uns",
+    "contact": "Kontakt",
+    "search": "Motoren suchen",
+    "cta": "Angebot anfragen",
+    "open": "Menü öffnen",
+    "close": "Menü schließen",
+    "cart": "{count, plural, one {Warenkorb, # Motor} other {Warenkorb, # Motoren}}",
+    "saved": "{count, plural, =0 {Gemerkte Motoren} one {Gemerkte Motoren, # Inserat} other {Gemerkte Motoren, # Inserate}}",
+    "savedMenu": "Gemerkte Motoren",
+    "homeCrumb": "Start"
+  },
+  "footer": {
+    "tagline": "Motoren, Teile und Beschaffung",
+    "contact": "EngineMarket kontaktieren",
+    "rights": "© {year} EngineMarket",
+    "legal": "Rechtliches",
+    "terms": "Verkaufsbedingungen",
+    "privacy": "Datenschutz",
+    "cookies": "Cookies",
+    "imprint": "Impressum",
+    "reviews": "Bewertungen",
+    "statistics": "Statistik-Auswahl",
+    "language": "Sprache"
+  },
+  "consent": {
+    "region": "Nutzungsstatistik",
+    "text": "Dürfen wir Besuche zählen, um die Website zu verbessern? Keine Cookies, keine Werbung, nichts, was Sie identifiziert.",
+    "allow": "Ja, meinen Besuch zählen",
+    "deny": "Nein, danke",
+    "more": "Was gezählt wird"
+  },
+  "home": {
+    "h1a": "BMW- und",
+    "h1b": "Mercedes-",
+    "h1c": "Motoren",
+    "lead": "Komplettmotoren, Zylinderköpfe und Innenteile für Werkstätten und Privatkunden in ganz Europa. Suchen Sie nach Motorcode oder nach Ihrem Fahrzeug, oder lassen Sie uns einen Motor beschaffen.",
+    "searchLabel": "Nach Motorcode suchen",
+    "searchHint": "Nach Motorcode suchen, z. B. B58B30B",
+    "search": "Suchen",
+    "popular": "Häufige Codes",
+    "primary": "Bestand ansehen",
+    "secondary": "Beschaffung anfragen",
+    "featured": "Ausgewählter Motor",
+    "index": {
+      "title": "Motorcodes in unserem Bestand",
+      "family": "Baureihe {family}",
+      "filter": "Nach Hersteller und Typ filtern",
+      "all": "Alle {count} Inserate, mit Filtern"
+    },
+    "studio": {
+      "title": "Aus dem Studio",
+      "note": "Studio-Renderings, erstellt aus unseren Fotos dieser drei Motoren. Jedes Inserat zeigt die Originalfotos.",
+      "view": "Inserat ansehen"
+    },
+    "byCar": "Oder nach Fahrzeug",
+    "finder": {
+      "title": "Sie kennen das Fahrzeug, aber nicht den Code?",
+      "body": "Wählen Sie das Fahrzeug. Wir zeigen den Motor, mit dem es ab Werk gebaut wurde, und was wir dazu haben.",
+      "confirm": "Die Versionen unterscheiden sich nach Baujahr, Leistung und Software. Senden Sie die FIN mit Ihrer Anfrage, und wir bestätigen den genauen Motor vor der Bestellung.",
+      "make": "Marke",
+      "series": "Baureihe",
+      "model": "Modell",
+      "otherModels": "Weitere Modelle",
+      "builtWith": "ab Werk mit dem {family}",
+      "listings": "{count, plural, one {# Inserat} other {# Inserate}}",
+      "source": "Beschaffung anfragen"
+    },
+    "proof": {
+      "title": "Jeder Wert nennt seine Herkunft.",
+      "body": "Ein Inserat zeigt, was wir am Aggregat selbst geprüft haben, was der Lieferant angibt und was der Hersteller für den Motortyp veröffentlicht. Jeder Wert ist als eines dieser drei gekennzeichnet. Was noch geprüft wird, erscheint erst nach der Bestätigung.",
+      "example": "Aus dem Inserat für {label}",
+      "verified": "am Aggregat geprüft",
+      "cta": "Wie wir den Zustand beschreiben",
+      "open": "Inserat öffnen"
+    },
+    "services": {
+      "title": "Mehr als die Bestandsliste",
+      "caption": "BMW-Motorblöcke auf Paletten",
+      "sourcing": {
+        "title": "Motorbeschaffung",
+        "line": "Nennen Sie uns den Motorcode oder das Fahrzeug. Wir suchen den Motor oder das Teil über unser Beschaffungsnetzwerk.",
+        "cta": "Beschaffung anfragen"
+      },
+      "trade": {
+        "title": "Händlerkonten",
+        "line": "Belieferung von Werkstätten und Wiederverkäufern. Jeder Antrag wird von einem Menschen geprüft und schriftlich beantwortet.",
+        "cta": "Nach einem Händlerkonto fragen"
+      },
+      "delivery": {
+        "title": "Lieferung in ganz Europa",
+        "line": "Wir kalkulieren die Strecke mit dem Spediteur und nennen Ihnen Kosten, Lieferzeit und Verpackung. Nichts wird genannt, bevor es bestätigt ist.",
+        "cta": "Nach der Lieferung fragen"
+      }
+    },
+    "faq": {
+      "more": "Zustandsbewertung und Prüfung"
+    },
+    "closing": {
+      "title": "Beginnen Sie mit dem Code oder dem Fahrzeug.",
+      "line": "Durchsuchen Sie den Bestand nach Motorcode oder Modell. Ist er nicht gelistet, sagen Sie uns, was Sie brauchen, und wir suchen danach.",
+      "search": "Bestand durchsuchen",
+      "source": "Sagen Sie uns, was Sie brauchen"
+    }
+  },
+  "catalog": {
+    "title": "Motorenbestand",
+    "titleSearch": "„{q}“ im Motorenbestand",
+    "description": "Komplettmotoren und Teile nach Motorcode, mit echten Fotos zu jedem Inserat. Filtern Sie nach Hersteller, Produkttyp und Kraftstoff.",
+    "h1": "Motorenbestand",
+    "lead": "Suchen Sie nach Motorcode oder nach Ihrem Fahrzeug. Jedes Inserat zeigt unsere eigenen Fotos und nennt zu jedem Wert die Herkunft.",
+    "searchLabel": "Nach Motorcode suchen",
+    "searchHint": "Motorcode oder Fahrzeug, z. B. 340i",
+    "search": "Suchen",
+    "filterTitle": "Bestand filtern",
+    "manufacturer": "Hersteller",
+    "productType": "Produkttyp",
+    "assemblies": "Komplettmotoren",
+    "components": "Teile",
+    "apply": "Filter anwenden",
+    "applySort": "Sortierung anwenden",
+    "reset": "Filter zurücksetzen",
+    "results": "{count, plural, one {# Ergebnis} other {# Ergebnisse}}",
+    "sort": "Sortieren",
+    "sorts": {
+      "relevance": "Empfohlen",
+      "newest": "Neueste",
+      "code": "Motorcode",
+      "price-asc": "Preis aufsteigend",
+      "price-desc": "Preis absteigend"
+    },
+    "remove": "Filter entfernen: {label}",
+    "searchChip": "„{q}“",
+    "family": "Baureihe {family}",
+    "noPhoto": "Fotos auf Anfrage",
+    "emptyTitle": "Keine passenden Motoren gefunden.",
+    "emptyLine": "Versuchen Sie einen kürzeren Code oder weniger Filter, oder sagen Sie uns, was Sie brauchen, und wir suchen in unserem Beschaffungsnetzwerk.",
+    "emptyReset": "Filter löschen",
+    "emptySourcing": "Motorbeschaffung anfragen",
+    "page": "Seite {page} von {pages}",
+    "prev": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "loading": "Bestand wird geladen",
+    "errorTitle": "Der Bestand konnte nicht geladen werden.",
+    "errorLine": "Das liegt an uns. Bitte versuchen Sie es gleich noch einmal.",
+    "retry": "Erneut versuchen",
+    "filtersButton": "Filter",
+    "filtersActive": "{count, plural, one {# aktiv} other {# aktiv}}",
+    "close": "Filter schließen",
+    "showResults": "{count, plural, one {# Ergebnis} other {# Ergebnisse}} anzeigen",
+    "updating": "Ergebnisse werden aktualisiert…",
+    "price": "{price}",
+    "listTitle": "Inserate",
+    "fitLine": "Ab Werk mit dem {family}. Dies sind unsere Motoren und Teile zum {code}.",
+    "fitYears": "Für Fahrzeuge der Baujahre {years}",
+    "fitConfirm": "Die Versionen unterscheiden sich nach Baujahr, Leistung und Software. Senden Sie die FIN mit Ihrer Anfrage, und wir bestätigen den genauen Motor vor der Bestellung.",
+    "fitCheck": "Mein Fahrzeug per FIN prüfen",
+    "carsTitle": "Motoren, verbaut im „{q}“",
+    "carEngine": "ab Werk mit dem {family}",
+    "carCount": "{count, plural, one {# Inserat} other {# Inserate}}",
+    "carSource": "Beschaffung anfragen",
+    "carsMatch": "{count, plural, one {# Fahrzeug passt} other {# Fahrzeuge passen}}, wählen Sie Ihres",
+    "priceOnRequest": "Preis auf Anfrage",
+    "stock": {
+      "available": "Auf Lager",
+      "on_request": "Verfügbarkeit auf Anfrage",
+      "reserved": "Reserviert",
+      "sold": "Verkauft",
+      "unavailable": "Nicht verfügbar"
+    },
+    "fuelTitle": "Kraftstoff",
+    "availabilityTitle": "Verfügbarkeit",
+    "inStock": "Jetzt auf Lager",
+    "view": "Ansicht",
+    "viewGrid": "Kacheln",
+    "viewList": "Liste",
+    "summary": "{count, plural, one {# Inserat} other {# Inserate}} von {makers}",
+    "allOnRequest": "Preis und Verfügbarkeit auf Anfrage"
+  },
+  "pdp": {
+    "engines": "Motoren",
+    "breadcrumb": "Navigationspfad",
+    "photos": "Fotos aus dem EngineMarket-Archiv",
+    "manufacturer": "Hersteller",
+    "engineCode": "Motorcode",
+    "productType": "Produkttyp",
+    "availability": "Verfügbarkeit",
+    "price": "Preis",
+    "priceVat": "{price} inkl. MwSt.",
+    "status": {
+      "available": "Auf Lager",
+      "on_request": "Aktuelle Verfügbarkeit bitte anfragen",
+      "reserved": "Reserviert",
+      "sold": "Verkauft",
+      "unavailable": "Nicht verfügbar"
+    },
+    "note": "Nennen Sie uns Ihre Fahrzeugdaten oder die FIN, damit wir Passung, Zustand und Lieferumfang in Ihrem Angebot bestätigen können.",
+    "quote": "Angebot anfragen",
+    "compatibility": "Kompatibilität prüfen",
+    "metaDescription": "{maker} {code} {kind}: echte Fotos aus dem EngineMarket-Archiv. Fragen Sie ein Angebot an oder prüfen Sie die Kompatibilität mit Ihrem Fahrzeug.",
+    "closeForm": "Schließen",
+    "quoteTitle": "Angebot anfragen",
+    "quoteLine": "Für {engine}. Wir antworten per E-Mail mit Preis, Zustand, Lieferumfang und Lieferung.",
+    "fitTitle": "Kompatibilität prüfen",
+    "fitLine": "Passt {engine} in Ihr Fahrzeug? Nennen Sie uns die FIN oder Marke und Modell.",
+    "unverified": "Laufleistung, Zustand und Prüfergebnisse dieses Aggregats sind noch nicht verifiziert. Wir bestätigen sie schriftlich mit Ihrem Angebot, zusammen mit dem Lieferumfang.",
+    "noteOrder": "Dieses Aggregat ist zum angegebenen Preis inkl. MwSt. auf Lager. Vor dem Versand bestätigen wir die Passung für Ihr Fahrzeug; geben Sie die FIN bei der Bestellung an.",
+    "source": {
+      "client_stated": "Angabe des Lieferanten",
+      "reference": "Herstellerangabe",
+      "pending": "wird geprüft",
+      "flagged": "in Klärung"
+    },
+    "errorTitle": "Dieses Inserat konnte nicht angezeigt werden.",
+    "errorLine": "Beim Anzeigen ist bei uns etwas schiefgegangen. Versuchen Sie es erneut oder gehen Sie zurück zum Bestand.",
+    "retry": "Erneut versuchen",
+    "backToInventory": "Zurück zum Bestand",
+    "barLabel": "Angebot und Kompatibilität",
+    "reference": {
+      "title": "Über den {name}",
+      "basis": "Veröffentlichte Daten für diesen Motortyp, vom Hersteller und aus den unten genannten Quellen. Sie beschreiben den Motor, wie er gebaut wurde, nicht Messungen an diesem Aggregat. Die genaue Version bestätigen wir vor dem Versand anhand der Teilenummer.",
+      "variant": "Über den Code {code}",
+      "facts": "Technische Daten",
+      "outputs": "Leistung nach Version",
+      "outputsNote": "Die Leistung hängt von der Version und ihrer Motorsoftware ab und wird daher nicht als Wert dieses Aggregats genannt.",
+      "applications": "Ab Werk verbaut in",
+      "applicationsNote": "Beispiele nach Modell und Karosseriecode. Ob er in Ihr Fahrzeug passt, hängt von der Version ab: Senden Sie uns die FIN, und wir bestätigen es.",
+      "notes": "Gut zu wissen",
+      "sources": "Quellen ({count})",
+      "newTab": "(öffnet in neuem Tab)",
+      "researched": "Recherchiert im Dezember 2026. Weicht eine Quelle von den Papieren Ihres Fahrzeugs ab, gelten die Papiere: Sagen Sie es uns, und wir korrigieren diese Seite.",
+      "partsNote": "Dieses Inserat umfasst Teile für den {name}, keinen Komplettmotor. Die Daten oben beschreiben den Motor, zu dem sie gehören. Sagen Sie uns, was Sie aufbauen, und wir bestätigen, welche Teile passen."
+    },
+    "priceOnRequest": "Preis auf Anfrage",
+    "inclVat": "inkl. MwSt.",
+    "print": "Datenblatt drucken",
+    "thisUnit": "Dieses Aggregat",
+    "sku": "Art.-Nr.",
+    "legend": "Werte ohne Hinweis sind an diesem Aggregat geprüft. Bei den übrigen nennt ein Hinweis die Quelle. Der Abschnitt darunter beschreibt den Motortyp, nicht dieses Aggregat.",
+    "assure": {
+      "delivery": "Versand aus {country}. Die Lieferung wird je Bestellung mit dem Spediteur kalkuliert.",
+      "fit": "Die Passung für Ihr Fahrzeug wird vor dem Versand anhand der FIN bestätigt.",
+      "written": "Lieferumfang, durchgeführte Prüfungen und etwaige Gewährleistung werden schriftlich mit Ihrem Angebot bestätigt."
+    },
+    "related": "Ähnliche Inserate",
+    "relatedAll": "Alle Inserate von {maker}",
+    "printedFrom": "Datenblatt · {url}"
+  },
+  "gallery": {
+    "label": "Fotos: {title}",
+    "show": "Foto {n} von {total} anzeigen",
+    "prev": "Vorheriges Foto",
+    "next": "Nächstes Foto",
+    "expand": "Fotos im Vollbild öffnen",
+    "close": "Schließen",
+    "counter": "{n} / {total}",
+    "none": "Fotos senden wir auf Anfrage.",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern"
+  },
+  "sourcing": {
+    "metaTitle": "Motorbeschaffung",
+    "metaDescription": "Nennen Sie uns den Motorcode oder Ihre Fahrzeugdaten, und wir suchen den passenden Motor oder das passende Teil über unser Beschaffungsnetzwerk.",
+    "h1": "Den gesuchten Motor nicht gefunden?",
+    "lead": "Nennen Sie uns den Motorcode oder Ihre Fahrzeugdaten. Damit suchen wir den passenden Motor oder das passende Teil über unser Beschaffungsnetzwerk.",
+    "caption": "BMW-N55-Motorblöcke",
+    "formTitle": "Motorbeschaffung anfragen",
+    "formLine": "Beginnen Sie mit dem Teil oder dem Fahrzeug, das Sie suchen.",
+    "code": "Motorcode oder Teil",
+    "codeHint": "z. B. N63B44D",
+    "vehicle": "Fahrzeugdaten",
+    "vehicleHint": "Marke, Modell und Baujahr",
+    "continue": "Anfrage fortsetzen",
+    "howTitle": "So funktioniert die Beschaffung",
+    "howIntro": "Für Motoren und Teile, die nicht im Bestand sind.",
+    "steps": {
+      "1": {
+        "title": "Code oder Fahrzeug senden",
+        "text": "Den Motorcode, wenn Sie ihn kennen. Sonst Marke, Modell und Baujahr oder die FIN."
+      },
+      "2": {
+        "title": "Wir suchen das Aggregat",
+        "text": "Über unser Beschaffungsnetzwerk, den Motor oder das Teil passend zu Ihren Angaben."
+      },
+      "3": {
+        "title": "Schriftliches Angebot",
+        "text": "Per E-Mail: Preis, Zustand, Lieferumfang und Lieferung."
+      },
+      "4": {
+        "title": "Passung vor dem Versand bestätigt",
+        "text": "Wir bestätigen die genaue Version anhand Ihrer FIN, bevor etwas verschickt wird."
+      }
+    }
+  },
+  "workshops": {
+    "metaTitle": "Händlerkonten für Werkstätten",
+    "metaDescription": "Belieferung von Werkstätten und Wiederverkäufern mit Motoren und Teilen: Beschaffung, Unterstützung bei der Passungsprüfung und Lieferoptionen.",
+    "h1": "Händlerkonten für Werkstätten",
+    "lead": "Fragen Sie nach der Belieferung von Werkstätten und Wiederverkäufern. Sagen Sie uns, woran Sie arbeiten und welche Motoren oder Teile Sie regelmäßig beziehen.",
+    "primary": "Nach einem Händlerkonto fragen",
+    "secondary": "Bestand ansehen",
+    "caption": "BMW i3 REx · Werkstattfoto",
+    "applyTitle": "Händlerkonto beantragen",
+    "applyLine": "Erzählen Sie uns von Ihrem Betrieb und was Sie beziehen. Jeder Antrag wird von einem Menschen geprüft, und wir antworten schriftlich mit den Konditionen, die wir anbieten können.",
+    "howTitle": "So beginnt ein Händlerkonto",
+    "steps": {
+      "1": {
+        "title": "Beantragen",
+        "text": "Erzählen Sie uns vom Betrieb, nennen Sie die USt-IdNr., falls vorhanden, und woran Sie arbeiten und was Sie regelmäßig beziehen."
+      },
+      "2": {
+        "title": "Von einem Menschen geprüft",
+        "text": "Jeder Antrag wird von einer Person gelesen. Nichts wird automatisch gewährt."
+      },
+      "3": {
+        "title": "Konditionen schriftlich",
+        "text": "Händlerkonditionen, Preise und der Kontozugang werden Ihnen schriftlich bestätigt."
+      }
+    },
+    "toolsTitle": "Gemacht für die Theke",
+    "toolsIntro": "Was die Website schon heute für eine Werkstatt leistet, auch ohne Konto.",
+    "tools": {
+      "search": {
+        "title": "Suche nach Code oder Fahrzeug",
+        "text": "B58B30B, 340i, G30 oder C 43: Jede Eingabe findet den Motor, mit dem das Fahrzeug gebaut wurde, und was wir dazu haben."
+      },
+      "list": {
+        "title": "Listenansicht und Vergleich",
+        "text": "Sehen Sie den Bestand zeilenweise durch und stellen Sie dann bis zu drei Aggregate nebeneinander, mit der Quelle jedes Werts."
+      },
+      "saved": {
+        "title": "Gemerkte Motoren",
+        "text": "Behalten Sie eine Vorauswahl im Browser, während ein Kunde sich entscheidet. Ohne Anmeldung."
+      },
+      "sheet": {
+        "title": "Druckbare Datenblätter",
+        "text": "Jedes Inserat lässt sich als einseitiges Datenblatt für die Auftragsmappe drucken."
+      }
+    }
+  },
+  "standards": {
+    "metaTitle": "Zustandsbewertung und Prüfung von Motoren",
+    "metaDescription": "Wie EngineMarket den Zustand eines Motors oder Teils beschreibt und was Sie vor der Bestellung fragen sollten.",
+    "h1": "Zustandsbewertung und Prüfung von Motoren",
+    "lead": "Nutzen Sie diesen Leitfaden, um den Zustand vor der Bestellung zu klären. Fragen Sie, welche Prüfungen durchgeführt wurden und welche Unterlagen es zum konkreten Aggregat gibt.",
+    "cta": "Nach dem Zustand fragen",
+    "caption": "Kolben und Zylinder im Detail",
+    "gradesTitle": "Zustandsstufen",
+    "grades": {
+      "A": {
+        "name": "Sehr gut",
+        "text": "Gut erhaltener Zustand. Fragen Sie nach vorhandenen Prüfergebnissen und der Laufleistung."
+      },
+      "B": {
+        "name": "Gut",
+        "text": "Übliche Gebrauchsspuren. Klären Sie die durchgeführten Prüfungen und den Lieferumfang."
+      },
+      "C": {
+        "name": "Instandsetzung kann nötig sein",
+        "text": "Sichtbarer Verschleiß oder Arbeiten erforderlich. Fragen Sie, welche Reparaturen oder Teile nötig sein können."
+      }
+    },
+    "disclosure": "Diese Stufen beschreiben, wie wir über den Zustand sprechen. Sie sind noch nicht als Garantie- oder Gewährleistungsregelung veröffentlicht: Für jedes Aggregat bestätigen wir schriftlich, was geprüft wurde, was dokumentiert ist und welche Gewährleistung gilt.",
+    "askTitle": "Was Sie vor der Bestellung fragen sollten",
+    "askLine": "Jedes Aggregat ist anders. Diese Fragen beantworten wir schriftlich für den konkreten Motor.",
+    "ask": {
+      "checks": {
+        "q": "Welche Prüfungen wurden durchgeführt?",
+        "a": "Fragen Sie, welche Prüfungen an diesem Aggregat gemacht wurden, zum Beispiel ein Kompressionstest oder eine Sichtprüfung von Turbolader und Lagern, und wann. Wir sagen Ihnen, was gemessen wurde, und sagen klar, wenn etwas nicht geprüft wurde."
+      },
+      "documents": {
+        "q": "Welche Unterlagen gibt es?",
+        "a": "Fotos des eingeschlagenen Motorcodes und der Etiketten, die Daten des Spenderfahrzeugs und Nachweise zur Laufleistung, soweit wir sie haben. Gibt es ein Dokument nicht, sagen wir das, statt zu schätzen."
+      },
+      "included": {
+        "q": "Was genau gehört zum Lieferumfang?",
+        "a": "Motoren werden mit unterschiedlichen Anbauteilen geliefert: Turbolader, Injektoren, Kabelbäume, Schwungrad. Fragen Sie vor der Bestellung nach der Liste für dieses Aggregat, damit nichts vorausgesetzt wird."
+      },
+      "warranty": {
+        "q": "Welche Gewährleistung gilt?",
+        "a": "Gewährleistungs- oder Rückgabebedingungen werden schriftlich mit Ihrem Angebot für das konkrete Aggregat bestätigt und hängen von seinem Zustand und dem fachgerechten Einbau ab. Nichts gilt als zugesagt, bevor es bestätigt ist."
+      }
+    },
+    "marksTitle": "Wie jeder Wert gekennzeichnet ist",
+    "marksIntro": "In jedem Inserat ist ein Wert eines von dreien. Was noch geprüft wird, wird erst nach der Bestätigung angezeigt.",
+    "marks": {
+      "verified": {
+        "title": "Am Aggregat geprüft",
+        "text": "Von uns am Motor oder Teil selbst geprüft. Ohne Hinweis angezeigt."
+      },
+      "supplier": {
+        "title": "Angabe des Lieferanten",
+        "text": "Was der Lieferant angibt. Wir prüfen es vor Ihrer Bestellung anhand der Unterlagen."
+      },
+      "reference": {
+        "title": "Herstellerangabe",
+        "text": "Für den Motortyp veröffentlicht, etwa der Hubraum. Sie beschreibt den Typ, nicht dieses Aggregat."
+      }
+    }
+  },
+  "delivery": {
+    "metaTitle": "Lieferung in ganz Europa",
+    "metaDescription": "Nennen Sie bei der Angebotsanfrage Ihre Lieferadresse. Wir besprechen Transportkosten, Lieferzeiten und Verpackung für Ihren Motor oder Ihr Teil.",
+    "h1": "Lieferung in ganz Europa",
+    "lead": "Nennen Sie bei der Angebotsanfrage Ihre Lieferadresse. Wir besprechen Transportkosten, Lieferzeiten und Verpackung für Ihren Motor oder Ihr Teil.",
+    "cta": "Nach der Lieferung fragen",
+    "caption": "BMW-Motorblöcke auf Paletten",
+    "requestTitle": "Fragen Sie, was die Lieferung kostet",
+    "requestLine": "Sagen Sie uns, wohin der Motor soll. Wir kalkulieren die Strecke mit dem Spediteur und nennen Ihnen Kosten, Lieferzeit und Verpackung; nichts wird genannt, bevor es bestätigt ist.",
+    "howTitle": "So wird die Lieferung kalkuliert",
+    "steps": {
+      "1": {
+        "title": "Sagen Sie uns, wohin",
+        "text": "Die Lieferadresse und ob vor Ort eine Palette entladen werden kann."
+      },
+      "2": {
+        "title": "Wir kalkulieren die Strecke",
+        "text": "Mit dem Spediteur, für diesen Motor oder dieses Teil und diese Adresse."
+      },
+      "3": {
+        "title": "Kosten, Lieferzeit, Verpackung",
+        "text": "Alle drei erhalten Sie schriftlich, bevor Sie sich entscheiden."
+      },
+      "4": {
+        "title": "Bestätigt, bevor berechnet wird",
+        "text": "Nichts wird genannt, bevor es bestätigt ist, und vorher wird nichts berechnet."
+      }
+    },
+    "countriesTitle": "Länder, in die Sie bestellen können",
+    "countriesFrom": "Die Ware wird aus {country} versandt.",
+    "countriesNote": "Ein anderes Land? Fragen Sie: Wir prüfen die Strecke mit dem Spediteur."
+  },
+  "about": {
+    "metaTitle": "Über EngineMarket",
+    "metaDescription": "EngineMarket beschafft Motoren und Teile für Werkstätten, Wiederverkäufer und Privatkunden in ganz Europa.",
+    "h1": "Über EngineMarket",
+    "lead": "EngineMarket konzentriert sich auf die Beschaffung von Motoren und Teilen für Werkstätten, Wiederverkäufer und Privatkunden. Beginnen Sie mit einem Motorcode, sehen Sie sich die Fotos an und klären Sie Passung, Zustand und Lieferung vor der Bestellung.",
+    "primary": "Bestand ansehen",
+    "secondary": "Sprechen Sie uns an",
+    "caption": "Motorblöcke · Katalogarchiv",
+    "companyTitle": "Unternehmensdaten",
+    "facts": {
+      "legalName": "Unternehmen",
+      "address": "Sitz",
+      "register": "Handelsregister",
+      "vatId": "USt-IdNr.",
+      "director": "Geschäftsführer",
+      "email": "E-Mail",
+      "phone": "Telefon"
+    },
+    "waysTitle": "Wie wir einen Motor inserieren",
+    "ways": {
+      "photos": {
+        "title": "Unsere eigenen Fotos",
+        "text": "Jedes Inserat zeigt unsere Fotos dessen, was angeboten wird. Renderings verwenden wir nur auf der Startseite, und sie sind gekennzeichnet."
+      },
+      "sources": {
+        "title": "Werte mit ihrer Quelle",
+        "text": "Jeder Wert ist als am Aggregat geprüft, als Angabe des Lieferanten oder als Herstellerangabe gekennzeichnet."
+      },
+      "written": {
+        "title": "Schriftlich bestätigt",
+        "text": "Passung, Lieferumfang und Lieferung werden vor Ihrer Bestellung schriftlich bestätigt."
+      }
+    }
+  },
+  "contact": {
+    "metaTitle": "Kontakt",
+    "metaDescription": "Fragen Sie ein Angebot, eine Passungsprüfung, eine Motorbeschaffung oder ein Händlerkonto an. Nennen Sie den Motorcode, falls Sie ihn haben.",
+    "h1": "Kontakt",
+    "lead": "Haben Sie eine Frage, brauchen Sie ein Angebot oder suchen Sie einen bestimmten Motor? Sagen Sie uns, was Sie brauchen, und nennen Sie den Motorcode, falls Sie ihn haben.",
+    "pointsTitle": "Was Sie angeben sollten",
+    "points": {
+      "quotes": {
+        "h": "Für ein Angebot",
+        "p": "Den Motorcode und das Lieferland."
+      },
+      "fitment": {
+        "h": "Für eine Passungsprüfung",
+        "p": "Marke, Modell und Baujahr oder die FIN."
+      },
+      "workshops": {
+        "h": "Für ein Händlerkonto",
+        "p": "Ihr Unternehmen und was Sie regelmäßig beziehen."
+      }
+    },
+    "mail": "Lieber per E-Mail? Schreiben Sie an <link>{email}</link>.",
+    "formTitle": "Anfrage senden",
+    "formLine": "Füllen Sie Ihre Daten aus, und wir antworten per E-Mail.",
+    "name": "Ihr Name",
+    "email": "E-Mail-Adresse",
+    "phone": "Telefonnummer",
+    "type": "Art der Anfrage",
+    "types": {
+      "quote": "Angebotsanfrage",
+      "sourcing": "Motorbeschaffung",
+      "fitment": "Passungsprüfung",
+      "trade": "Händlerkonto",
+      "delivery": "Lieferung",
+      "condition": "Zustand und Bewertung",
+      "general": "Allgemeine Frage"
+    },
+    "code": "Motorcode oder Teil",
+    "vehicle": "Fahrzeugdaten",
+    "vehicleHint": "Marke, Modell und Baujahr oder die FIN",
+    "message": "Ihre Nachricht",
+    "messageHint": "Sagen Sie uns, was Sie suchen.",
+    "about": "Zum Inserat",
+    "detach": "Entfernen",
+    "consent": "Ich bin einverstanden, dass EngineMarket diese Angaben speichert, um meine Anfrage zu beantworten, wie in der <link>Datenschutzerklärung</link> beschrieben.",
+    "submit": "Anfrage senden",
+    "sending": "Wird gesendet",
+    "sentLabel": "Eingegangen",
+    "sentTitle": "Ihre Anfrage ist bei uns.",
+    "sentRef": "Ihre Referenznummer:",
+    "sentLine": "Wir antworten per E-Mail. Halten Sie die Referenznummer bereit, wenn Sie uns erneut schreiben.",
+    "another": "Weitere Anfrage senden",
+    "failed": "Ihre Anfrage konnte nicht gesendet werden. Nichts von dem, was Sie eingegeben haben, ist verloren: Versuchen Sie es erneut oder schreiben Sie an {email}.",
+    "limited": "Von dieser Verbindung sind gerade mehrere Anfragen eingegangen. Bitte warten Sie zehn Minuten und versuchen Sie es erneut.",
+    "refused": "Bitte prüfen Sie das Formular und senden Sie es erneut.",
+    "factEmail": "E-Mail",
+    "factPhone": "Telefon",
+    "factHours": "Öffnungszeiten",
+    "factAddress": "Adresse"
+  },
+  "kind": {
+    "complete_engine": "Komplettmotor",
+    "long_block": "Long Block",
+    "short_block": "Short Block",
+    "cylinder_head": "Zylinderkopf",
+    "crankshaft": "Kurbelwelle",
+    "components": "Teile",
+    "unknown": "Inserat"
+  },
+  "errors": {
+    "count": "{count, plural, one {Ein Feld muss korrigiert werden.} other {# Felder müssen korrigiert werden.}}",
+    "name": "Geben Sie Ihren Namen ein.",
+    "email": "Geben Sie eine E-Mail-Adresse wie name@example.com ein.",
+    "phone": "Geben Sie eine Telefonnummer mit mindestens sechs Ziffern ein.",
+    "country": "Wählen Sie ein Land.",
+    "vin": "Eine FIN hat 17 Buchstaben und Ziffern, ohne I, O und Q.",
+    "vinOrVehicle": "Geben Sie die FIN oder Marke und Modell ein.",
+    "year": "Geben Sie ein vierstelliges Jahr ein.",
+    "engine": "Dieses Inserat ist nicht mehr verfügbar. Laden Sie die Seite neu.",
+    "message": "Schreiben Sie ein paar Worte dazu, was Sie brauchen.",
+    "consent": "Bitte stimmen Sie zu, damit wir Ihre Anfrage speichern und beantworten können.",
+    "company": "Geben Sie den Firmennamen ein.",
+    "vatId": "Eine USt-IdNr. beginnt mit dem Ländercode, z. B. SK2020123456.",
+    "volume": "Wählen Sie eine Menge.",
+    "businessType": "Wählen Sie eine Geschäftsart.",
+    "customerType": "Wählen Sie privat oder gewerblich.",
+    "destination": "Geben Sie einen Ort oder eine Postleitzahl ein.",
+    "engineCode": "Dieser Motorcode ist zu lang.",
+    "sourcingNeed": "Geben Sie einen Motorcode, eine FIN oder das Fahrzeug ein.",
+    "vehicle": "Diese Beschreibung ist zu lang.",
+    "trap": "Bitte versuchen Sie es erneut.",
+    "kind": "Unbekannte Art der Anfrage.",
+    "street": "Geben Sie Straße und Hausnummer ein.",
+    "postcode": "Geben Sie die Postleitzahl ein.",
+    "town": "Geben Sie den Ort ein.",
+    "terms": "Bitte akzeptieren Sie die Verkaufsbedingungen, um die Bestellung aufzugeben.",
+    "paymentMethod": "Wählen Sie eine Zahlungsart."
+  },
+  "legal": {
+    "home": "Start",
+    "updated": "Aktualisiert am {date}",
+    "other": "Rechtliche Dokumente",
+    "draft": "Dieses Dokument ist ein Entwurf, der noch rechtlich geprüft wird. Verbindlich für eine Bestellung sind die Bedingungen, die in ihrem schriftlichen Angebot bestätigt wurden."
+  },
+  "notFound": {
+    "eyebrow": "Fehler 404",
+    "h1": "Diese Seite ist nicht im Katalog.",
+    "line": "Das Inserat wurde möglicherweise verkauft, oder die Adresse ist falsch geschrieben. Suchen Sie nach Motorcode, um zu finden, was Sie brauchen.",
+    "searchLabel": "Nach Motorcode suchen",
+    "searchHint": "Nach Motorcode suchen, z. B. B58B30B",
+    "search": "Suchen",
+    "home": "Zurück zur Startseite"
+  },
+  "error": {
+    "label": "Fehler",
+    "h1": "Bei uns ist etwas schiefgegangen.",
+    "line": "Versuchen Sie es gleich noch einmal. Wenn es wieder passiert, schreiben Sie an {email}.",
+    "button": "Erneut versuchen"
+  },
+  "finder": {
+    "label": "Nach Motorcode oder Fahrzeug suchen",
+    "placeholder": "Motorcode oder Fahrzeug, z. B. 340i",
+    "clear": "Suche löschen",
+    "submit": "Suchen",
+    "listLabel": "Passende Motoren",
+    "family": "Baureihe {series}",
+    "all": "{count, plural, one {Das # Ergebnis} other {Alle # Ergebnisse}} für „{q}“ anzeigen",
+    "none": "Kein Motor passt zu „{q}“. Den gesamten Bestand durchsuchen",
+    "source": "{q} beschaffen lassen",
+    "loading": "Bestand wird durchsucht…",
+    "error": "Vorschläge sind gerade nicht verfügbar. Drücken Sie die Eingabetaste, um zu suchen.",
+    "count": "{count, plural, =0 {Keine passenden Motoren} one {Ein passender Motor} other {# passende Motoren}}",
+    "carEngine": "ab Werk mit dem {family}",
+    "carCount": "{count, plural, one {# Inserat} other {# Inserate}}",
+    "carSource": "Beschaffung anfragen",
+    "countCars": "Treffer: {cars, plural, one {ein Fahrzeug} other {# Fahrzeuge}} und {count, plural, =0 {keine Inserate} one {ein Inserat} other {# Inserate}}"
+  },
+  "form": {
+    "about": "Zum Inserat",
+    "customerType": "Ich kaufe als",
+    "private": "Privatkunde",
+    "business": "Unternehmen",
+    "name": "Ihr Name",
+    "email": "E-Mail-Adresse",
+    "phone": "Telefonnummer",
+    "optional": "optional",
+    "country": "Land",
+    "choose": "Bitte wählen…",
+    "company": "Unternehmen",
+    "vin": "FIN",
+    "vinHint": "17 Zeichen, in den Fahrzeugpapieren. Damit können wir die Passung bestätigen.",
+    "vinOrCar": "17 Zeichen, in den Fahrzeugpapieren. Keine FIN zur Hand? Nennen Sie stattdessen Marke und Modell.",
+    "vehicle": "Fahrzeug",
+    "vehicleHint": "Marke, Modell und Baujahr, z. B. BMW 540i G30 2019",
+    "make": "Marke",
+    "model": "Modell",
+    "year": "Baujahr",
+    "currentCode": "Derzeit verbauter Motorcode",
+    "engineCodeHint": "Wie am Block eingeschlagen, falls bekannt",
+    "engineCodeOrPart": "Motorcode oder Teil",
+    "message": "Nachricht",
+    "partType": "Was Sie brauchen",
+    "partTypes": {
+      "unsure": "Noch nicht sicher",
+      "complete_engine": "Komplettmotor",
+      "long_block": "Long Block",
+      "short_block": "Short Block",
+      "cylinder_head": "Zylinderkopf",
+      "crankshaft": "Kurbelwelle",
+      "components": "Andere Teile"
+    },
+    "vatId": "USt-IdNr. (EU)",
+    "vatIdHint": "Mit Länderkürzel, z. B. SK2020123456",
+    "businessType": "Geschäftsart",
+    "businessTypes": {
+      "workshop": "Kfz-Werkstatt",
+      "dealer": "Autohändler",
+      "reseller": "Teilehändler",
+      "fleet": "Flottenbetreiber",
+      "other": "Sonstiges"
+    },
+    "volume": "Motoren und Großteile pro Monat",
+    "volumeOption": "{range}",
+    "tradeMessage": "Woran Sie arbeiten und was Sie regelmäßig beziehen",
+    "tradeNote": "Anträge werden von einem Menschen geprüft. Händlerkonditionen, Preise und der Kontozugang werden Ihnen schriftlich bestätigt; nichts wird automatisch gewährt.",
+    "deliveryCountry": "Lieferland",
+    "destination": "Postleitzahl und Ort",
+    "destinationHint": "Genug, damit der Spediteur die Strecke kalkulieren kann",
+    "tailLift": "Können Sie eine Palette ohne Hebebühne entladen?",
+    "tailLiftOptions": {
+      "unsure": "Nicht sicher",
+      "yes": "Ja, Gabelstapler oder Laderampe",
+      "no": "Nein, eine Hebebühne ist nötig"
+    },
+    "deliveryMessage": "Angaben zu Motor oder Bestellung",
+    "deliveryMessageHint": "Der Motorcode, ein Inserat oder eine Bestellreferenz",
+    "fitNote": "Wir prüfen die Passung von Hand anhand des Teilekatalogs des Herstellers und antworten schriftlich. Nichts hier ist ein automatisches Kompatibilitätsergebnis.",
+    "consent": "Ich bin einverstanden, dass EngineMarket diese Angaben speichert, um meine Anfrage zu beantworten, wie in der <link>Datenschutzerklärung</link> beschrieben.",
+    "submit": {
+      "quote": "Angebot anfragen",
+      "compatibility": "Kompatibilität prüfen",
+      "sourcing": "Beschaffungsanfrage senden",
+      "trade": "Händlerkonto beantragen",
+      "delivery": "Lieferangebot anfragen"
+    },
+    "sending": "Wird gesendet",
+    "failed": "Ihre Anfrage konnte nicht gesendet werden. Nichts von dem, was Sie eingegeben haben, ist verloren: Versuchen Sie es erneut oder schreiben Sie an {email}.",
+    "limited": "Von dieser Verbindung sind gerade mehrere Anfragen eingegangen. Bitte warten Sie zehn Minuten und versuchen Sie es erneut.",
+    "refused": "Bitte prüfen Sie das Formular und senden Sie es erneut.",
+    "sentLabel": "Eingegangen",
+    "sentTitle": {
+      "quote": "Ihre Angebotsanfrage ist bei uns.",
+      "compatibility": "Ihre Kompatibilitätsprüfung ist bei uns.",
+      "sourcing": "Ihre Beschaffungsanfrage ist bei uns.",
+      "trade": "Ihr Antrag auf ein Händlerkonto ist bei uns.",
+      "delivery": "Ihre Lieferanfrage ist bei uns."
+    },
+    "refLine": "Ihre Referenznummer:",
+    "sentLine": "Ein Mitglied unseres Teams antwortet per E-Mail. Halten Sie die Referenznummer bereit, wenn Sie uns erneut schreiben."
+  },
+  "specs": {
+    "fuelLabel": "Kraftstoff",
+    "fuel": {
+      "petrol": "Benzin",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "electric": "Elektro"
+    },
+    "displacement": "Hubraum",
+    "power": "Leistung",
+    "mileage": "Laufleistung",
+    "condition": "Zustand",
+    "conditions": {
+      "new": "Neu",
+      "used": "Gebraucht",
+      "remanufactured": "Instandgesetzt"
+    },
+    "tested": "Geprüft",
+    "tests": {
+      "tested": "Geprüft",
+      "untested": "Nicht geprüft"
+    },
+    "grade": "Stufe",
+    "included": "Lieferumfang"
+  },
+  "cart": {
+    "title": "Warenkorb",
+    "add": "In den Warenkorb",
+    "inCart": "Im Warenkorb · zur Kasse",
+    "empty": "Ihr Warenkorb ist leer.",
+    "emptyLine": "Motoren, die direkt bestellt werden können, zeigen die Schaltfläche „In den Warenkorb“. Für alles andere erstellen wir Ihnen von Hand ein Angebot.",
+    "browse": "Bestand ansehen",
+    "lines": "Motoren in Ihrem Warenkorb",
+    "remove": "Entfernen",
+    "removeLabel": "{code} aus dem Warenkorb entfernen",
+    "unique": "Jedes Inserat ist ein einzelnes physisches Aggregat. Es wird erst mit Ihrer Bestellung für Sie reserviert.",
+    "summary": "Übersicht",
+    "items": "{count, plural, one {# Motor} other {# Motoren}}",
+    "vatIncluded": "Inkl. MwSt.",
+    "delivery": "Lieferung",
+    "deliveryLater": "Nach Ihrer Adresse an der Kasse",
+    "confirmFirst": "Wir bestätigen die Passung für Ihr Fahrzeug und den Lieferpreis, bevor etwas berechnet wird.",
+    "checkout": "Zur Kasse",
+    "continue": "Weiter stöbern",
+    "nothingOrderable": "Keines davon kann derzeit bestellt werden. Entfernen Sie sie oder fragen Sie stattdessen ein Angebot an.",
+    "reasons": {
+      "ordering_off": "Die Direktbestellung ist pausiert. Fragen Sie stattdessen ein Angebot an.",
+      "no_payment": "Die Zahlung ist derzeit nicht verfügbar. Fragen Sie stattdessen ein Angebot an.",
+      "not_available": "Nicht mehr verfügbar: Er wurde reserviert oder verkauft.",
+      "no_price": "Der Preis wird gerade bestätigt. Fragen Sie stattdessen ein Angebot an.",
+      "not_public": "Nicht mehr inseriert."
+    },
+    "errors": {
+      "full": "Der Warenkorb fasst höchstens zehn Motoren.",
+      "not_available": "Dieser Motor kann nicht mehr bestellt werden: Er wurde reserviert oder verkauft.",
+      "no_price": "Der Preis dieses Motors wird gerade bestätigt. Fragen Sie stattdessen ein Angebot an.",
+      "ordering_off": "Die Direktbestellung ist pausiert. Fragen Sie stattdessen ein Angebot an.",
+      "no_payment": "Die Zahlung ist derzeit nicht verfügbar. Fragen Sie stattdessen ein Angebot an."
+    }
+  },
+  "checkout": {
+    "title": "Bestellung aufgeben",
+    "sandbox": "Testmodus: Zahlungen laufen über eine Testumgebung. Keine Karte wird belastet, und es fließt kein Geld.",
+    "buyer": "Käufer",
+    "phoneHint": "Für den Spediteur und falls wir zur Passung nachfragen müssen",
+    "address": "Lieferadresse",
+    "shipName": "Empfänger",
+    "shipNameHint": "Falls nicht Sie, z. B. die Werkstatt, die den Motor annimmt",
+    "street": "Straße und Hausnummer",
+    "postcode": "Postleitzahl",
+    "town": "Ort",
+    "vehicleH": "Ihr Fahrzeug",
+    "vehicleLine": "Wir prüfen die Passung vor dem Versand. Mit der FIN können wir sie genau bestätigen.",
+    "notes": "Hinweise für uns",
+    "payment": "Zahlung",
+    "payWith": "Zahlen per",
+    "methods": {
+      "card": "Karte",
+      "bank_transfer": "Banküberweisung"
+    },
+    "methodNote": {
+      "card": "Sie zahlen auf der sicheren Seite des Zahlungsanbieters. Ihre Kartendaten erreichen EngineMarket nie.",
+      "bank_transfer": "Sie erhalten unsere Bankverbindung und den anzugebenden Verwendungszweck. Der Motor wird versandt, sobald die Überweisung eingegangen ist."
+    },
+    "terms": "Ich akzeptiere die <terms>Verkaufsbedingungen</terms> und habe die <privacy>Datenschutzerklärung</privacy> gelesen.",
+    "gone": "Einer dieser Motoren wurde gerade von jemand anderem bestellt. Es wurde nichts berechnet.",
+    "backToCart": "Zurück zum Warenkorb",
+    "failed": "Ihre Bestellung konnte nicht aufgegeben werden. Es wurde nichts berechnet, und Ihre Angaben sind noch da: Versuchen Sie es erneut.",
+    "placeWait": "Bestellung aufgeben",
+    "placePay": "Bestellen und bezahlen",
+    "placing": "Ihre Bestellung wird aufgegeben",
+    "afterWait": "Jetzt wird nichts berechnet. Der Motor ist {hours} Stunden für Sie reserviert, während wir bestätigen; danach zahlen Sie über Ihre Bestellseite.",
+    "afterPay": "Ihr Motor ist reserviert, und Sie gelangen direkt zur Zahlung.",
+    "summary": "Bestellübersicht",
+    "vatIncl": "Inkl. MwSt.",
+    "delivery": "Lieferung",
+    "deliveryConfirm": "Wird vor der Zahlung bestätigt",
+    "deliveryChoose": "Land wählen",
+    "deliveryShort": "Lieferung",
+    "total": "Gesamt",
+    "waitFit": "Wir bestätigen die Passung für Ihr Fahrzeug, bevor Sie zahlen.",
+    "waitDelivery": "Die Lieferung in dieses Land kalkulieren wir von Hand und bestätigen sie, bevor Sie zahlen.",
+    "waitVat": "Bei einem Unternehmen außerhalb der Slowakei mit USt-IdNr. bestätigen wir die umsatzsteuerliche Behandlung, bevor Sie zahlen.",
+    "someGone": "{count, plural, one {Ein Motor in Ihrem Warenkorb} other {# Motoren in Ihrem Warenkorb}} {count, plural, one {kann nicht mehr bestellt werden und ist} other {können nicht mehr bestellt werden und sind}} nicht enthalten.",
+    "changed": "Während des Bestellvorgangs hat sich ein Preis oder die Verfügbarkeit geändert, daher wurde nichts bestellt oder berechnet.",
+    "changedReload": "Aktuellen Gesamtbetrag ansehen"
+  },
+  "order": {
+    "locked": {
+      "eyebrow": "Ihre Bestellung",
+      "h1": "Öffnen Sie diese Seite über den Link in Ihrer E-Mail.",
+      "line": "Eine Bestellseite öffnet sich nur über den Link, den wir mit der Bestellung gesendet haben. Suchen Sie die E-Mail mit Ihrer Bestellreferenz und folgen Sie dem Link erneut; dieser Browser merkt ihn sich dann 30 Tage lang.",
+      "contact": "Ich finde die E-Mail nicht"
+    },
+    "eyebrow": "Ihre Bestellung",
+    "placedOn": "Aufgegeben am {date}",
+    "progress": "Bestellfortschritt",
+    "status": {
+      "pending_confirmation": "Wird bestätigt",
+      "awaiting_payment": "Zahlung ausstehend",
+      "paid": "Bezahlt",
+      "shipped": "Versandt",
+      "delivered": "Zugestellt",
+      "cancelled": "Storniert",
+      "expired": "Abgelaufen",
+      "refunded": "Erstattet"
+    },
+    "steps": {
+      "pending_confirmation": "Bestellung aufgegeben",
+      "awaiting_payment": "Bestätigt",
+      "paid": "Bezahlt",
+      "shipped": "Versandt",
+      "delivered": "Zugestellt"
+    },
+    "flash": {
+      "paid": "Vielen Dank. Ihre Zahlung ist eingegangen.",
+      "paidPending": "Vielen Dank. Wir warten auf die Bestätigung der Zahlung durch den Zahlungsanbieter; diese Seite aktualisiert sich danach.",
+      "failed": "Die Zahlung ist nicht durchgegangen. Es wurde nichts berechnet; Sie können es erneut versuchen.",
+      "payCancelled": "Zahlung abgebrochen. Ihre Bestellung ist weiterhin reserviert; Sie können unten zahlen.",
+      "cancelled": "Ihre Bestellung wurde storniert. Es wurde nichts berechnet.",
+      "error": "Das hat nicht funktioniert. Bitte versuchen Sie es erneut oder antworten Sie auf Ihre Bestell-E-Mail."
+    },
+    "next": {
+      "pending": "Wir bestätigen Ihre Bestellung",
+      "payCard": "Bereit zur Zahlung",
+      "payTransfer": "Bitte zahlen Sie per Banküberweisung",
+      "paid": "Bezahlt: Wir bereiten Ihre Bestellung für den Versand vor.",
+      "shipped": "Unterwegs",
+      "delivered": "Zugestellt"
+    },
+    "reasons": {
+      "fitment": "Wir prüfen, ob der Motor in Ihr Fahrzeug passt.",
+      "delivery": "Wir kalkulieren die Lieferung an Ihre Adresse.",
+      "vat": "Wir bestätigen die umsatzsteuerliche Behandlung für Ihr Unternehmen."
+    },
+    "heldUntil": "Der Motor ist bis {date} für Sie reserviert.",
+    "payNow": "{amount} per Karte zahlen",
+    "cardNote": "Sie zahlen auf der sicheren Seite des Zahlungsanbieters. Ihre Kartendaten erreichen EngineMarket nie.",
+    "bank": {
+      "holder": "Kontoinhaber",
+      "iban": "IBAN",
+      "bic": "BIC",
+      "name": "Bank",
+      "amount": "Betrag",
+      "reference": "Verwendungszweck"
+    },
+    "carrier": "Spediteur",
+    "tracking": "Sendungsverfolgung",
+    "closed": {
+      "cancelled": "Diese Bestellung wurde storniert.",
+      "expired": "Die Reservierung dieser Bestellung ist vor der Zahlung abgelaufen.",
+      "refunded": "Diese Bestellung wurde erstattet."
+    },
+    "deliverTo": "Lieferadresse",
+    "contact": "Kontakt",
+    "cancel": {
+      "open": "Diese Bestellung stornieren",
+      "line": "Der Motor wird sofort freigegeben, und es wird nichts berechnet.",
+      "confirm": "Ja, Bestellung stornieren"
+    },
+    "summary": "Übersicht",
+    "vatIncl": "Inkl. MwSt.",
+    "delivery": "Lieferung",
+    "total": "Gesamt",
+    "toConfirm": "Wird noch bestätigt",
+    "keepLink": "Diese Seite ist nur für Sie bestimmt. Bewahren Sie den Link aus Ihrer E-Mail auf, um zu ihr zurückzukehren.",
+    "review": {
+      "h": "Bewerten Sie Ihre Bestellung",
+      "lead": "Wie ist es gelaufen: der Motor, die Lieferung, unser Kontakt mit Ihnen? Ihre Bewertung erscheint nach einer kurzen Prüfung auf unserer Bewertungsseite, mit dem Namen unten und Ihrem Land.",
+      "rating": "Ihre Bewertung",
+      "ratingN": "{n, plural, one {# Stern} other {# Sterne}}",
+      "body": "Ihr Bewertungstext",
+      "bodyHint": "Mindestens 10 Zeichen. Bitte keine Telefonnummern, Adressen oder andere persönliche Angaben.",
+      "name": "Angezeigter Name",
+      "nameHint": "Wir schlagen Ihren Vornamen und den Anfangsbuchstaben vor. Sie können ihn ändern.",
+      "consent": "EngineMarket darf diese Bewertung mit dem Namen oben und meinem Land auf seiner Website veröffentlichen.",
+      "submit": "Bewertung senden",
+      "yours": "Ihre Bewertung",
+      "flash": {
+        "sent": "Vielen Dank für Ihre Bewertung.",
+        "invalid": "Bitte wählen Sie eine Bewertung, schreiben Sie mindestens 10 Zeichen, geben Sie einen Namen ein und setzen Sie das Häkchen.",
+        "exists": "Sie haben diese Bestellung bereits bewertet.",
+        "not_delivered": "Sie können die Bestellung bewerten, sobald sie zugestellt wurde.",
+        "withdrawn": "Ihre Bewertung wurde entfernt.",
+        "not_found": "Es gab keine Bewertung zum Entfernen.",
+        "state": "Das hat nicht funktioniert. Bitte laden Sie die Seite neu."
+      },
+      "status": {
+        "pending": "Wartet auf unsere Prüfung: Wir lesen jede Bewertung, bevor sie auf der Bewertungsseite erscheint.",
+        "published": "Auf unserer Bewertungsseite veröffentlicht.",
+        "rejected": "Nicht veröffentlicht, weil {reason}. Antworten Sie auf Ihre Bestell-E-Mail, wenn Sie das für falsch halten.",
+        "withdrawn": "Sie haben diese Bewertung entfernt. Sie wird nicht mehr angezeigt."
+      },
+      "reasons": {
+        "personal_data": "sie persönliche Angaben enthält",
+        "offensive": "sie beleidigende Sprache enthält",
+        "unrelated": "sie sich nicht auf diese Bestellung bezieht",
+        "customer_request": "Sie uns gebeten haben, sie zu entfernen"
+      },
+      "seeAll": "Alle Bewertungen ansehen",
+      "withdraw": "Meine Bewertung entfernen",
+      "withdrawLine": "Ihre Bewertung wird auf der Website nicht mehr angezeigt.",
+      "withdrawConfirm": "Ja, entfernen"
+    }
+  },
+  "reviews": {
+    "metaTitle": "Bewertungen von Käufern",
+    "metaDescription": "Bewertungen, die Käufer von EngineMarket nach der Zustellung ihres Motors geschrieben haben: eine pro Bestellung, veröffentlicht, ob gut oder schlecht.",
+    "title": "Bewertungen von Käufern",
+    "lead": "Jede Bewertung hier wurde von einem Käufer geschrieben, dessen Bestellung wir zugestellt haben, über den privaten Link in seiner Bestell-E-Mail.",
+    "stars": "Bewertet mit {rating} von 5",
+    "average": "{average} von 5",
+    "basedOn": "{count, plural, one {aus # Bewertung} other {aus # Bewertungen}}",
+    "verified": "Zugestellte Bestellung",
+    "deliveredOn": "zugestellt {date}",
+    "listLabel": "Bewertungen, neueste zuerst",
+    "empty": {
+      "h": "Noch keine Bewertungen",
+      "p": "Bewertungen erscheinen hier, sobald Käufer ihre Motoren erhalten und darüber geschrieben haben. Wir schreiben keine Bewertungen selbst und übernehmen keine von anderen Websites."
+    },
+    "homeTitle": "Von Käufern, nach der Zustellung",
+    "homeAll": "Alle Bewertungen lesen",
+    "policy": {
+      "h": "So funktionieren Bewertungen",
+      "items": [
+        "Nur ein Käufer, dessen Bestellung zugestellt wurde, kann eine Bewertung schreiben, über den privaten Link in seiner Bestell-E-Mail. Eine Bewertung pro Bestellung.",
+        "Wir lesen jede Bewertung, bevor sie erscheint, und veröffentlichen sie, ob sie gut oder schlecht ist.",
+        "Wir veröffentlichen keine Bewertung, die persönliche Angaben enthält, beleidigend ist oder sich nicht auf die Bestellung bezieht, und sagen dem Käufer, warum.",
+        "Wir bezahlen nicht für Bewertungen, bieten nichts als Gegenleistung und ändern nicht, was Käufer schreiben.",
+        "Käufer können ihre Bewertung jederzeit entfernen."
+      ]
+    }
+  },
+  "shortlist": {
+    "save": "{label} merken",
+    "unsave": "{label} aus den gemerkten entfernen",
+    "saveShort": "Merken",
+    "savedShort": "Gemerkt",
+    "compare": "{label} zum Vergleich hinzufügen",
+    "uncompare": "{label} aus dem Vergleich entfernen",
+    "compareShort": "Vergleichen",
+    "comparingShort": "Im Vergleich",
+    "compareFullShort": "Vergleich voll",
+    "compareFull": "Der Vergleich fasst {max} Inserate. Entfernen Sie zuerst eines.",
+    "trayLabel": "Vergleich",
+    "trayCount": "{count} von {max} vergleichen",
+    "clear": "Leeren",
+    "compareNow": "Vergleichen",
+    "addOneMore": "Noch eines hinzufügen",
+    "recentTitle": "Zuletzt angesehen",
+    "savedTitle": "Gemerkte Motoren",
+    "savedAll": "Alle gemerkten Motoren",
+    "savedCount": "{count, plural, one {# gemerktes Inserat} other {# gemerkte Inserate}}",
+    "clearSaved": "Alle entfernen",
+    "loading": "Ihre gemerkten Motoren werden geladen",
+    "error": "Ihre gemerkten Motoren konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "savedLink": "{count, plural, =0 {Gemerkte Motoren} one {Gemerkte Motoren, # Inserat} other {Gemerkte Motoren, # Inserate}}",
+    "savedMeta": "Gemerkte Motoren",
+    "savedLead": "In diesem Browser, auf diesem Gerät gespeichert. Kein Konto nötig, und bei uns wird nichts gespeichert.",
+    "savedEmptyTitle": "Noch nichts gemerkt.",
+    "savedEmptyLine": "Mit dem Lesezeichen an jedem Inserat behalten Sie es hier, während Sie Optionen vergleichen oder auf ein Angebot warten.",
+    "savedBrowse": "Bestand ansehen",
+    "compareMeta": "Motoren vergleichen",
+    "compareH1": "Vergleich",
+    "compareLead": "Nebeneinander, mit der Quelle jedes Werts. Unterschiede sind markiert.",
+    "compareEmptyTitle": "Wählen Sie zwei oder drei Inserate zum Vergleich.",
+    "compareEmptyLine": "Nutzen Sie die Vergleichen-Schaltfläche an einem Inserat im Bestand.",
+    "unit": "Dieses Aggregat",
+    "family": "Motorbaureihe, veröffentlichte Daten",
+    "familyNote": "Veröffentlichte Daten für den Motortyp, keine Messungen an diesen Aggregaten.",
+    "remove": "Entfernen",
+    "quote": "Angebot anfragen",
+    "openListing": "Inserat öffnen",
+    "differs": "abweichend",
+    "notStated": "Keine Angabe",
+    "photo": "Foto"
+  },
+  "common": {
+    "next": "Verwandte Themen",
+    "links": {
+      "sourcing": {
+        "title": "Motorbeschaffung",
+        "text": "Nicht im Bestand? Nennen Sie uns den Code oder das Fahrzeug.",
+        "cta": "Beschaffung anfragen"
+      },
+      "trade": {
+        "title": "Händlerkonten",
+        "text": "Belieferung von Werkstätten und Wiederverkäufern.",
+        "cta": "Nach einem Händlerkonto fragen"
+      },
+      "delivery": {
+        "title": "Lieferung in ganz Europa",
+        "text": "Je Bestellung mit dem Spediteur kalkuliert.",
+        "cta": "Nach der Lieferung fragen"
+      },
+      "standards": {
+        "title": "Zustandsbewertung und Prüfung",
+        "text": "Wie der Zustand beschrieben wird und was Sie vor der Bestellung fragen sollten.",
+        "cta": "Leitfaden lesen"
+      },
+      "inventory": {
+        "title": "Motorenbestand",
+        "text": "Suchen Sie nach Motorcode oder nach Fahrzeug.",
+        "cta": "Bestand ansehen"
+      }
+    },
+    "englishOnlyLegal": "Dieses Dokument ist nur auf Englisch verfügbar. Es wurde nicht übersetzt, weil ein Rechtstext von einer dafür qualifizierten Person übersetzt werden sollte.",
+    "englishOnlyReference": "Die folgenden Referenzinformationen sind nur auf Englisch verfügbar."
+  }
+}

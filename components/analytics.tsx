@@ -1,5 +1,6 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useEffect, useState } from "react";
 import { CONSENT_KEY, consentValue, eventRequest, readConsent, type AnalyticsConfig, type Consent, type EventName, type EventProps } from "@/lib/analytics/core";
 
@@ -60,6 +61,7 @@ export interface ConsentLabels {
  * works without scripts, so it cannot report itself).
  */
 export function Analytics({ config, labels }: { config: AnalyticsConfig; labels: ConsentLabels }) {
+  const lp = useLinker();
   const [ask, setAsk] = useState(false);
 
   useEffect(() => {
@@ -100,7 +102,7 @@ export function Analytics({ config, labels }: { config: AnalyticsConfig; labels:
     <section className="consent" aria-label={labels.region}>
       <p className="consent__text">
         {labels.text}{" "}
-        <a className="link" href="/legal/cookies">
+        <a className="link" href={lp("/legal/cookies")}>
           {labels.more}
         </a>
       </p>

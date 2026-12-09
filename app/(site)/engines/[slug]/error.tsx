@@ -1,9 +1,11 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 
 export default function EngineError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const lp = useLinker();
   const t = useTranslations("pdp");
   useEffect(() => {
     console.error(error);
@@ -18,7 +20,7 @@ export default function EngineError({ error, reset }: { error: Error & { digest?
             <button className="btn btn--red btn--sm" type="button" onClick={() => reset()}>
               {t("retry")}
             </button>
-            <a className="btn btn--outline btn--sm" href="/engines">
+            <a className="btn btn--outline btn--sm" href={lp("/engines")}>
               {t("backToInventory")}
             </a>
           </div>

@@ -1,3 +1,4 @@
+import { localePath, toLocale } from "@/i18n/config";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { sameOrigin } from "@/lib/api";
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
 
   const res = isJson
     ? NextResponse.json({ ids, count: ids.length, error }, { status: error ? 409 : 200 })
-    : NextResponse.redirect(new URL(error ? `/cart?error=${error}` : "/cart", req.url), 303);
+    : NextResponse.redirect(new URL(localePath(toLocale(body.locale), error ? `/cart?error=${error}` : "/cart"), req.url), 303);
   res.cookies.set(CART_COOKIE, ids.join(","), { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 30, httpOnly: false, secure: req.url.startsWith("https:") });
   return res;
 }

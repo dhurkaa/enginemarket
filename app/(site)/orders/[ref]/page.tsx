@@ -1,3 +1,4 @@
+import { linker } from "@/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -12,7 +13,9 @@ import { OrderReview } from "@/components/reviews";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("order"))("eyebrow"), robots: { index: false, follow: false } };
+}
 
 type Props = { params: Promise<{ ref: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -25,6 +28,7 @@ const STEPS: { status: OrderStatus; at: keyof FullOrder }[] = [
 ];
 
 export default async function OrderPage({ params, searchParams }: Props) {
+  const lp = await linker();
   const { ref } = await params;
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
@@ -71,7 +75,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <span className="status-pill" data-status={o.status}>
               {t(`status.${o.status}`)}
             </span>{" "}
-            {t("placedOn", { date: formatDateTime(o.created_at) })}
+            {t("placedOn", { date: formatDateTime(o.created_at, locale) })}
           </p>
         </header>
 
@@ -89,7 +93,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
                   <li key={st.status} data-done={reached(k)} aria-current={o.status === st.status ? "step" : undefined}>
                     <span className="order-steps__dot" aria-hidden="true" />
                     <span className="order-steps__label">{t(`steps.${st.status}`)}</span>
-                    {o[st.at] && <span className="order-steps__at">{formatDateTime(String(o[st.at]))}</span>}
+                    {o[st.at] && <span className="order-steps__at">{formatDateTime(String(o[st.at]), locale)}</span>}
                   </li>
                 ))}
               </ol>
@@ -104,20 +108,20 @@ export default async function OrderPage({ params, searchParams }: Props) {
                       <li key={r}>{t(`reasons.${r}`)}</li>
                     ))}
                   </ul>
-                  {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at) })}</p>}
+                  {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at, locale) })}</p>}
                 </>
               )}
               {o.status === "awaiting_payment" && o.payment_method === "card" && o.total_gross_cents != null && (
                 <>
                   <h2 className="h3">{t("next.payCard")}</h2>
-                  <form action={`/orders/${o.ref}/action`} method="post">
+                  <form action={lp(`/orders/${o.ref}/action`)} method="post">
                     <input type="hidden" name="action" value="pay" />
                     <button className="btn btn--red" type="submit">
-                      {t("payNow", { amount: formatCents(o.total_gross_cents) })}
+                      {t("payNow", { amount: formatCents(o.total_gross_cents, locale) })}
                     </button>
                   </form>
                   <p className="form-note">{t("cardNote")}</p>
-                  {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at) })}</p>}
+                  {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at, locale) })}</p>}
                 </>
               )}
               {o.status === "awaiting_payment" && o.payment_method === "bank_transfer" && o.total_gross_cents != null && (
@@ -129,7 +133,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
                       [t("bank.iban"), formatIban(bank.iban)],
                       [t("bank.bic"), bank.bic],
                       [t("bank.name"), bank.bankName],
-                      [t("bank.amount"), formatCents(o.total_gross_cents)],
+                      [t("bank.amount"), formatCents(o.total_gross_cents, locale)],
                       [t("bank.reference"), o.ref],
                     ]
                       .filter(([, v]) => v)
@@ -140,7 +144,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
                         </div>
                       ))}
                   </dl>
-                  {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at) })}</p>}
+                  {o.expires_at && <p className="muted">{t("heldUntil", { date: formatDateTime(o.expires_at, locale) })}</p>}
                 </>
               )}
               {o.status === "paid" && <h2 className="h3">{t("next.paid")}</h2>}
@@ -210,7 +214,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             {(o.status === "pending_confirmation" || o.status === "awaiting_payment") && (
               <details className="order-cancel">
                 <summary>{t("cancel.open")}</summary>
-                <form action={`/orders/${o.ref}/action`} method="post">
+                <form action={lp(`/orders/${o.ref}/action`)} method="post">
                   <input type="hidden" name="action" value="cancel" />
                   <p className="muted">{t("cancel.line")}</p>
                   <button className="btn btn--outline btn--sm" type="submit">
@@ -230,22 +234,22 @@ export default async function OrderPage({ params, searchParams }: Props) {
                     {i.title}
                     <small className="muted"> · {i.sku}</small>
                   </span>
-                  <span className="tnum">{formatCents(i.unit_gross_cents)}</span>
+                  <span className="tnum">{formatCents(i.unit_gross_cents, locale)}</span>
                 </li>
               ))}
             </ul>
             <dl>
               <div className="summary__small">
                 <dt>{t("vatIncl")}</dt>
-                <dd className="tnum">{formatCents(sumCents([o.items_vat_cents, o.shipping_vat_cents ?? 0]))}</dd>
+                <dd className="tnum">{formatCents(sumCents([o.items_vat_cents, o.shipping_vat_cents ?? 0]), locale)}</dd>
               </div>
               <div>
                 <dt>{t("delivery")}</dt>
-                <dd className="tnum">{o.shipping_gross_cents != null ? formatCents(o.shipping_gross_cents) : t("toConfirm")}</dd>
+                <dd className="tnum">{o.shipping_gross_cents != null ? formatCents(o.shipping_gross_cents, locale) : t("toConfirm")}</dd>
               </div>
               <div className="summary__total">
                 <dt>{t("total")}</dt>
-                <dd className="tnum">{o.total_gross_cents != null ? formatCents(o.total_gross_cents) : t("toConfirm")}</dd>
+                <dd className="tnum">{o.total_gross_cents != null ? formatCents(o.total_gross_cents, locale) : t("toConfirm")}</dd>
               </div>
             </dl>
             <p className="form-note">{t("keepLink")}</p>

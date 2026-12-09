@@ -1,3 +1,4 @@
+import { useLinker } from "@/i18n/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
 const delay = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
@@ -47,11 +48,12 @@ export function PhotoHero({
 }
 
 export function Crumbs({ label, items }: { label: string; items: { href?: string; label: string }[] }) {
+  const lp = useLinker();
   return (
     <nav aria-label={label}>
       <ol className="crumbs">
         {items.map((it, i) => (
-          <li key={i}>{it.href ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}</li>
+          <li key={i}>{it.href ? <a href={lp(it.href)}>{it.label}</a> : <span aria-current="page">{it.label}</span>}</li>
         ))}
       </ol>
     </nav>

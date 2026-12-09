@@ -1,5 +1,6 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Chevron } from "@/components/icons";
@@ -11,6 +12,7 @@ import type { CarMake } from "@/lib/inventory/car-tree";
  * exact version is confirmed against the VIN.
  */
 export function CarFinder({ makes }: { makes: CarMake[] }) {
+  const lp = useLinker();
   const t = useTranslations("home.finder");
   const [make, setMake] = useState(makes[0]?.make ?? "");
   const current = makes.find((m) => m.make === make) ?? makes[0];
@@ -57,7 +59,7 @@ export function CarFinder({ makes }: { makes: CarMake[] }) {
         <ul>
           {currentGroup.cars.map((c) => (
             <li key={c.id}>
-              <a href={c.href}>
+              <a href={lp(c.href)}>
                 <span className="car-finder__name">
                   {c.label}
                   {c.chassis && <span className="data"> {c.chassis}</span>}

@@ -1,8 +1,10 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useTranslations } from "next-intl";
 
 export default function CatalogError({ reset }: { error: Error; reset: () => void }) {
+  const lp = useLinker();
   const t = useTranslations("catalog");
   return (
     <main>
@@ -14,7 +16,7 @@ export default function CatalogError({ reset }: { error: Error; reset: () => voi
             <button className="btn btn--red btn--sm" type="button" onClick={() => reset()}>
               {t("retry")}
             </button>
-            <a className="btn btn--outline btn--sm" href="/sourcing">
+            <a className="btn btn--outline btn--sm" href={lp("/sourcing")}>
               {t("emptySourcing")}
             </a>
           </div>

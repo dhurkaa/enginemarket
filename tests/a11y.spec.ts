@@ -34,6 +34,12 @@ const PAGES = [
   "/legal/terms",
   "/engines?q=ZZZ999",
   "/no-such-page",
+  // Other languages: the same pages, plus the two places where English text sits inside a translated page.
+  "/sk",
+  "/de/engines",
+  "/cs/contact",
+  "/sk/legal/terms",
+  "/de/engines/b58b30b-bmw-em-0001",
 ];
 
 for (const vp of [

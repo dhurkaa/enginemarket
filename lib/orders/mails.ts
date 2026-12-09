@@ -1,5 +1,7 @@
 import "server-only";
 import { site } from "@/config/site";
+import { mailTexts } from "@/content/mails";
+import { toLocale } from "@/i18n/config";
 import { formatDateTime, formatIban } from "@/lib/format";
 import { lines, salesInbox } from "@/lib/mailer";
 import type { QueuedMail } from "@/lib/outbox";
@@ -12,16 +14,6 @@ import type { Attention, BankSnapshot, FullOrder } from "./service";
 
 export type OrderMail = "placed" | "confirmed" | "paid" | "shipped" | "delivered" | "cancelled" | "expired" | "refunded";
 
-const money = (cents: number | null) => (cents == null ? "to be confirmed" : formatCents(cents));
-
-function summary(o: FullOrder) {
-  return [
-    ...o.items.map((i) => `  ${i.title} (${i.sku})  ${formatCents(i.unit_gross_cents)}`),
-    `  Delivery to ${o.ship_country}  ${money(o.shipping_gross_cents)}`,
-    `  Total incl. VAT  ${money(o.total_gross_cents)}`,
-  ].join("\n");
-}
-
 export interface MailContext {
   /** The customer's private order link. */
   link: string;
@@ -33,73 +25,57 @@ export interface MailContext {
   refundCents?: number;
 }
 
+/** The order's lines and totals as plain text, with labels and money in the given language. */
+function summary(o: FullOrder, locale: string) {
+  const t = mailTexts[toLocale(locale)];
+  const money = (cents: number | null) => (cents == null ? t.toBeConfirmed : formatCents(cents, locale));
+  return [
+    ...o.items.map((i) => `  ${i.title} (${i.sku})  ${formatCents(i.unit_gross_cents, locale)}`),
+    `  ${t.deliveryTo(o.ship_country)}  ${money(o.shipping_gross_cents)}`,
+    `  ${t.totalInclVat}  ${money(o.total_gross_cents)}`,
+  ].join("\n");
+}
+
 export function orderMails(kind: OrderMail, o: FullOrder, ctx: MailContext): QueuedMail[] {
   const { link, note = "" } = ctx;
+  // The buyer is written to in the language they ordered in (content/mails.ts); the team in English.
+  const locale = toLocale(o.locale);
+  const t = mailTexts[locale];
+  const money = (cents: number | null) => (cents == null ? t.toBeConfirmed : formatCents(cents, locale));
   const bank =
     o.payment_method === "bank_transfer" && o.total_gross_cents != null && ctx.bank
       ? lines({
-          "Account holder": ctx.bank.holder,
-          IBAN: formatIban(ctx.bank.iban),
-          BIC: ctx.bank.bic,
-          Bank: ctx.bank.bankName,
-          Amount: formatCents(o.total_gross_cents),
-          Reference: o.ref,
+          [t.bank.holder]: ctx.bank.holder,
+          [t.bank.iban]: formatIban(ctx.bank.iban),
+          [t.bank.bic]: ctx.bank.bic,
+          [t.bank.bank]: ctx.bank.bankName,
+          [t.bank.amount]: formatCents(o.total_gross_cents, locale),
+          [t.bank.reference]: o.ref,
         })
       : "";
-  const pay =
-    o.status === "awaiting_payment"
-      ? o.payment_method === "card"
-        ? `Pay securely by card from your order page:\n${link}`
-        : `Please pay by bank transfer, quoting the reference exactly:\n${bank}`
-      : "";
+  const pay = o.status === "awaiting_payment" ? (o.payment_method === "card" ? `${t.payCard}\n${link}` : `${t.payTransfer}\n${bank}`) : "";
+  const page = `${t.orderPage} ${link}`;
 
   const customer: Record<OrderMail, { subject: string; body: string[] }> = {
     placed: {
-      subject: `Your order ${o.ref}`,
+      subject: t.placed.subject(o.ref),
       body: [
-        `Thank you, ${o.name}. We have your order ${o.ref} and the engine is held for you${o.expires_at ? ` until ${formatDateTime(o.expires_at)}` : ""}.`,
-        summary(o),
-        o.status === "pending_confirmation"
-          ? "Before anything is charged we confirm the fit for your vehicle and the delivery price. You will hear from us by email; nothing is due until then."
-          : pay,
-        `Your order page: ${link}`,
+        t.placed.thanks(o.name, o.ref, o.expires_at ? formatDateTime(o.expires_at, locale) : null),
+        summary(o, locale),
+        o.status === "pending_confirmation" ? t.placed.pending : pay,
+        page,
       ],
     },
-    confirmed: {
-      subject: `Order ${o.ref} confirmed: ready for payment`,
-      body: [`We have confirmed your order ${o.ref}.`, note, summary(o), pay, `Your order page: ${link}`],
-    },
-    paid: {
-      subject: `Payment received for ${o.ref}`,
-      body: [`We have received ${money(o.total_gross_cents)} for order ${o.ref}. We now prepare it for dispatch and write again with tracking.`, `Your order page: ${link}`],
-    },
+    confirmed: { subject: t.confirmed.subject(o.ref), body: [t.confirmed.line(o.ref), note, summary(o, locale), pay, page] },
+    paid: { subject: t.paid.subject(o.ref), body: [t.paid.line(money(o.total_gross_cents), o.ref), page] },
     shipped: {
-      subject: `Order ${o.ref} is on its way`,
-      body: [
-        `Your order ${o.ref} has been handed to ${o.carrier ?? "the carrier"}.`,
-        lines({ "Tracking number": o.tracking_number, Tracking: o.tracking_url }),
-        "Please inspect the package on delivery and note any damage on the delivery note before you sign.",
-        `Your order page: ${link}`,
-      ],
+      subject: t.shipped.subject(o.ref),
+      body: [t.shipped.line(o.ref, o.carrier), lines({ [t.shipped.trackingNumber]: o.tracking_number, [t.shipped.tracking]: o.tracking_url }), t.shipped.inspect, page],
     },
-    delivered: {
-      subject: `Order ${o.ref} delivered: how did it go?`,
-      body: [
-        `Our records show order ${o.ref} as delivered. Thank you for buying from ${site.name}.`,
-        "If anything is not right with the engine or the delivery, reply to this mail and we will sort it out.",
-        `If you have a minute, tell other buyers how it went. Reviews can only be written from this private link, so every review on our site comes from a real, delivered order. We publish good and bad ones alike:
-${link}#review`,
-      ],
-    },
-    cancelled: { subject: `Order ${o.ref} cancelled`, body: [`Order ${o.ref} has been cancelled and nothing will be charged.`, note] },
-    expired: {
-      subject: `Order ${o.ref} has expired`,
-      body: [`The hold on order ${o.ref} has run out before payment, so the engine has been released. Reply to this mail if you still want it.`],
-    },
-    refunded: {
-      subject: `Refund for ${o.ref}`,
-      body: [`We have refunded ${money(ctx.refundCents ?? o.refunded_total_cents)} for order ${o.ref}. Card refunds usually show within 5–10 working days.`, note],
-    },
+    delivered: { subject: t.delivered.subject(o.ref), body: [t.delivered.line(o.ref, site.name), t.delivered.problem, `${t.delivered.review}\n${link}#review`] },
+    cancelled: { subject: t.cancelled.subject(o.ref), body: [t.cancelled.line(o.ref), note] },
+    expired: { subject: t.expired.subject(o.ref), body: [t.expired.line(o.ref)] },
+    refunded: { subject: t.refunded.subject(o.ref), body: [t.refunded.line(money(ctx.refundCents ?? o.refunded_total_cents), o.ref), note] },
   };
 
   const c = customer[kind];
@@ -112,7 +88,7 @@ ${link}#review`,
       to: o.email,
       replyTo: ctx.settings.contact.email || null,
       subject: `${site.name}: ${c.subject}`,
-      text: [`Hello ${o.name},`, "", ...c.body.filter(Boolean).flatMap((b) => [b, ""]), `${site.name} · ${site.url}`].join("\n"),
+      text: [t.hello(o.name), "", ...c.body.filter(Boolean).flatMap((b) => [b, ""]), `${site.name} · ${site.url}`].join("\n"),
     },
     {
       entity: "order",
@@ -125,7 +101,7 @@ ${link}#review`,
       text: [
         lines({ Order: o.ref, Status: o.status, Customer: `${o.name} <${o.email}> ${o.phone}`, Company: o.company, "VAT ID": o.vat_id, Country: o.ship_country }),
         "",
-        summary(o),
+        summary(o, "en"),
         note ? `\nNote: ${note}` : "",
         `\nAdmin: ${site.url}/admin/orders/${o.id}`,
       ].join("\n"),

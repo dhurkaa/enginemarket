@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { LOCALE_HEADER, routeLocale } from "@/i18n/config";
 import { analyticsOrigin } from "@/lib/analytics/core";
 import { buildCsp, newNonce } from "@/lib/csp";
 
@@ -15,22 +16,37 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL("/admin/login", req.url));
   }
 
-  // An order link from an e-mail carries the secret in its address. It is handed to a route that checks it,
-  // stores it in a cookie only that order's pages receive, and redirects to the same address without it —
-  // so the secret does not stay in the address bar, the history, a screenshot or a shared link.
-  if (ORDER_PAGE.test(pathname) && searchParams.has("t")) {
-    const open = req.nextUrl.clone();
-    open.pathname = `${pathname}/open`;
-    return NextResponse.rewrite(open);
+  // The language is the first part of the address (/sk/engines); English has none. The application's routes
+  // know nothing of it: they are shown the address without the prefix and told the language in a header.
+  const routed = routeLocale(pathname);
+  if (routed.redirect) {
+    const to = req.nextUrl.clone();
+    to.pathname = routed.redirect;
+    return NextResponse.redirect(to, 308);
   }
 
   const nonce = newNonce();
   const csp = buildCsp(nonce, { dev: DEV, https: HTTPS_SITE, connect: ANALYTICS ? [ANALYTICS] : [] });
-  // The request copy is how the renderer learns the nonce; a value sent by the client is overwritten.
+  // The request copy is how the renderer learns the nonce and the language; values sent by the client are overwritten.
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
   headers.set("content-security-policy", csp);
-  const res = NextResponse.next({ request: { headers } });
+  headers.set(LOCALE_HEADER, routed.locale);
+
+  let path = routed.path;
+  // An order link from an e-mail carries the secret in its address. It is handed to a route that checks it,
+  // stores it in a cookie only that order's pages receive, and redirects to the same address without it —
+  // so the secret does not stay in the address bar, the history, a screenshot or a shared link.
+  if (ORDER_PAGE.test(path) && searchParams.has("t")) path = `${path}/open`;
+
+  let res: NextResponse;
+  if (path === pathname) {
+    res = NextResponse.next({ request: { headers } });
+  } else {
+    const to = req.nextUrl.clone();
+    to.pathname = path;
+    res = NextResponse.rewrite(to, { request: { headers } });
+  }
   res.headers.set("content-security-policy", csp);
   return res;
 }

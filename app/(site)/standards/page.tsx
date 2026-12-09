@@ -1,3 +1,5 @@
+import { pageAlternates } from "@/lib/seo/alternates";
+import { linker } from "@/i18n/server";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { FactGrid } from "@/components/site-sections";
@@ -8,18 +10,19 @@ import { PhotoHero } from "@/components/site-ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("standards");
-  return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/standards" } };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: await pageAlternates("/standards") };
 }
 
 const GRADES = ["A", "B", "C"] as const;
 const ASK = ["checks", "documents", "included", "warranty"] as const;
 
 export default async function StandardsPage() {
+  const lp = await linker();
   const t = await getTranslations("standards");
   return (
     <main>
       <PhotoHero id="standards-h" title={t("h1")} lead={t("lead")} photo={brandPhoto("pistons")} caption={t("caption")} tone="mono">
-        <a className="btn btn--outline" href="/contact?type=condition">
+        <a className="btn btn--outline" href={lp("/contact?type=condition")}>
           {t("cta")}
         </a>
       </PhotoHero>

@@ -1,3 +1,4 @@
+import { linker } from "@/i18n/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
 import type { PublicReview, Review } from "@/lib/reviews/service";
@@ -68,6 +69,7 @@ export async function ReviewCard({ r, headingLevel = 3 }: { r: PublicReview; hea
 }
 
 export async function ReviewSummary({ count, average, link }: { count: number; average: number; link?: boolean }) {
+  const lp = await linker();
   const t = await getTranslations("reviews");
   const inner = (
     <>
@@ -77,7 +79,7 @@ export async function ReviewSummary({ count, average, link }: { count: number; a
     </>
   );
   return link ? (
-    <a className="review-summary" href="/reviews">
+    <a className="review-summary" href={lp("/reviews")}>
       {inner}
     </a>
   ) : (
@@ -103,6 +105,7 @@ export async function ReviewPolicy({ id = "review-policy" }: { id?: string }) {
 }
 
 export async function OrderReview({ orderRef, review, suggestedName, flash }: { orderRef: string; review: Review | null; suggestedName: string; flash: string }) {
+  const lp = await linker();
   const t = await getTranslations("order.review");
   const bad = ["invalid", "exists", "not_delivered", "not_found", "state"].includes(flash);
   return (
@@ -128,7 +131,7 @@ export async function OrderReview({ orderRef, review, suggestedName, flash }: { 
             {review.status === "published" && (
               <>
                 {" "}
-                <a className="link" href="/reviews">
+                <a className="link" href={lp("/reviews")}>
                   {t("seeAll")}
                 </a>
               </>
@@ -137,7 +140,7 @@ export async function OrderReview({ orderRef, review, suggestedName, flash }: { 
           {review.status !== "withdrawn" && (
             <details className="order-cancel">
               <summary>{t("withdraw")}</summary>
-              <form action={`/orders/${orderRef}/action`} method="post">
+              <form action={lp(`/orders/${orderRef}/action`)} method="post">
                 <input type="hidden" name="action" value="withdraw-review" />
                 <p className="muted">{t("withdrawLine")}</p>
                 <button className="btn btn--outline btn--sm" type="submit">
@@ -148,7 +151,7 @@ export async function OrderReview({ orderRef, review, suggestedName, flash }: { 
           )}
         </>
       ) : (
-        <form className="order-review__form" action={`/orders/${orderRef}/action`} method="post">
+        <form className="order-review__form" action={lp(`/orders/${orderRef}/action`)} method="post">
           <input type="hidden" name="action" value="review" />
           <p className="muted">{t("lead")}</p>
 

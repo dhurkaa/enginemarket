@@ -1,3 +1,6 @@
+import { localePath } from "@/i18n/config";
+import { pageAlternates, shareBasics } from "@/lib/seo/alternates";
+import { linker, pageLocale } from "@/i18n/server";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -31,7 +34,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const e = await engineBySlug(slug);
-  if (!e) return { title: "Not found", robots: { index: false } };
+  if (!e) return { title: (await getTranslations("notFound"))("eyebrow"), robots: { index: false } };
   const tk = await getTranslations("kind");
   const t = await getTranslations("pdp");
   const kind = e.listingKind.value ? tk(e.listingKind.value) : tk("unknown");
@@ -41,12 +44,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: enginePath(e) },
+    alternates: await pageAlternates(enginePath(e)),
     openGraph: {
-      type: "website",
+      ...(await shareBasics()),
       title,
       description,
-      url: enginePath(e),
+      url: localePath(await pageLocale(), enginePath(e)),
     },
     twitter: { card: "summary_large_image", title, description },
   };
@@ -55,10 +58,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
 
 export default async function EnginePage({ params }: Props) {
+  const locale = await pageLocale();
+  const lp = await linker();
   const { slug } = await params;
   const e = await engineBySlug(slug);
   if (!e) notFound();
-  if (e.slug !== slug) permanentRedirect(enginePath(e));
+  if (e.slug !== slug) permanentRedirect(lp(enginePath(e)));
 
   const t = await getTranslations("pdp");
   const tk = await getTranslations("kind");
@@ -76,7 +81,7 @@ export default async function EnginePage({ params }: Props) {
   const tl = await getTranslations("shortlist");
   const stock = e.reservedUntil ? "reserved" : e.stockStatus;
 
-  const productData = productLd(e, { base: site.url, path: enginePath(e), title, kind, currency: site.currency, seller: site.name, orderable: order.ok });
+  const productData = productLd(e, { base: site.url, path: lp(enginePath(e)), title, kind, currency: site.currency, seller: site.name, orderable: order.ok });
 
   const source = (s: Verification) => (s === "verified" ? null : t(`source.${s}`));
   const extra: { label: string; value: string; note: string | null; data?: boolean }[] = [];
@@ -84,9 +89,9 @@ export default async function EnginePage({ params }: Props) {
     if (s.value != null) extra.push({ label, value: fmt(s.value), note: source(s.status), data });
   };
   add(ts("fuelLabel"), e.fuel, (v) => ts(`fuel.${v}`));
-  add(ts("displacement"), e.displacementCc, (v) => formatCc(v), true);
-  add(ts("power"), e.powerKw, (v) => `${formatNumber(v)} kW · ${kwToPs(v)} PS`, true);
-  add(ts("mileage"), e.mileageKm, (v) => formatKm(v), true);
+  add(ts("displacement"), e.displacementCc, (v) => formatCc(v, locale), true);
+  add(ts("power"), e.powerKw, (v) => `${formatNumber(v, locale)} kW · ${kwToPs(v)} PS`, true);
+  add(ts("mileage"), e.mileageKm, (v) => formatKm(v, locale), true);
   add(ts("condition"), e.condition, (v) => ts(`conditions.${v}`));
   add(ts("tested"), e.testStatus, (v) => ts(`tests.${v}`));
   add(ts("grade"), e.grade, (v) => v);
@@ -103,7 +108,11 @@ export default async function EnginePage({ params }: Props) {
     { label: t("availability"), value: t(`status.${stock}`) },
     {
       label: t("price"),
-      value: e.price ? (e.price.vatShown && e.price.vatIncluded ? t("priceVat", { price: formatEur(e.price.amountEur) }) : formatEur(e.price.amountEur)) : t("priceOnRequest"),
+      value: e.price
+        ? e.price.vatShown && e.price.vatIncluded
+          ? t("priceVat", { price: formatEur(e.price.amountEur, locale) })
+          : formatEur(e.price.amountEur, locale)
+        : t("priceOnRequest"),
     },
   ];
   const ask = (type: string) => `/contact?type=${type}&engine=${encodeURIComponent(e.id)}`;
@@ -114,9 +123,9 @@ export default async function EnginePage({ params }: Props) {
       <JsonLd data={productData} />
       <JsonLd
         data={breadcrumbLd(site.url, [
-          { name: t("engines"), path: "/engines" },
-          { name: brand.label, path: `/engines?brand=${brandKey(e.manufacturer)}` },
-          { name: code, path: enginePath(e) },
+          { name: t("engines"), path: lp("/engines") },
+          { name: brand.label, path: lp(`/engines?brand=${brandKey(e.manufacturer)}`) },
+          { name: code, path: lp(enginePath(e)) },
         ])}
       />
       <div className="wrap">
@@ -152,7 +161,7 @@ export default async function EnginePage({ params }: Props) {
                 <p className="offer__price">
                   {e.price ? (
                     <>
-                      <span className="data">{formatEur(e.price.amountEur)}</span>
+                      <span className="data">{formatEur(e.price.amountEur, locale)}</span>
                       {e.price.vatShown && e.price.vatIncluded && <small>{t("inclVat")}</small>}
                     </>
                   ) : (
@@ -209,14 +218,14 @@ export default async function EnginePage({ params }: Props) {
             <ul className="assure" data-seq="fade" style={d(400)}>
               {site.baseCountry.published && (
                 <li>
-                  <a href="/delivery">{t("assure.delivery", { country: site.baseCountry.value })}</a>
+                  <a href={lp("/delivery")}>{t("assure.delivery", { country: site.baseCountry.value })}</a>
                 </li>
               )}
               <li>
-                <a href={ask("fitment")}>{t("assure.fit")}</a>
+                <a href={lp(ask("fitment"))}>{t("assure.fit")}</a>
               </li>
               <li>
-                <a href="/standards">{t("assure.written")}</a>
+                <a href={lp("/standards")}>{t("assure.written")}</a>
               </li>
             </ul>
             {stats.count > 0 && (
@@ -235,7 +244,7 @@ export default async function EnginePage({ params }: Props) {
               <h2 id="related-h" className="h2">
                 {t("related")}
               </h2>
-              <a className="link-red" href={`/engines?brand=${brandKey(e.manufacturer)}`}>
+              <a className="link-red" href={lp(`/engines?brand=${brandKey(e.manufacturer)}`)}>
                 {t("relatedAll", { maker: brand.label.split(" / ")[0] })}
                 <Chevron size={11} />
               </a>

@@ -1,3 +1,4 @@
+import { linker, pageLocale } from "@/i18n/server";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -20,6 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function CartPage({ searchParams }: Props) {
+  const locale = await pageLocale();
+  const lp = await linker();
   const t = await getTranslations("cart");
   const tk = await getTranslations("kind");
   const sp = await searchParams;
@@ -50,7 +53,7 @@ export default async function CartPage({ searchParams }: Props) {
           <div className="empty" style={{ marginBottom: 96 }}>
             <h2 className="h3">{t("empty")}</h2>
             <p className="muted">{t("emptyLine")}</p>
-            <a className="btn btn--red btn--sm" href="/engines">
+            <a className="btn btn--red btn--sm" href={lp("/engines")}>
               {t("browse")}
             </a>
           </div>
@@ -66,13 +69,13 @@ export default async function CartPage({ searchParams }: Props) {
                   const cut = photo ? cutoutFor(photo.url) : null;
                   return (
                     <li key={e.id} className="line" data-unavailable={reason ? "true" : undefined}>
-                      <a className="line__media" href={enginePath(e)} tabIndex={-1} aria-hidden="true">
+                      <a className="line__media" href={lp(enginePath(e))} tabIndex={-1} aria-hidden="true">
                         {photo && <Image src={cut?.url ?? photo.url} alt="" fill sizes="120px" />}
                       </a>
                       <div className="line__body">
                         <p className="card__maker">{e.manufacturer}</p>
                         <p className="line__code">
-                          <a href={enginePath(e)}>{displayCode(e.code)}</a>
+                          <a href={lp(enginePath(e))}>{displayCode(e.code)}</a>
                         </p>
                         <p className="muted line__meta">
                           {[splitFamily(e.family).series, e.listingKind.value ? tk(e.listingKind.value) : null, e.sku].filter(Boolean).join(" · ")}
@@ -80,8 +83,9 @@ export default async function CartPage({ searchParams }: Props) {
                         {reason && <p className="line__warn">{t(`reasons.${reason}`)}</p>}
                       </div>
                       <div className="line__side">
-                        {e.price && !reason && <p className="line__price tnum">{formatEur(e.price.amountEur)}</p>}
+                        {e.price && !reason && <p className="line__price tnum">{formatEur(e.price.amountEur, locale)}</p>}
                         <form action="/api/cart" method="post">
+                          <input type="hidden" name="locale" value={locale} />
                           <input type="hidden" name="action" value="remove" />
                           <input type="hidden" name="engineId" value={e.id} />
                           <button className="link-btn" type="submit" aria-label={t("removeLabel", { code: displayCode(e.code) })}>
@@ -104,11 +108,11 @@ export default async function CartPage({ searchParams }: Props) {
                 <dl>
                   <div>
                     <dt>{t("items", { count: q.lines.length })}</dt>
-                    <dd className="tnum">{formatEur(toEur(q.totals.itemsGross))}</dd>
+                    <dd className="tnum">{formatEur(toEur(q.totals.itemsGross), locale)}</dd>
                   </div>
                   <div className="summary__small">
                     <dt>{t("vatIncluded")}</dt>
-                    <dd className="tnum">{formatEur(toEur(q.totals.itemsVat))}</dd>
+                    <dd className="tnum">{formatEur(toEur(q.totals.itemsVat), locale)}</dd>
                   </div>
                   <div>
                     <dt>{t("delivery")}</dt>
@@ -118,14 +122,14 @@ export default async function CartPage({ searchParams }: Props) {
               )}
               {s.ordering.confirmBeforePayment && <p className="form-note">{t("confirmFirst")}</p>}
               {okIds.length > 0 ? (
-                <a className="btn btn--red btn--block arrow-nudge" href="/checkout">
+                <a className="btn btn--red btn--block arrow-nudge" href={lp("/checkout")}>
                   {t("checkout")}
                   <Chevron size={11} />
                 </a>
               ) : (
                 <p className="form-note">{t("nothingOrderable")}</p>
               )}
-              <a className="btn btn--outline btn--block" href="/engines">
+              <a className="btn btn--outline btn--block" href={lp("/engines")}>
                 {t("continue")}
               </a>
             </aside>

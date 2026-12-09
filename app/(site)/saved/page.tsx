@@ -1,3 +1,4 @@
+import { linker } from "@/i18n/server";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { SavedList, ShortlistStrip } from "@/components/shortlist";
@@ -8,6 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SavedPage() {
+  const lp = await linker();
   const t = await getTranslations("shortlist");
   return (
     <main>
@@ -26,7 +28,7 @@ export default async function SavedPage() {
               <div className="empty">
                 <h2 className="h3">{t("savedEmptyTitle")}</h2>
                 <p className="muted">{t("savedEmptyLine")}</p>
-                <a className="btn btn--red btn--sm" href="/engines">
+                <a className="btn btn--red btn--sm" href={lp("/engines")}>
                   {t("savedBrowse")}
                 </a>
               </div>

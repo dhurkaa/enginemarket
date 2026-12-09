@@ -22,7 +22,8 @@
     "close": "Close menu",
     "cart": "{count, plural, one {Cart, # engine} other {Cart, # engines}}",
     "saved": "{count, plural, =0 {Saved engines} one {Saved engines, # listing} other {Saved engines, # listings}}",
-    "savedMenu": "Saved engines"
+    "savedMenu": "Saved engines",
+    "homeCrumb": "Home"
   },
   "footer": {
     "tagline": "Engines, components and sourcing",
@@ -34,7 +35,8 @@
     "cookies": "Cookies",
     "imprint": "Imprint",
     "reviews": "Reviews",
-    "statistics": "Statistics choice"
+    "statistics": "Statistics choice",
+    "language": "Language"
   },
   "consent": {
     "region": "Usage statistics",
@@ -1021,6 +1023,8 @@
         "text": "Search by engine code or by car.",
         "cta": "Explore inventory"
       }
-    }
+    },
+    "englishOnlyLegal": "This document is available in English only. It has not been translated, because a legal text should be translated by a person qualified to do it.",
+    "englishOnlyReference": "The reference information below is in English only."
   }
 }

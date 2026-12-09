@@ -1,3 +1,4 @@
+import { useLinker, usePageLocale } from "@/i18n/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { formatCc, formatEur, formatKm } from "@/lib/format";
@@ -9,15 +10,17 @@ import { ShortlistButtons } from "@/components/shortlist-buttons";
  * Shows only public values. Works in server and client components.
  */
 export function EngineCard({ s, eager = false, heading = "h3" }: { s: EngineSummary; eager?: boolean; heading?: "h2" | "h3" }) {
+  const locale = usePageLocale();
+  const lp = useLinker();
   const t = useTranslations("catalog");
   const tk = useTranslations("kind");
   const ts = useTranslations("specs");
   const H = heading;
   // [name, value, measured]: figures are set in the data face, words in the text face.
   const facts: [string, string, boolean][] = [];
-  if (s.displacementCc != null) facts.push([ts("displacement"), formatCc(s.displacementCc), true]);
+  if (s.displacementCc != null) facts.push([ts("displacement"), formatCc(s.displacementCc, locale), true]);
   if (s.condition && s.condition !== "unknown") facts.push([ts("condition"), ts(`conditions.${s.condition}`), false]);
-  if (s.mileageKm != null) facts.push([ts("mileage"), formatKm(s.mileageKm), true]);
+  if (s.mileageKm != null) facts.push([ts("mileage"), formatKm(s.mileageKm, locale), true]);
   // With neither a confirmed stock state nor a price there is one thing to say, not two.
   const allOnRequest = s.stock === "on_request" && s.priceEur == null;
   return (
@@ -33,7 +36,7 @@ export function EngineCard({ s, eager = false, heading = "h3" }: { s: EngineSumm
       <div className="card__body">
         <p className="card__maker">{s.maker}</p>
         <H className="card__code data">
-          <a href={s.href}>{s.code}</a>
+          <a href={lp(s.href)}>{s.code}</a>
         </H>
         {s.series && (
           <p className="card__family">
@@ -55,7 +58,7 @@ export function EngineCard({ s, eager = false, heading = "h3" }: { s: EngineSumm
           <span className="status" data-status={s.stock}>
             {allOnRequest ? t("allOnRequest") : t(`stock.${s.stock}`)}
           </span>
-          {!allOnRequest && <span className={`card__price${s.priceEur != null ? " data" : ""}`}>{s.priceEur != null ? formatEur(s.priceEur) : t("priceOnRequest")}</span>}
+          {!allOnRequest && <span className={`card__price${s.priceEur != null ? " data" : ""}`}>{s.priceEur != null ? formatEur(s.priceEur, locale) : t("priceOnRequest")}</span>}
         </div>
       </div>
       <ShortlistButtons item={{ id: s.id, label: s.label }} />

@@ -1,3 +1,4 @@
+import { pageAlternates } from "@/lib/seo/alternates";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getPublicSettings } from "@/lib/settings";
@@ -8,7 +9,7 @@ import { EnquiryForm } from "@/components/enquiry-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("contact");
-  return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/contact" } };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: await pageAlternates("/contact") };
 }
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

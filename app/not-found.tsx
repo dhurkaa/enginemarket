@@ -1,3 +1,4 @@
+import { linker } from "@/i18n/server";
 import { getTranslations } from "next-intl/server";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -8,6 +9,7 @@ import "./components.css";
 import "./commerce.css";
 
 export default async function NotFound() {
+  const lp = await linker();
   const t = await getTranslations("notFound");
   return (
     <>
@@ -22,7 +24,7 @@ export default async function NotFound() {
             <p className="lead" style={{ ["--i" as string]: 2 }}>
               {t("line")}
             </p>
-            <form className="search" action="/engines" method="get" role="search" style={{ ["--i" as string]: 3 }}>
+            <form className="search" action={lp("/engines")} method="get" role="search" style={{ ["--i" as string]: 3 }}>
               <label className="sr-only" htmlFor="nf-q">
                 {t("searchLabel")}
               </label>
@@ -32,7 +34,7 @@ export default async function NotFound() {
               </button>
             </form>
             <p style={{ ["--i" as string]: 4 }}>
-              <a className="btn btn--outline btn--sm" href="/">
+              <a className="btn btn--outline btn--sm" href={lp("/")}>
                 {t("home")}
               </a>
             </p>

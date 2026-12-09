@@ -1,8 +1,11 @@
+import { LanguageSwitch } from "@/components/language-switch";
+import { linker } from "@/i18n/server";
 import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/brand";
 import { ConsentLink } from "@/components/analytics";
 
 export async function SiteFooter({ statistics = false }: { statistics?: boolean }) {
+  const lp = await linker();
   const t = await getTranslations("footer");
   const tn = await getTranslations("nav");
   return (
@@ -12,25 +15,26 @@ export async function SiteFooter({ statistics = false }: { statistics?: boolean 
           <Logo label={tn("home")} small />
           <p>{t("tagline")}</p>
           <div className="site-footer__links">
-            <a href="/reviews">{t("reviews")}</a>
-            <a href="/contact">{t("contact")}</a>
+            <a href={lp("/reviews")}>{t("reviews")}</a>
+            <a href={lp("/contact")}>{t("contact")}</a>
           </div>
         </div>
+        <LanguageSwitch label={t("language")} />
         <div className="site-footer__legal">
           <p>{t("rights", { year: new Date().getFullYear() })}</p>
           <nav aria-label={t("legal")}>
             <ul>
               <li>
-                <a href="/legal/terms">{t("terms")}</a>
+                <a href={lp("/legal/terms")}>{t("terms")}</a>
               </li>
               <li>
-                <a href="/legal/privacy">{t("privacy")}</a>
+                <a href={lp("/legal/privacy")}>{t("privacy")}</a>
               </li>
               <li>
-                <a href="/legal/cookies">{t("cookies")}</a>
+                <a href={lp("/legal/cookies")}>{t("cookies")}</a>
               </li>
               <li>
-                <a href="/legal/imprint">{t("imprint")}</a>
+                <a href={lp("/legal/imprint")}>{t("imprint")}</a>
               </li>
               {statistics && (
                 <li>

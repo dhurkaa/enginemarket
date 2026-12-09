@@ -1,5 +1,6 @@
 "use client";
 
+import { useLinker } from "@/i18n/link";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { site } from "@/config/site";
@@ -31,6 +32,7 @@ export function CheckoutForm({
   homeCountry: string;
   foreignConsumersConfirmed: boolean;
 }) {
+  const lp = useLinker();
   const t = useTranslations("checkout");
   const tf = useTranslations("form");
   const locale = useLocale();
@@ -61,7 +63,7 @@ export function CheckoutForm({
       // of charging an amount the buyer never saw.
       expectedItemsCents: String(lines.reduce((s, l) => s + l.gross, 0)),
     },
-    onSent: (r) => window.location.assign(r.next),
+    onSent: (r) => window.location.assign(lp(r.next)),
     handle: (status, body) => {
       if (status === 409 && Array.isArray(body.unavailable)) {
         setGone(body.unavailable as string[]);
@@ -158,7 +160,7 @@ export function CheckoutForm({
         </fieldset>
 
         <Checkbox form={form} name="terms" idPrefix="co">
-          {t.rich("terms", { terms: (c) => <a href="/legal/terms">{c}</a>, privacy: (c) => <a href="/legal/privacy">{c}</a> })}
+          {t.rich("terms", { terms: (c) => <a href={lp("/legal/terms")}>{c}</a>, privacy: (c) => <a href={lp("/legal/privacy")}>{c}</a> })}
         </Checkbox>
         <Trap form={form} idPrefix="co" />
 
@@ -167,7 +169,7 @@ export function CheckoutForm({
         </p>
         {gone.length > 0 && (
           <p className="form-status form-status--bad" role="alert">
-            {t("gone")} <a href="/cart">{t("backToCart")}</a>
+            {t("gone")} <a href={lp("/cart")}>{t("backToCart")}</a>
           </p>
         )}
         {(form.state === "failed" || form.state === "limited" || form.state === "refused") && (
@@ -212,7 +214,7 @@ export function CheckoutForm({
         {changed && (
           <p className="notice-line notice-line--bad" role="alert">
             {t("changed")}{" "}
-            <a className="link" href="/checkout">
+            <a className="link" href={lp("/checkout")}>
               {t("changedReload")}
             </a>
           </p>
