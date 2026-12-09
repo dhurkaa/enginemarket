@@ -1,4 +1,4 @@
-import { expect, type Page, type Request } from "@playwright/test";
+import { expect, type BrowserContext, type Page, type Request } from "@playwright/test";
 
 export const B58 = { id: "em-0001", path: "/engines/b58b30b-bmw-em-0001", label: "BMW B58B30B", code: "B58B30B" };
 
@@ -22,6 +22,12 @@ export function freshIp() {
   ipSeq += 1;
   return `10.${run}.${Math.floor(ipSeq / 250)}.${(ipSeq % 250) + 1}`;
 }
+/**
+ * What a browser adds to a form or fetch of its own. The API refuses a state-changing request that does not
+ * say where it comes from, so tests that post without a browser say it explicitly.
+ */
+export const SAME_ORIGIN = { origin: `http://localhost:${process.env.E2E_PORT ?? 3100}` };
+
 export const ownAddress = (page: Page) => page.setExtraHTTPHeaders({ "x-forwarded-for": freshIp() });
 
 export const person = (tag: string) => ({
@@ -29,6 +35,15 @@ export const person = (tag: string) => ({
   email: `jana.${tag}.${Date.now()}@garage.example`,
   phone: "+421 900 123 456",
 });
+
+/**
+ * When a form on this page started counting. Forms note the time they become interactive and the server refuses
+ * one sent sooner than a person could fill it; on a busy machine that moment can be well after the page loaded.
+ */
+export async function whenInteractive(page: Page): Promise<number> {
+  await page.locator("html[data-ready]").waitFor();
+  return Date.now();
+}
 
 export async function actLikeAPerson(openedAt: number) {
   const wait = 2700 - (Date.now() - openedAt);
@@ -88,3 +103,10 @@ export const leadBody = (tag: string, extra: Record<string, unknown> = {}) => ({
   startedAt: Date.now() - 60_000,
   ...extra,
 });
+
+/** The cookie that lets a browser see one order: HttpOnly, scoped to that order's addresses. */
+export async function orderCookieOf(context: BrowserContext, ref: string) {
+  const found = (await context.cookies()).filter((c) => c.name === "em_order" && c.path === `/orders/${ref}`);
+  expect(found, `order cookie for ${ref}`).toHaveLength(1);
+  return found[0];
+}

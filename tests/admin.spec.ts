@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { E2E_ADMIN } from "../playwright.config";
-import { B58, freshIp, leadBody } from "./helpers";
+import { B58, SAME_ORIGIN, freshIp, leadBody } from "./helpers";
 
 // The admin shell: overview queue and figures, grouped navigation, the command palette, and phone width.
 
@@ -15,7 +15,7 @@ async function signIn(page: Page) {
 test.describe.serial("Admin overview and palette", () => {
   let admin: Page;
   test.beforeAll(async ({ browser, request }: { browser: Browser; request: import("@playwright/test").APIRequestContext }) => {
-    const sent = await request.post("/api/leads", { data: leadBody("overview"), headers: { "x-forwarded-for": freshIp() } });
+    const sent = await request.post("/api/leads", { data: leadBody("overview"), headers: { ...SAME_ORIGIN, "x-forwarded-for": freshIp() } });
     expect(sent.status()).toBe(201);
     admin = await (await browser.newContext()).newPage();
     await signIn(admin);

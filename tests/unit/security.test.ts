@@ -246,13 +246,33 @@ describe("two-factor codes (audit 17)", () => {
 });
 
 describe("cross-site check", () => {
-  it("accepts the page's own forms under a strict referrer policy and refuses other sites", async () => {
+  const req = (h: Record<string, string>) => new Request("http://shop.test/api/orders", { method: "POST", headers: { host: "shop.test", ...h } });
+
+  it("needs the request to say where it comes from: this site's Origin, or the browser's own same-origin mark", async () => {
     const { sameOrigin } = await import("@/lib/api");
-    const req = (h: Record<string, string>) => new Request("http://shop.test/api/orders/EM-1", { method: "POST", headers: { host: "shop.test", ...h } });
     expect(sameOrigin(req({ origin: "http://shop.test" }))).toBe(true);
+    expect(sameOrigin(req({ origin: "http://shop.test", "sec-fetch-site": "same-origin" }))).toBe(true);
+    expect(sameOrigin(req({ "sec-fetch-site": "same-origin" }))).toBe(true);
     expect(sameOrigin(req({ origin: "null", "sec-fetch-site": "same-origin" }))).toBe(true);
+    // Says nothing, or says something else.
+    expect(sameOrigin(req({}))).toBe(false);
+    expect(sameOrigin(req({ origin: "null" }))).toBe(false);
     expect(sameOrigin(req({ origin: "null", "sec-fetch-site": "cross-site" }))).toBe(false);
     expect(sameOrigin(req({ origin: "https://evil.test" }))).toBe(false);
+    expect(sameOrigin(req({ origin: "https://shop.test.evil.test" }))).toBe(false);
+    expect(sameOrigin(req({ origin: "not a url" }))).toBe(false);
     expect(sameOrigin(req({ "sec-fetch-site": "cross-site" }))).toBe(false);
+    expect(sameOrigin(req({ "sec-fetch-site": "same-site" }))).toBe(false);
+    expect(sameOrigin(req({ "sec-fetch-site": "none" }))).toBe(false);
+    // A matching Origin does not outweigh the browser saying the request crossed sites.
+    expect(sameOrigin(req({ origin: "http://shop.test", "sec-fetch-site": "cross-site" }))).toBe(false);
+  });
+
+  it("lets an order page's own form through on an older browser only where the order cookie is the proof", async () => {
+    const { sameOrigin } = await import("@/lib/api");
+    expect(sameOrigin(req({ origin: "null" }), { cookieBound: true })).toBe(true);
+    expect(sameOrigin(req({}), { cookieBound: true })).toBe(false);
+    expect(sameOrigin(req({ origin: "null", "sec-fetch-site": "cross-site" }), { cookieBound: true })).toBe(false);
+    expect(sameOrigin(req({ origin: "https://evil.test" }), { cookieBound: true })).toBe(false);
   });
 });

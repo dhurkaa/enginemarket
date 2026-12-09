@@ -16,6 +16,8 @@ import {
   person,
   resultCount,
   sendButton,
+  SAME_ORIGIN,
+  whenInteractive,
 } from "./helpers";
 
 test.describe("Pages and navigation", () => {
@@ -479,7 +481,7 @@ test.describe("Enquiry form", () => {
       await route.continue();
     });
     await page.goto(`/contact?type=quote&engine=${B58.id}`);
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     await page.getByLabel("Vehicle details").fill("BMW 540i G30 2019");
     await fillEnquiry(page, person("quote"));
     await actLikeAPerson(opened);
@@ -504,7 +506,7 @@ test.describe("Enquiry form", () => {
     let fail = true;
     await page.route("**/api/leads", (route) => (fail ? route.fulfill({ status: 500, body: "{}" }) : route.continue()));
     await page.goto("/contact?type=delivery");
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     const p = person("retry");
     await fillEnquiry(page, p, "Delivery to Vienna, tail lift needed.");
     await actLikeAPerson(opened);
@@ -525,7 +527,7 @@ test.describe("Enquiry form", () => {
   test("too many sends from one connection say to wait", async ({ page }) => {
     await page.route("**/api/leads", (route) => route.fulfill({ status: 429, contentType: "application/json", body: '{"error":"rate_limited"}' }));
     await page.goto("/contact");
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     await fillEnquiry(page, person("limited"));
     await actLikeAPerson(opened);
     await sendButton(page).click();
@@ -543,7 +545,7 @@ test.describe("Enquiry form", () => {
 
   test("the listing can be taken off the enquiry before sending", async ({ page }) => {
     await page.goto(`/contact?type=quote&engine=${B58.id}`);
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     await page.getByRole("button", { name: "Remove" }).click();
     await expect(page.locator(".about-listing")).toHaveCount(0);
     await expect(page.getByLabel("Engine code or part")).toBeVisible();
@@ -577,7 +579,7 @@ test.describe("Enquiry form", () => {
     await expect(form.getByLabel("Engine code or part")).toHaveValue("N63B44D");
     await expect(form.getByLabel("Vehicle", { exact: true })).toHaveValue("BMW X5 2019");
     await expect(form.getByLabel("Your name")).toBeFocused();
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
 
     await form.getByLabel("Your name").fill("Jana Novak");
     await form.getByLabel("Email address").fill(person("sourcing").email);
@@ -610,7 +612,7 @@ test.describe("Enquiry form", () => {
 
 test.describe("Leads API", () => {
   const post = (request: import("@playwright/test").APIRequestContext, data: unknown, ip = freshIp(), headers: Record<string, string> = {}) =>
-    request.post("/api/leads", { data, headers: { "x-forwarded-for": ip, ...headers } });
+    request.post("/api/leads", { data, headers: { ...SAME_ORIGIN, "x-forwarded-for": ip, ...headers } });
 
   test("a fitment check about a listing is stored with a reference; a repeat returns the same one", async ({ request }) => {
     const ip = freshIp();
@@ -643,6 +645,13 @@ test.describe("Leads API", () => {
 
   test("a post from another site, a send that is too fast, and a filled trap field are refused", async ({ request }) => {
     expect((await post(request, leadBody("origin"), freshIp(), { origin: "https://elsewhere.example" })).status()).toBe(403);
+    // A request that does not say where it comes from is refused; the browser's own word for it is enough.
+    const bare = (headers: Record<string, string>) => request.post("/api/leads", { data: leadBody("bare"), headers: { "x-forwarded-for": freshIp(), ...headers } });
+    expect((await bare({})).status()).toBe(403);
+    expect((await bare({ origin: "null" })).status()).toBe(403);
+    expect((await bare({ "sec-fetch-site": "cross-site" })).status()).toBe(403);
+    expect((await bare({ ...SAME_ORIGIN, "sec-fetch-site": "same-site" })).status()).toBe(403);
+    expect((await bare({ "sec-fetch-site": "same-origin" })).status()).toBe(201);
     const fast = await post(request, leadBody("fast", { startedAt: Date.now() }));
     expect(fast.status()).toBe(400);
     expect(await fast.json()).toEqual({ error: "refused" });
