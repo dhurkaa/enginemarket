@@ -1790,3 +1790,55 @@ body:has(.tray) .consent {
 .proof + .studio {
   padding-block: 0 var(--section);
 }
+
+/* --- Touch screens ------------------------------------------------------------------------------------------ */
+/* With a finger, every link and control that stands on its own is at least 44 px in both directions. Links
+   inside a sentence stay text. Nothing changes for a mouse. */
+@media (pointer: coarse) {
+  .brand,
+  .link-red,
+  .crumbs a,
+  .code-chips a,
+  .contact__facts a,
+  .fit__cars a,
+  .active-filters a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .btn,
+  .tool-btn,
+  .car-finder button,
+  .view-toggle a,
+  .sort select,
+  .pager .btn {
+    min-height: 44px;
+  }
+  .tool-btn,
+  .view-toggle a {
+    min-width: 44px;
+  }
+  .site-footer__nav a,
+  .site-footer__contact a,
+  .site-footer__legal a,
+  .lang-switch a {
+    min-width: 44px;
+  }
+  .code-index__head .link-red,
+  .strip__head .link-red,
+  .card__code a,
+  .lang-switch a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .crumbs a,
+  .code-chips a {
+    min-width: 44px;
+    justify-content: center;
+  }
+  /* The two tools on a card stay clear of each other. */
+  .card .shortlist-buttons {
+    gap: 8px;
+  }
+}

@@ -311,3 +311,29 @@ test.describe("Engine page layout", () => {
     }
   });
 });
+
+test.describe("With a finger", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  for (const path of ["/", "/engines", "/engines?view=list", B58.path, "/saved", "/cart", "/de/engines"]) {
+    test(`${path}: every link and control that stands on its own is at least 44 px, and nothing scrolls sideways`, async ({ page }) => {
+      await page.goto(path);
+      await page.locator("html[data-ready]").waitFor();
+      const small = await page.evaluate(() => {
+        const out: string[] = [];
+        for (const el of document.querySelectorAll<HTMLElement>("a[href], button, select, summary")) {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          if (r.width === 0 || r.height === 0 || cs.visibility === "hidden" || el.closest("[inert], [aria-hidden=true], dialog:not([open]), nextjs-portal")) continue;
+          // A link inside a sentence or a list of sources is text, not a target of its own.
+          if (el.tagName === "A" && cs.display === "inline" && el.closest("p, li, dd, td, label")) continue;
+          if (r.height < 43.5 || r.width < 43.5)
+            out.push(`${el.tagName.toLowerCase()}.${el.className} ${Math.round(r.width)}x${Math.round(r.height)} "${(el.textContent ?? "").trim().slice(0, 20)}"`);
+        }
+        return out;
+      });
+      expect(small).toEqual([]);
+      await expectNoSidewaysScroll(page);
+    });
+  }
+});
