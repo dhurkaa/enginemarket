@@ -1,0 +1,10 @@
+{
+  "about": "Budgets for scripts/lighthouse.mjs: Lighthouse on a phone (slow 4G, mid-range CPU), median of three runs. Scores are 0 to 1 and must be reached; lcp and tbt are milliseconds, cls is the layout shift score, bytes is the transfer size of the whole page; these must not be exceeded. Set from measurements of 2026-12-09 with room for a slower CI machine; tighten, never loosen without saying why in the commit. null switches a budget off for a page.",
+  "every": { "performance": 0.9, "accessibility": 0.95, "best-practices": 0.95, "seo": 0.95, "lcp": 3000, "tbt": 300, "cls": 0.05 },
+  "pages": {
+    "home": { "path": "/", "bytes": 500000 },
+    "catalogue": { "path": "/engines", "bytes": 680000 },
+    "engine": { "path": "/engines/b58b30c-bmw-em-0017", "bytes": 530000 },
+    "checkout": { "path": "/checkout", "cart": true, "bytes": 400000, "seo": null }
+  }
+}

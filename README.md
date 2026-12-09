@@ -184,6 +184,18 @@ are stored in the database, so no shared disk is needed. Schedule `npm run db:ba
 `ERROR_WEBHOOK_URL` or the host's log drain at alerting. The full list is in
 [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
 
+## Speed budgets
+
+`npm run build && npm run lighthouse` measures home, catalogue, an engine page and checkout with Lighthouse on a
+phone (slow 4G, mid-range CPU), three runs each, and fails when a median misses `lighthouse-budgets.json`:
+scores for performance, accessibility, best practices and search, largest contentful paint, blocking time,
+layout shift and the transfer size of the page. CI runs it on every push (job "Lighthouse budgets") and keeps
+the reports for a week. The script starts the built site itself with an in-memory database, gives one engine a
+verified price and puts it in the cart, so that checkout is measured as a real page. Checkout has no search
+budget: it is kept out of search engines on purpose. Lighthouse is fetched by `npx` at a pinned version and is
+not a dependency of the application; it needs Node 22.19 or newer. Tighten a budget when a page gets faster;
+do not loosen one without saying why in the commit.
+
 ## Languages
 
 English, Slovak, Czech and German. English has no prefix in addresses (`/engines`); the others live under
