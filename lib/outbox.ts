@@ -1,7 +1,10 @@
 import "server-only";
 import { getDb, type Queryable } from "@/lib/db";
 import { log } from "@/lib/log";
-import { mailerMode, sendMail, type MailOutcome } from "@/lib/mailer";
+import { site } from "@/config/site";
+import { toLocale } from "@/i18n/config";
+import { mailHtml } from "@/lib/mail-html";
+import { mailerMode, sendMail, type Mail, type MailOutcome } from "@/lib/mailer";
 
 // The mail outbox. A mail is written here in the same transaction as the change it reports (an order placed,
 // a payment received, an enquiry stored), so it cannot be lost by a crash between the two. Delivery happens
@@ -11,6 +14,9 @@ import { mailerMode, sendMail, type MailOutcome } from "@/lib/mailer";
 //
 // Delivery is at least once: if the server dies after the mail provider accepted a mail and before that is
 // recorded, the mail is sent again when its lease runs out. A repeated notice is better than a missing one.
+//
+// A mail is stored as plain text. It is sent with two parts: that text, and a branded HTML version built
+// from it at delivery (lib/mail-html.ts), so a mail program that shows no HTML still shows the whole mail.
 
 export type Audience = "customer" | "business";
 
@@ -73,6 +79,34 @@ async function claim(): Promise<Claimed | null> {
   });
 }
 
+type Stored = Pick<Claimed, "entity" | "entity_id" | "audience" | "to_addr" | "reply_to" | "subject" | "body">;
+
+/**
+ * The language a customer's mail is written in (the language of their order or enquiry), for the HTML part.
+ * Mails to the team are English. A failed lookup only loses the language mark, never the mail.
+ */
+async function languageOf(m: Stored): Promise<string> {
+  if (m.audience !== "customer" || !m.entity_id || m.entity === "system") return "en";
+  try {
+    const db = await getDb();
+    const { rows } = await db.query<{ locale: string }>(`select locale from ${m.entity === "order" ? "orders" : "leads"} where id::text = $1`, [m.entity_id]);
+    return toLocale(rows[0]?.locale);
+  } catch {
+    return "en";
+  }
+}
+
+/** A stored mail as it is handed to the mail provider: its text, and the same content laid out. */
+export async function composeMail(m: Stored): Promise<Mail> {
+  return {
+    to: m.to_addr,
+    replyTo: m.reply_to ?? undefined,
+    subject: m.subject,
+    text: m.body,
+    html: mailHtml({ subject: m.subject, text: m.body, brand: site.name, lang: await languageOf(m) }),
+  };
+}
+
 /** Writes the final outcome where the admin shows it: the order's history, or the enquiry's mail status. */
 async function record(tx: Queryable, m: Claimed, outcome: MailOutcome) {
   if (!m.entity_id) return;
@@ -105,7 +139,7 @@ export async function deliverOutbox(limit = 20): Promise<DeliveryReport> {
     for (let i = 0; i < limit; i++) {
       const m = await claim();
       if (!m) break;
-      const outcome = await sendMail({ to: m.to_addr, replyTo: m.reply_to ?? undefined, subject: m.subject, text: m.body });
+      const outcome = await sendMail(await composeMail(m));
       // No provider configured, or no inbox to send to: retrying cannot help. Recorded as not sent.
       const unsendable = !outcome.delivered && (outcome.mode === "console" || !m.to_addr);
       const final = outcome.delivered || unsendable || m.attempts >= MAX_ATTEMPTS;

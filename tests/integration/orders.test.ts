@@ -445,6 +445,114 @@ describe("mail outbox (item 7)", () => {
     expect((await db.query("select 1 from mail_outbox where kind = 'probe'")).rows).toHaveLength(0);
   });
 
+  it("sends each mail with two parts: the stored text, and a branded HTML version of the same content", async () => {
+    const net = await import("node:net");
+    // A stand-in mail server on this machine: it accepts what the outbox hands over and keeps it for reading.
+    const received: string[] = [];
+    const server = net.createServer((sock) => {
+      let buf = "";
+      let inData = false;
+      sock.write("220 stand-in ESMTP\r\n");
+      sock.on("data", (chunk) => {
+        buf += chunk.toString("latin1");
+        for (;;) {
+          if (inData) {
+            const end = buf.indexOf("\r\n.\r\n");
+            if (end < 0) return;
+            received.push(buf.slice(0, end));
+            buf = buf.slice(end + 5);
+            inData = false;
+            sock.write("250 kept\r\n");
+            continue;
+          }
+          const i = buf.indexOf("\r\n");
+          if (i < 0) return;
+          const cmd = buf.slice(0, i).slice(0, 4).toUpperCase();
+          buf = buf.slice(i + 2);
+          if (cmd === "DATA") {
+            inData = true;
+            sock.write("354 go on\r\n");
+          } else if (cmd === "QUIT") {
+            sock.end("221 bye\r\n");
+            return;
+          } else sock.write("250 ok\r\n");
+        }
+      });
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const port = (server.address() as { port: number }).port;
+
+    // One part of a mail as its reader gets it: transfer encoding undone, bytes read as UTF-8.
+    const decode = (part: string) => {
+      const [head, ...rest] = part.split("\r\n\r\n");
+      const body = rest.join("\r\n\r\n");
+      const enc = /content-transfer-encoding:\s*(\S+)/i.exec(head)?.[1].toLowerCase() ?? "7bit";
+      const bytes =
+        enc === "base64"
+          ? Buffer.from(body.replace(/\s+/g, ""), "base64")
+          : enc === "quoted-printable"
+            ? Buffer.from(
+                body.replace(/=\r\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))),
+                "latin1",
+              )
+            : Buffer.from(body, "latin1");
+      return { type: /content-type:\s*([^;\s]+)/i.exec(head)?.[1].toLowerCase() ?? "", text: bytes.toString("utf8").replace(/\r\n/g, "\n") };
+    };
+
+    await sellable("em-0006");
+    process.env.SMTP_HOST = "127.0.0.1";
+    process.env.SMTP_PORT = String(port);
+    process.env.MAIL_TO = "team@example.test";
+    try {
+      const o = await place("em-0006", { name: "Jana Nováková", email: "jana.html@example.test", paymentMethod: "bank_transfer", locale: "sk" });
+      const { deliverOutbox } = await import("@/lib/outbox");
+      await deliverOutbox();
+      const stored = (
+        await db.query<{ audience: string; status: string; mode: string; subject: string; body: string }>(
+          "select audience, status, mode, subject, body from mail_outbox where entity = 'order' and entity_id = $1 and kind = 'placed' order by audience",
+          [o.id],
+        )
+      ).rows;
+      expect(stored.map((m) => `${m.audience}:${m.status}:${m.mode}`)).toEqual(["business:sent:smtp", "customer:sent:smtp"]);
+      expect(received).toHaveLength(2);
+
+      const raw = received.find((r) => /^To: jana\.html@example\.test/im.test(r))!;
+      const boundary = /content-type:\s*multipart\/alternative;\s*boundary="?([^"\r\n]+)"?/i.exec(raw)?.[1];
+      expect(boundary, "the mail is multipart/alternative").toBeTruthy();
+      const parts = raw
+        .split(`--${boundary}`)
+        .slice(1, -1)
+        .map((part) => decode(part.replace(/^\r\n/, "").replace(/\r\n$/, "")));
+      // The plain text first, then the HTML: a mail program shows the last part it can.
+      expect(parts.map((part) => part.type)).toEqual(["text/plain", "text/html"]);
+
+      const customer = stored.find((m) => m.audience === "customer")!;
+      const [plain, html] = parts;
+      // The text part is the stored mail, to the letter.
+      expect(plain.text.trim()).toBe(customer.body.trim());
+      expect(plain.text).toContain("Dobrý deň, Jana Nováková,");
+      // The HTML part: Slovak, branded, the same order, the same link.
+      expect(html.text).toContain('<html lang="sk">');
+      expect(html.text).toContain("EngineMarket</td>");
+      expect(html.text).toContain(`>Vaša objednávka ${o.ref}</h1>`);
+      expect(html.text).toContain("Dobrý deň, Jana Nováková,");
+      const link = /https?:\/\/\S+\/sk\/orders\/\S+\?t=\S+/.exec(customer.body)![0];
+      expect(html.text).toContain(`href="${link.replace(/&/g, "&amp;")}"`);
+      expect(html.text).not.toMatch(/<img|<script|<link/i);
+
+      // The team's mail: English, same two parts.
+      const team = received.find((r) => /^To: team@example\.test/im.test(r))!;
+      expect(team).toMatch(/multipart\/alternative/i);
+      expect(team).toMatch(/<html lang=3D"en">|<html lang="en">/);
+      await svc.cancelOrder(o.id, "customer", "");
+    } finally {
+      process.env.SMTP_HOST = "";
+      process.env.MAIL_TO = "";
+      delete process.env.SMTP_PORT;
+      await new Promise((done) => server.close(done));
+    }
+  });
+
   it("retries a mail the provider refused, with a growing wait, and gives up after six attempts", async () => {
     const { enqueueMail, deliverOutbox, MAX_ATTEMPTS } = await import("@/lib/outbox");
     await sellable("em-0005");
