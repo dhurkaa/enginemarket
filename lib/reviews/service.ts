@@ -1,4 +1,5 @@
 import "server-only";
+import { cached, invalidate } from "@/lib/cache";
 import { site } from "@/config/site";
 import { audit, getDb } from "@/lib/db";
 import { displayCode } from "@/lib/format";
@@ -79,7 +80,8 @@ export async function submitReview(o: FullOrder, input: ReviewForm): Promise<Rev
   return review;
 }
 
-export async function withdrawReview(o: FullOrder) {
+export const withdrawReview = changesReviews(withdrawReviewImpl);
+async function withdrawReviewImpl(o: FullOrder) {
   const db = await getDb();
   const { rows } = await db.query<{ id: string }>("update reviews set status = 'withdrawn', withdrawn_at = now() where order_id = $1 and status <> 'withdrawn' returning id", [
     o.id,
@@ -89,7 +91,8 @@ export async function withdrawReview(o: FullOrder) {
   await audit("customer", "review.withdraw", "review", rows[0].id, { order: o.ref });
 }
 
-export async function moderateReview(id: string, actor: string, op: "publish" | "reject", reason: RejectReason | null) {
+export const moderateReview = changesReviews(moderateReviewImpl);
+async function moderateReviewImpl(id: string, actor: string, op: "publish" | "reject", reason: RejectReason | null) {
   const db = await getDb();
   const from = op === "publish" ? ["pending", "rejected"] : ["pending", "published"];
   const { rows } = await db.query<{ id: string; order_id: string; status: string }>(
@@ -121,6 +124,17 @@ export async function reviewCounts(): Promise<Record<string, number>> {
   return Object.fromEntries(rows.map((r) => [r.status, r.n]));
 }
 
+/** What is published changed: the cached list and figures (below) are dropped. */
+function changesReviews<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
+  return async (...args: A): Promise<R> => {
+    try {
+      return await fn(...args);
+    } finally {
+      invalidate("reviews");
+    }
+  };
+}
+
 export async function publishedReviews(limit = 100) {
   const db = await getDb();
   const { rows } = await db.query<Record<string, unknown>>(
@@ -144,3 +158,7 @@ export async function reviewStats(): Promise<{ count: number; average: number }>
   const { rows } = await db.query<{ n: number; avg: number | null }>("select count(*)::int as n, avg(rating)::float8 as avg from reviews where status = 'published'");
   return { count: rows[0]?.n ?? 0, average: rows[0]?.avg ?? 0 };
 }
+
+/** Published reviews and their figures as anonymous pages read them (lib/cache.ts, tag "reviews"). */
+export const publicReviews = cached("reviews.published", ["reviews"], (limit: number) => publishedReviews(Math.min(Math.max(1, limit), 200)));
+export const publicReviewStats = cached("reviews.stats", ["reviews"], () => reviewStats());

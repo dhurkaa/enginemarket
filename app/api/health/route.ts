@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
+import { dbQueryCount, getDb } from "@/lib/db";
 import { appEnv, checkConfig } from "@/lib/env";
 import { cardProvider } from "@/lib/payments";
 import { mailerMode } from "@/lib/mailer";
@@ -30,7 +30,15 @@ export async function GET(req: Request) {
   const body: Record<string, unknown> = { ok: db === "up", db };
   if (detailed) {
     const cfg = checkConfig();
-    Object.assign(body, { env: appEnv(), payments: cardProvider()?.name ?? "none", mail: mailerMode(), config: { errors: cfg.errors, warnings: cfg.warnings }, jobs, mailQueue });
+    Object.assign(body, {
+      env: appEnv(),
+      payments: cardProvider()?.name ?? "none",
+      mail: mailerMode(),
+      config: { errors: cfg.errors, warnings: cfg.warnings },
+      dbQueries: dbQueryCount(),
+      jobs,
+      mailQueue,
+    });
   }
   return NextResponse.json(body, { status: db === "up" ? 200 : 503, headers: { "Cache-Control": "no-store" } });
 }

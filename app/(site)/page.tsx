@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
-import { getFeatured, getPublicEngineById, queryPublicStock } from "@/lib/inventory/repo";
+import { catalogue, engineById, featured } from "@/lib/inventory/public";
 import { carTree } from "@/lib/inventory/car-tree";
 import type { Verification } from "@/lib/inventory/types";
 import { cutoutFor } from "@/lib/cutouts";
@@ -15,9 +15,7 @@ import { Finder } from "@/components/finder";
 import { CarFinder } from "@/components/car-finder";
 import { HeroFilm } from "@/components/hero-film";
 import { ReviewCard, ReviewSummary } from "@/components/reviews";
-import { publishedReviews, reviewStats } from "@/lib/reviews/service";
-
-export const dynamic = "force-dynamic";
+import { publicReviews, publicReviewStats } from "@/lib/reviews/service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -43,11 +41,11 @@ export default async function HomePage() {
   const ts = await getTranslations("specs");
   const tst = await getTranslations("standards");
   const [[lead], stock, reviews, stats, studioEngines, makes] = await Promise.all([
-    getFeatured(1),
-    queryPublicStock({ sort: "code" }),
-    publishedReviews(3),
-    reviewStats(),
-    Promise.all(STUDIO_RENDERS.map((r) => getPublicEngineById(r.engineId))),
+    featured(1),
+    catalogue({ sort: "code" }),
+    publicReviews(3),
+    publicReviewStats(),
+    Promise.all(STUDIO_RENDERS.map((r) => engineById(r.engineId))),
     carTree(),
   ]);
   const cover = lead?.photos[0];

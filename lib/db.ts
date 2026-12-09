@@ -11,10 +11,20 @@ export interface Db extends Queryable {
   transaction: <T>(fn: (tx: Queryable) => Promise<T>) => Promise<T>;
 }
 
-const g = globalThis as unknown as { __emDb?: Promise<Db> };
+const g = globalThis as unknown as { __emDb?: Promise<Db>; __emDbQueries?: number };
+
+/** Statements sent to the database since this server started. Shown by /api/health to whoever holds the jobs secret. */
+export const dbQueryCount = () => g.__emDbQueries ?? 0;
+const counted =
+  (q: Queryable["query"]): Queryable["query"] =>
+  (text, params) => {
+    g.__emDbQueries = (g.__emDbQueries ?? 0) + 1;
+    return q(text, params);
+  };
 
 async function open(): Promise<Db> {
-  const db = (await createDb()) as Db;
+  const raw = (await createDb()) as Db;
+  const db: Db = { ...raw, query: counted(raw.query), transaction: (fn) => raw.transaction((tx) => fn({ query: counted(tx.query) })) };
   const auto = process.env.DB_AUTO_MIGRATE ?? (process.env.DATABASE_URL ? "false" : "true");
   if (auto === "true") {
     await migrate(db);

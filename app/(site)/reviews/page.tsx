@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { publishedReviews, reviewStats } from "@/lib/reviews/service";
+import { publicReviews, publicReviewStats } from "@/lib/reviews/service";
 import { ReviewCard, ReviewPolicy, ReviewSummary } from "@/components/reviews";
-
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("reviews");
@@ -12,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ReviewsPage() {
   const t = await getTranslations("reviews");
-  const [reviews, stats] = await Promise.all([publishedReviews(200), reviewStats()]);
+  const [reviews, stats] = await Promise.all([publicReviews(200), publicReviewStats()]);
   return (
     <main>
       <div className="wrap reviews-page">

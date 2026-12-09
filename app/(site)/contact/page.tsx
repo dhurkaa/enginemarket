@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { getSettings } from "@/lib/settings";
-import { getPublicEngineById } from "@/lib/inventory/repo";
+import { getPublicSettings } from "@/lib/settings";
+import { engineById } from "@/lib/inventory/public";
 import { displayCode, enginePath } from "@/lib/format";
 import { CONTACT_TOPICS, type ContactTopic } from "@/lib/validation";
 import { EnquiryForm } from "@/components/enquiry-form";
@@ -23,9 +23,9 @@ export default async function ContactPage({ searchParams }: Props) {
   const type = one("type");
   const topic: ContactTopic = (CONTACT_TOPICS as readonly string[]).includes(type) ? (type as ContactTopic) : "general";
   const engineId = one("engine");
-  const e = /^em-\d{4,}$/.test(engineId) ? await getPublicEngineById(engineId) : null;
+  const e = /^em-\d{4,}$/.test(engineId) ? await engineById(engineId) : null;
   const engine = e ? { id: e.id, label: `${e.manufacturer} ${displayCode(e.code)}`, href: enginePath(e) } : null;
-  const settings = await getSettings();
+  const settings = await getPublicSettings();
   const email = settings.contact.email;
   const { phone, hours, address } = settings.contact;
 

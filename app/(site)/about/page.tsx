@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { FactGrid, NextLinks } from "@/components/site-sections";
 import { brandPhoto } from "@/lib/brand-photos";
-import { getSettings } from "@/lib/settings";
+import { getPublicSettings } from "@/lib/settings";
 import { Chevron } from "@/components/icons";
 import { PhotoHero } from "@/components/site-ui";
 
@@ -10,8 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("about");
   return { title: t("metaTitle"), description: t("metaDescription"), alternates: { canonical: "/about" } };
 }
-
-export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
   const t = await getTranslations("about");
@@ -22,7 +20,7 @@ export default async function AboutPage() {
     text: tc(`links.${key}.text`),
     cta: tc(`links.${key}.cta`),
   });
-  const s = await getSettings();
+  const s = await getPublicSettings();
   const c = s.company;
   const facts = [
     [t("facts.legalName"), c.legalName],

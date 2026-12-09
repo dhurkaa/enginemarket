@@ -1,4 +1,5 @@
 import "server-only";
+import { invalidate } from "@/lib/cache";
 import { createHash, randomBytes } from "node:crypto";
 import { site } from "@/config/site";
 import { audit, getDb, type Queryable } from "@/lib/db";
@@ -38,6 +39,20 @@ const PAID: OrderStatus[] = ["paid", "shipped", "delivered"];
 /** Flags on an order that mean money needs a person. */
 export const ATTENTION = ["refund_due", "duplicate_payment", "payment_mismatch", "refund_failed", "refund_unknown"] as const;
 export type Attention = (typeof ATTENTION)[number];
+
+/**
+ * Orders take and release units, and a payment marks them sold. Whatever the outcome, the cached catalogue is
+ * dropped afterwards, when the transaction is over, so no visitor is shown stock from before the change.
+ */
+const changesStock =
+  <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+  async (...args: A): Promise<R> => {
+    try {
+      return await fn(...args);
+    } finally {
+      invalidate("inventory");
+    }
+  };
 
 export class OrderError extends Error {
   constructor(
@@ -348,7 +363,8 @@ let lastSweep = 0;
  * Releases the units of unpaid orders whose hold has run out. Runs from the scheduled job
  * (POST /api/jobs/expire) and, as a fallback, at most every 30 seconds when an order page is opened.
  */
-export async function expireStale(force = false) {
+export const expireStale = changesStock(expireStaleImpl);
+async function expireStaleImpl(force = false) {
   if (!force && Date.now() - lastSweep < 30_000) return 0;
   lastSweep = Date.now();
   const s = await getSettings();
@@ -449,7 +465,8 @@ const isUniqueViolation = (err: unknown, constraint?: string) => {
   return unique && (!constraint || e.constraint === constraint || (e.message ?? "").includes(constraint));
 };
 
-export async function placeOrder(
+export const placeOrder = changesStock(placeOrderImpl);
+async function placeOrderImpl(
   input: CheckoutInput,
   engineIds: string[],
   meta: { ipHash: string; origin: string; /** For tests: where order references come from. */ newRef?: () => string },
@@ -670,7 +687,8 @@ export async function startPayment(o: Pick<FullOrder, "id" | "ref" | "email" | "
  * Applies one provider event exactly once. The event id is recorded in the same transaction as its effect:
  * if anything fails, neither is kept and the provider's retry is applied in full.
  */
-export async function applyPaymentEvent(provider: string, ev: PaymentEvent): Promise<"applied" | "duplicate" | "ignored"> {
+export const applyPaymentEvent = changesStock(applyPaymentEventImpl);
+async function applyPaymentEventImpl(provider: string, ev: PaymentEvent): Promise<"applied" | "duplicate" | "ignored"> {
   const s = await getSettings();
   const db = await getDb();
 
@@ -871,7 +889,8 @@ export async function confirmOrder(id: string, actor: string, shippingCents: num
 }
 
 /** Records a bank transfer. A transfer that arrives after the hold ran out is accepted if the units are still free. */
-export async function markPaidByTransfer(id: string, actor: string, reference: string) {
+export const markPaidByTransfer = changesStock(markPaidByTransferImpl);
+async function markPaidByTransferImpl(id: string, actor: string, reference: string) {
   const s = await getSettings();
   const db = await getDb();
   try {
@@ -914,7 +933,8 @@ export async function deliverOrder(id: string, actor: string) {
   return transition(id, actor, ["shipped"], "delivered", "delivered_at = now()", [], "delivered", {}, { kind: "delivered" });
 }
 
-export async function cancelOrder(id: string, actor: string, reason: string) {
+export const cancelOrder = changesStock(cancelOrderImpl);
+async function cancelOrderImpl(id: string, actor: string, reason: string) {
   return transition(id, actor, OPEN, "cancelled", "cancelled_at = now(), cancel_reason = $4", [reason || null], "cancelled", { reason }, { kind: "cancelled", note: reason });
 }
 
@@ -933,7 +953,8 @@ const REFUNDABLE_FLAGS: Attention[] = ["refund_due", "duplicate_payment", "payme
  * payment), sent to the provider with the refund id as idempotency key, then booked. A failure is recorded
  * and flagged; a crash in between is finished by reconciliation.
  */
-export async function refundOrder(id: string, actor: string, opts: RefundOptions) {
+export const refundOrder = changesStock(refundOrderImpl);
+async function refundOrderImpl(id: string, actor: string, opts: RefundOptions) {
   const db = await getDb();
   const claim = await (async () => {
     try {
@@ -994,7 +1015,8 @@ export async function refundOrder(id: string, actor: string, opts: RefundOptions
  * Books a pending refund as done and queues the customer's refund mail in the same transaction. Safe to
  * call twice: the second call finds nothing pending and does nothing.
  */
-export async function settleRefund(refundId: string, providerRef: string, actor: string, restock = false, note = ""): Promise<boolean> {
+export const settleRefund = changesStock(settleRefundImpl);
+async function settleRefundImpl(refundId: string, providerRef: string, actor: string, restock = false, note = ""): Promise<boolean> {
   const s = await getSettings();
   const db = await getDb();
   const closed = await db.transaction(async (tx) => {

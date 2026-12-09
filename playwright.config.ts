@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const BASE = `http://localhost:${PORT}`;
 
+export const E2E_JOBS_SECRET = "e2e-jobs-secret-0123456789abcdef";
 export const E2E_ADMIN = { email: "e2e-admin@enginemarket.test", password: "e2e-Admin-2026-pass" };
 
 export default defineConfig({
@@ -34,6 +35,8 @@ export default defineConfig({
       NEXT_TELEMETRY_DISABLED: "1",
       PAYMENTS_SANDBOX: "true",
       SESSION_SECRET: "e2e-session-secret-not-for-production",
+      // Lets the tests read the detailed health report (database statement count) and run the scheduled jobs.
+      JOBS_SECRET: E2E_JOBS_SECRET,
       ADMIN_BOOTSTRAP_EMAIL: E2E_ADMIN.email,
       ADMIN_BOOTSTRAP_PASSWORD: E2E_ADMIN.password,
       MAIL_TO: "sales@enginemarket.test",

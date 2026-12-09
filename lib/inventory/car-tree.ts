@@ -1,4 +1,5 @@
 import "server-only";
+import { cached } from "@/lib/cache";
 import { allCars } from "@/lib/inventory/cars";
 import { withStock } from "@/lib/inventory/car-stock";
 
@@ -17,8 +18,14 @@ export interface CarMake {
   groups: { name: string; cars: CarLeaf[] }[];
 }
 
-/** Make → series → model, with how many listings we hold for the engine each car was built with. */
-export async function carTree(): Promise<CarMake[]> {
+/**
+ * Make → series → model, with how many listings we hold for the engine each car was built with.
+ * Built from one catalogue search per engine family, so it is kept (lib/cache.ts, tag "inventory") and rebuilt
+ * only when the catalogue changes.
+ */
+export const carTree = cached("inventory.carTree", ["inventory"], buildCarTree);
+
+async function buildCarTree(): Promise<CarMake[]> {
   const hits = allCars();
   const stocked = await withStock(hits);
   const makes = new Map<string, Map<string, CarLeaf[]>>();

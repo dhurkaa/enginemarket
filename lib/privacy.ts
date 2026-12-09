@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import { invalidate } from "@/lib/cache";
 import { audit, getDb, type Queryable } from "@/lib/db";
 
 /**
@@ -251,6 +252,8 @@ export async function eraseCustomer(emailRaw: string, actor: string): Promise<Er
     const mails = await count(`delete from mail_outbox where ${MAILS_WHERE}`, [orderIds, leadIds, email]);
     return { enquiries: leads.length, ordersRemoved, ordersKept, reviews, mails, notes, holdsReleased: held.rows.length };
   });
+  // Reviews are gone and quote holds are released: neither may linger on a public page.
+  invalidate("reviews", "inventory");
   await audit(actor, "privacy.erase", "customer", null, { emailHash: emailHash(email), ...result });
   return result;
 }

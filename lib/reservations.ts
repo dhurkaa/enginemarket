@@ -4,6 +4,18 @@ import { site } from "@/config/site";
 import { getDb, type Queryable } from "@/lib/db";
 import { getEngineForAdmin } from "@/lib/inventory/repo";
 import { canReserve } from "@/lib/inventory/rules";
+import { invalidate } from "@/lib/cache";
+
+/** A hold changes what the catalogue shows as available. */
+const changesStock =
+  <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+  async (...args: A): Promise<R> => {
+    try {
+      return await fn(...args);
+    } finally {
+      invalidate("inventory");
+    }
+  };
 
 export class ReservationConflict extends Error {
   constructor(
@@ -54,7 +66,8 @@ export async function reserveIn(tx: Queryable, engineId: string, leadId: string 
   return takeUnit(tx, engineId, leadId, hours);
 }
 
-export async function createReservation(engineId: string, leadId: string | null, hours = site.features.reservationHours) {
+export const createReservation = changesStock(createReservationImpl);
+async function createReservationImpl(engineId: string, leadId: string | null, hours = site.features.reservationHours) {
   const engine = await getEngineForAdmin(engineId);
   if (!engine) throw new ReservationConflict("not_found");
   if (!canReserve(engine, null)) throw new ReservationConflict("not_reservable");
@@ -62,12 +75,14 @@ export async function createReservation(engineId: string, leadId: string | null,
   return db.transaction((tx) => takeUnit(tx, engineId, leadId, hours));
 }
 
-export async function holdUnchecked(engineId: string, hours = site.features.reservationHours) {
+export const holdUnchecked = changesStock(holdUncheckedImpl);
+async function holdUncheckedImpl(engineId: string, hours = site.features.reservationHours) {
   const db = await getDb();
   return (await db.transaction((tx) => takeUnit(tx, engineId, null, hours))).ref;
 }
 
-export async function cancelReservation(ref: string) {
+export const cancelReservation = changesStock(cancelReservationImpl);
+async function cancelReservationImpl(ref: string) {
   const db = await getDb();
   await db.transaction(async (tx) => {
     const r = await tx.query<{ id: string }>("update reservations set status = 'cancelled' where ref = $1 and status = 'active' returning id", [ref]);

@@ -114,6 +114,7 @@ const envSchema = z
     ERROR_WEBHOOK_URL: url(["https:", "http:"]).optional(),
     SECURITY_CONTACT: url(["mailto:", "https:"]).optional(),
     JOBS_SECRET: z.string().min(24, { message: "must be at least 24 characters" }).optional(),
+    DATA_CACHE: z.enum(["on", "off"], { message: 'must be "on" or "off"' }).optional(),
     ADMIN_MFA_REQUIRED: flag.optional(),
     RESERVATIONS_ENABLED: flag.optional(),
     GRADES_CONFIRMED: flag.optional(),

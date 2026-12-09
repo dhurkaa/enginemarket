@@ -1,10 +1,22 @@
 import "server-only";
+import { invalidate } from "@/lib/cache";
 import { getDb, type Queryable } from "@/lib/db";
 import { engineSlug, normaliseCode, searchCodes } from "@/db/codes.mjs";
 import { toPublic } from "./rules";
 import type { Engine, Facets, Fitment, Fuel, ListingKind, Photo, PublicEngine, StockPage, StockQuery } from "./types";
 
 export const PAGE_SIZE = 24;
+
+/** A change to a listing is visible to visitors at once: the cached catalogue (lib/inventory/public.ts) is dropped. */
+const changesCatalogue =
+  <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+  async (...args: A): Promise<R> => {
+    try {
+      return await fn(...args);
+    } finally {
+      invalidate("inventory");
+    }
+  };
 
 type EngineRow = Record<string, unknown> & { id: string };
 
@@ -264,13 +276,13 @@ export async function getRelated(e: PublicEngine, limit = 3): Promise<PublicEngi
   return publicView(db, await hydrate(db, rows));
 }
 
-export async function publicSlugs(): Promise<{ slug: string; updatedAt: string; photo: string | null }[]> {
+export async function publicSlugs(): Promise<{ id: string; slug: string; updatedAt: string; photo: string | null }[]> {
   const db = await getDb();
-  const { rows } = await db.query<{ slug: string; updated_at: Date | string; photo: string | null }>(
-    `select slug, updated_at, (select url from engine_photos p where p.engine_id = engines.id order by position limit 1) as photo
+  const { rows } = await db.query<{ id: string; slug: string; updated_at: Date | string; photo: string | null }>(
+    `select id, slug, updated_at, (select url from engine_photos p where p.engine_id = engines.id order by position limit 1) as photo
        from engines where ${PUBLIC_WHERE} order by id`,
   );
-  return rows.map((r) => ({ slug: r.slug, updatedAt: iso(r.updated_at)!, photo: r.photo }));
+  return rows.map((r) => ({ id: r.id, slug: r.slug, updatedAt: iso(r.updated_at)!, photo: r.photo }));
 }
 
 export async function countPublic(): Promise<{ listings: number; makes: number; withPhotos: number }> {
@@ -324,7 +336,8 @@ export type EngineInput = Omit<Engine, "id" | "sku" | "slug" | "photos" | "creat
   reviewFlags: Engine["reviewFlags"];
 };
 
-export async function saveEngine(input: EngineInput): Promise<Engine> {
+export const saveEngine = changesCatalogue(saveEngineImpl);
+async function saveEngineImpl(input: EngineInput): Promise<Engine> {
   const db = await getDb();
   const id = input.id ?? (await nextEngineId());
   const slug = engineSlug({ code: input.code, manufacturer: input.manufacturer, id });
@@ -405,7 +418,8 @@ export async function saveEngine(input: EngineInput): Promise<Engine> {
   return (await getEngineForAdmin(id))!;
 }
 
-export async function setPublication(id: string, publication: Engine["publication"]) {
+export const setPublication = changesCatalogue(setPublicationImpl);
+async function setPublicationImpl(id: string, publication: Engine["publication"]) {
   const db = await getDb();
   await db.query(
     `update engines set publication = $2, updated_at = now(),
@@ -414,12 +428,14 @@ export async function setPublication(id: string, publication: Engine["publicatio
   );
 }
 
-export async function setStockStatus(id: string, status: Engine["stockStatus"]) {
+export const setStockStatus = changesCatalogue(setStockStatusImpl);
+async function setStockStatusImpl(id: string, status: Engine["stockStatus"]) {
   const db = await getDb();
   await db.query("update engines set stock_status = $2, updated_at = now() where id = $1", [id, status]);
 }
 
-export async function deleteEngine(id: string) {
+export const deleteEngine = changesCatalogue(deleteEngineImpl);
+async function deleteEngineImpl(id: string) {
   const db = await getDb();
   await db.transaction(async (tx) => {
     const blobs = await tx.query<{ blob_id: string }>("select blob_id from engine_photos where engine_id = $1 and blob_id is not null", [id]);
@@ -428,7 +444,8 @@ export async function deleteEngine(id: string) {
   });
 }
 
-export async function addPhoto(engineId: string, p: { url: string; blobId: string | null; alt: string; width: number | null; height: number | null }) {
+export const addPhoto = changesCatalogue(addPhotoImpl);
+async function addPhotoImpl(engineId: string, p: { url: string; blobId: string | null; alt: string; width: number | null; height: number | null }) {
   const db = await getDb();
   await db.query(
     `insert into engine_photos (engine_id, url, blob_id, alt, width, height, position)
@@ -438,7 +455,8 @@ export async function addPhoto(engineId: string, p: { url: string; blobId: strin
   await db.query("update engines set updated_at = now() where id = $1", [engineId]);
 }
 
-export async function movePhoto(engineId: string, photoId: string, dir: -1 | 1) {
+export const movePhoto = changesCatalogue(movePhotoImpl);
+async function movePhotoImpl(engineId: string, photoId: string, dir: -1 | 1) {
   const db = await getDb();
   await db.transaction(async (tx) => {
     const { rows } = await tx.query<{ id: string }>("select id from engine_photos where engine_id = $1 order by position, created_at for update", [engineId]);
@@ -451,12 +469,14 @@ export async function movePhoto(engineId: string, photoId: string, dir: -1 | 1) 
   });
 }
 
-export async function updatePhoto(engineId: string, photoId: string, alt: string, role: Photo["role"]) {
+export const updatePhoto = changesCatalogue(updatePhotoImpl);
+async function updatePhotoImpl(engineId: string, photoId: string, alt: string, role: Photo["role"]) {
   const db = await getDb();
   await db.query("update engine_photos set alt = $3, role = $4 where id = $2 and engine_id = $1", [engineId, photoId, alt, role]);
 }
 
-export async function removePhoto(engineId: string, photoId: string) {
+export const removePhoto = changesCatalogue(removePhotoImpl);
+async function removePhotoImpl(engineId: string, photoId: string) {
   const db = await getDb();
   await db.transaction(async (tx) => {
     const { rows } = await tx.query<{ blob_id: string | null }>("delete from engine_photos where id = $2 and engine_id = $1 returning blob_id", [engineId, photoId]);

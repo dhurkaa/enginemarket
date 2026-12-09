@@ -1,4 +1,5 @@
 import "server-only";
+import { invalidate } from "@/lib/cache";
 import { site } from "@/config/site";
 import { getDb } from "@/lib/db";
 import { getEngineForAdmin } from "@/lib/inventory/repo";
@@ -179,6 +180,8 @@ export async function intakeLead(input: LeadInput, meta: RequestMeta): Promise<I
     const ref = draw();
     try {
       const { reservation, reservationRefused } = await write(ref);
+      // A hold placed with the enquiry changes what the catalogue shows as available.
+      if (reservation) invalidate("inventory");
       await deliverOutbox();
       return { ok: true, ref, duplicate: false, reservation, reservationRefused };
     } catch (err) {

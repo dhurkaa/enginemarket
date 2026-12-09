@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
-import { getPublicEngineBySlug, getRelated } from "@/lib/inventory/repo";
+import { engineBySlug, related as relatedTo } from "@/lib/inventory/public";
+import { getPublicSettings } from "@/lib/settings";
 import { summarise } from "@/lib/inventory/summary";
 import { brandGroups, brandKey } from "@/lib/inventory/groups";
 import { cutoutFor } from "@/lib/cutouts";
@@ -12,9 +13,10 @@ import { orderability } from "@/lib/orders/eligibility";
 import { Gallery } from "@/components/gallery";
 import { EngineActions } from "@/components/engine-actions";
 import { ReviewSummary } from "@/components/reviews";
-import { reviewStats } from "@/lib/reviews/service";
+import { publicReviewStats } from "@/lib/reviews/service";
 import { AddToCart } from "@/components/add-to-cart";
 import { JsonLd, breadcrumbLd } from "@/components/json-ld";
+import { productLd } from "@/lib/seo/structured";
 import { Chevron, Info } from "@/components/icons";
 import { Crumbs } from "@/components/site-ui";
 import { EngineAbout } from "@/components/engine-reference";
@@ -24,13 +26,11 @@ import { RecordView, ShortlistStrip } from "@/components/shortlist";
 import { PrintButton } from "@/components/print-button";
 import { engineReference } from "@/content/engines.en";
 
-export const dynamic = "force-dynamic";
-
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const e = await getPublicEngineBySlug(slug);
+  const e = await engineBySlug(slug);
   if (!e) return { title: "Not found", robots: { index: false } };
   const tk = await getTranslations("kind");
   const t = await getTranslations("pdp");
@@ -38,7 +38,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const code = displayCode(e.code);
   const title = `${e.manufacturer} ${code} · ${kind}`;
   const description = t("metaDescription", { maker: e.manufacturer, code, kind: kind.toLowerCase() });
-  const img = e.photos[0];
   return {
     title,
     description,
@@ -48,9 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: enginePath(e),
-      images: img ? [{ url: img.url, width: img.width ?? undefined, height: img.height ?? undefined, alt: img.alt }] : undefined,
     },
-    twitter: { card: img ? "summary_large_image" : "summary", title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -58,7 +56,7 @@ const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
 
 export default async function EnginePage({ params }: Props) {
   const { slug } = await params;
-  const e = await getPublicEngineBySlug(slug);
+  const e = await engineBySlug(slug);
   if (!e) notFound();
   if (e.slug !== slug) permanentRedirect(enginePath(e));
 
@@ -69,38 +67,16 @@ export default async function EnginePage({ params }: Props) {
   const kind = e.listingKind.value ? tk(e.listingKind.value) : null;
   const code = displayCode(e.code);
   const title = `${e.manufacturer} ${code}`;
-  const url = `${site.url}${enginePath(e)}`;
   const { series, detail } = splitFamily(e.family);
-  const order = await orderability(e);
+  const order = await orderability(e, await getPublicSettings());
   const brand = brandGroups([{ value: e.manufacturer, count: 1 }])[0];
   const about = engineReference(e.manufacturer, e.code);
-  const stats = await reviewStats();
-  const related = await getRelated(e, 3);
+  const stats = await publicReviewStats();
+  const related = await relatedTo(e, 3);
   const tl = await getTranslations("shortlist");
   const stock = e.reservedUntil ? "reserved" : e.stockStatus;
 
-  const productLd: Record<string, unknown> = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: `${title}${kind ? ` ${kind.toLowerCase()}` : ""}`,
-    sku: e.sku,
-    mpn: e.code,
-    brand: { "@type": "Brand", name: e.manufacturer },
-    category: kind ?? "Engine parts",
-    url,
-    image: e.photos.slice(0, 6).map((p) => `${site.url}${p.url}`),
-    description: [e.family, kind].filter(Boolean).join(" · "),
-  };
-  if (e.price) {
-    productLd.offers = {
-      "@type": "Offer",
-      url,
-      priceCurrency: site.currency,
-      price: e.price.amountEur.toFixed(2),
-      availability: `https://schema.org/${order.ok ? "InStock" : e.stockStatus === "sold" ? "SoldOut" : "LimitedAvailability"}`,
-      seller: { "@type": "Organization", name: site.name },
-    };
-  }
+  const productData = productLd(e, { base: site.url, path: enginePath(e), title, kind, currency: site.currency, seller: site.name, orderable: order.ok });
 
   const source = (s: Verification) => (s === "verified" ? null : t(`source.${s}`));
   const extra: { label: string; value: string; note: string | null; data?: boolean }[] = [];
@@ -135,7 +111,7 @@ export default async function EnginePage({ params }: Props) {
 
   return (
     <main>
-      <JsonLd data={productLd} />
+      <JsonLd data={productData} />
       <JsonLd
         data={breadcrumbLd(site.url, [
           { name: t("engines"), path: "/engines" },

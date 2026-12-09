@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
-import { getFacets, queryPublicStock } from "@/lib/inventory/repo";
+import { catalogue, facets as readFacets } from "@/lib/inventory/public";
 import { brandGroups, many, TYPE_GROUPS, TYPE_KEYS, typeCounts, type TypeKey } from "@/lib/inventory/groups";
 import { FUELS, SORT_KEYS, type Fuel, type ListingKind, type SortKey } from "@/lib/inventory/types";
 import { summarise } from "@/lib/inventory/summary";
 import { carById, carName, carYears, matchCars } from "@/lib/inventory/cars";
 import { carResultsHref, withStock } from "@/lib/inventory/car-stock";
 import { JsonLd, breadcrumbLd } from "@/components/json-ld";
+import { itemListLd } from "@/lib/seo/structured";
+import { displayCode, enginePath } from "@/lib/format";
 import { Chevron, Close } from "@/components/icons";
 import { EngineCard } from "@/components/engine-card";
 import { ShortlistStrip } from "@/components/shortlist";
 import { Finder } from "@/components/finder";
 import { CatalogFilters, CatalogProvider, LiveLink, ResultsRegion, SortControl, ViewToggle, type FilterGroup } from "@/components/catalog-live";
-
-export const dynamic = "force-dynamic";
 
 type Params = Record<string, string | string[] | undefined>;
 type Props = { searchParams: Promise<Params> };
@@ -73,13 +73,13 @@ export default async function CatalogPage({ searchParams }: Props) {
   const ts = await getTranslations("specs");
   const tl = await getTranslations("shortlist");
   const q = readQuery(await searchParams);
-  const facets = await getFacets();
+  const facets = await readFacets();
   const brands = brandGroups(facets.makes);
   const types = typeCounts(facets.kinds);
 
   const makes = brands.filter((b) => q.brands.includes(b.key)).flatMap((b) => b.makes);
   const kinds = q.types.flatMap((k) => [...TYPE_GROUPS[k]] as ListingKind[]);
-  const page = await queryPublicStock({
+  const page = await catalogue({
     q: q.q || undefined,
     makes: q.brands.length ? (makes.length ? makes : ["—"]) : undefined,
     kinds: kinds.length ? kinds : undefined,
@@ -127,6 +127,15 @@ export default async function CatalogPage({ searchParams }: Props) {
           { name: "Home", path: "/" },
           { name: t("title"), path: "/engines" },
         ])}
+      />
+      <JsonLd
+        data={itemListLd(
+          site.url,
+          t("title"),
+          page.items.map((e) => ({ name: `${e.manufacturer} ${displayCode(e.code)}`, path: enginePath(e), image: e.photos[0]?.url })),
+          page.total,
+          (page.page - 1) * page.pageSize,
+        )}
       />
       <div className="wrap">
         <header className="page-head seq">

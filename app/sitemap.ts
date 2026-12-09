@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
-import { publicSlugs } from "@/lib/inventory/repo";
+import { publicIndex } from "@/lib/inventory/public";
 import { legal } from "@/content/legal.en";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency,
     priority,
   });
-  const engines = await publicSlugs().catch(() => []);
+  const engines = await publicIndex().catch(() => []);
   return [
     page("/", 1, "daily"),
     page("/engines", 0.9, "daily"),

@@ -55,8 +55,9 @@ export const parseCart = (raw: string) =>
     .filter((id) => /^em-\d{4,9}$/.test(id))
     .slice(0, CART_MAX);
 
-export async function orderability(e: PublicEngine): Promise<{ ok: boolean; reason: Unorderable | null; inCart: boolean }> {
-  const s = await getSettings();
+/** `settings` lets a public page pass its cached copy; without it the database is asked. */
+export async function orderability(e: PublicEngine, settings?: Settings): Promise<{ ok: boolean; reason: Unorderable | null; inCart: boolean }> {
+  const s = settings ?? (await getSettings());
   const reason = orderableNow(e, s);
   const inCart = (await readCartIds()).includes(e.id);
   return { ok: reason === null, reason, inCart };

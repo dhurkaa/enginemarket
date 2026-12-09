@@ -134,6 +134,19 @@ secret in a cookie that scripts cannot read and that the browser sends only to t
 redirects to the same address without it (`proxy.ts` → `orders/[ref]/open`). The buyer who places an order
 gets the cookie directly. Order pages send no referrer and are never cached or indexed.
 
+**Caching.** Pages are rendered for every request (each carries its own script nonce), but the database
+work behind the public ones is kept: the catalogue, engine pages, reviews and contact details are read through
+`lib/cache.ts` and answered from memory until something changes them. Every change of public data (an admin
+edit, an order taking or releasing a unit, a payment, a review being published) drops the matching entries
+straight after its transaction, and every entry ends after 60 seconds regardless. Only questions made of
+known values are kept; a typed search never is. Cart, checkout, order pages and every write ask the database
+itself. `GET /api/health` with the jobs secret shows how many statements the server has sent, which is how
+`tests/caching.spec.ts` proves a repeat view costs none.
+
+**Search engines and link previews.** `lib/seo/structured.ts` writes the structured data: a product per
+engine (with an offer only when its price is verified) and the item list of each catalogue page. Every engine
+has its own share image (`engines/[slug]/opengraph-image.tsx`).
+
 **Browser protections.** Every page is sent a Content Security Policy with a fresh nonce: only the scripts
 the server itself wrote run, so injected markup cannot execute (`lib/csp.ts`). The price is that every page
 is rendered per request. API routes that change something accept a request only if it says it comes from

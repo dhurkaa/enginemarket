@@ -1,4 +1,5 @@
 import "server-only";
+import { cached, invalidate } from "@/lib/cache";
 import { cache } from "react";
 import { z } from "zod";
 import { site } from "@/config/site";
@@ -101,4 +102,15 @@ export async function saveSettings<K extends SettingsSection>(key: K, value: Set
      on conflict (key) do update set value = excluded.value, updated_at = now(), updated_by = excluded.updated_by`,
     [key, JSON.stringify(checked), actor],
   );
+  invalidate("settings");
 }
+
+/** Settings as anonymous pages read them (lib/cache.ts, tag "settings"). Order pages and every decision read getSettings(). */
+export const getPublicSettings = cached("settings.public", ["settings"], async (): Promise<Settings> => {
+  try {
+    return await readSettings(await getDb());
+  } catch (err) {
+    log.error("settings could not be read; using defaults", err);
+    return defaults();
+  }
+});
