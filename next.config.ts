@@ -3,27 +3,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
-// Content Security Policy. Scripts only from this origin; Next.js still needs inline bootstrap scripts, so
-// 'unsafe-inline' stays for scripts until a nonce is introduced (that would make every page dynamic). Even so,
-// no other origin can supply scripts, frames, plugins or form targets, and the page cannot be framed.
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "media-src 'self'",
-  "connect-src 'self'",
-  "frame-src 'none'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self' https://checkout.stripe.com",
-  "frame-ancestors 'none'",
-  ...(/^https:\/\/(?!localhost)/.test(process.env.NEXT_PUBLIC_SITE_URL ?? "") ? ["upgrade-insecure-requests"] : []),
-].join("; ");
+// The Content Security Policy of rendered pages carries a per-request nonce and is set in proxy.ts (see
+// lib/csp.ts). Everything the proxy does not handle — the API, files — gets this fixed policy: such a response
+// is never a document, so nothing may load from it or frame it.
+const STATIC_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 const security = [
-  { key: "Content-Security-Policy", value: csp },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -58,6 +43,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Photo uploads (12 MB per file, re-encoded); everything else is far smaller.
     serverActions: { bodySizeLimit: "40mb" },
+    // proxy.ts runs before every page, the admin included, and buffers the request body to do so. Its default
+    // limit of 10 MB would cut a photo upload short; keep it in step with the limit above.
+    proxyClientMaxBodySize: "40mb",
   },
   async redirects() {
     return [
@@ -83,12 +71,14 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Cache-Control", value: "private, no-store" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
-          // same-origin: nothing (not even the origin) is sent to other sites such as a carrier's tracking page,
-          // while the page's own forms keep their Origin header for the cross-site check.
-          { key: "Referrer-Policy", value: "same-origin" },
+          // Nothing about this page is told to any other page, not even its address without the secret. The
+          // page's own forms then post with "Origin: null"; lib/api.ts explains how those are still checked.
+          { key: "Referrer-Policy", value: "no-referrer" },
         ],
       },
       { source: "/api/((?!suggest).*)", headers: [{ key: "Cache-Control", value: "no-store" }] },
+      { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: STATIC_CSP }] },
+      { source: "/media/:path*", headers: [{ key: "Content-Security-Policy", value: STATIC_CSP }] },
     ];
   },
 };

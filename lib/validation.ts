@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { site } from "@/config/site";
 
+// In the browser zod would test whether it may compile schemas with `new Function`. The page's Content
+// Security Policy forbids that; the test is caught, but the browser still reports a violation. Tell zod
+// not to try. The server keeps the compiled path.
+if (typeof window !== "undefined") z.config({ jitless: true });
+
 const text = (max: number, key: string) => z.string().trim().max(max, key);
 const name = z.string().trim().min(2, "name").max(120, "name");
 const email = z.string().trim().max(200, "email").email("email");

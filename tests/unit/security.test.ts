@@ -276,3 +276,39 @@ describe("cross-site check", () => {
     expect(sameOrigin(req({ origin: "https://evil.test" }), { cookieBound: true })).toBe(false);
   });
 });
+
+describe("content security policy", () => {
+  const parse = (csp: string) => Object.fromEntries(csp.split("; ").map((d) => [d.split(" ")[0], d.split(" ").slice(1)]));
+
+  it("allows scripts by nonce only in production, with no inline or eval allowance", async () => {
+    const { buildCsp } = await import("@/lib/csp");
+    const p = parse(buildCsp("N0NCE", { dev: false, https: true }));
+    expect(p["script-src"]).toEqual(["'self'", "'nonce-N0NCE'", "'strict-dynamic'"]);
+    expect(p["style-src-elem"]).toEqual(["'self'", "'nonce-N0NCE'"]);
+    expect(p["style-src-attr"]).toEqual(["'unsafe-inline'"]);
+    expect(p["default-src"]).toEqual(["'self'"]);
+    expect(p["connect-src"]).toEqual(["'self'"]);
+    expect(p["object-src"]).toEqual(["'none'"]);
+    expect(p["frame-src"]).toEqual(["'none'"]);
+    expect(p["frame-ancestors"]).toEqual(["'none'"]);
+    expect(p["base-uri"]).toEqual(["'self'"]);
+    expect(p["form-action"]).toEqual(["'self'", "https://checkout.stripe.com"]);
+    expect(p["upgrade-insecure-requests"]).toEqual([]);
+  });
+
+  it("relaxes only what development tooling needs, and upgrades requests only on https sites", async () => {
+    const { buildCsp } = await import("@/lib/csp");
+    const dev = parse(buildCsp("N0NCE", { dev: true, https: false }));
+    expect(dev["script-src"]).toEqual(["'self'", "'nonce-N0NCE'", "'strict-dynamic'", "'unsafe-eval'"]);
+    expect(dev["style-src-elem"]).toEqual(["'self'", "'unsafe-inline'"]);
+    expect(dev["connect-src"]).toEqual(["'self'", "ws:", "wss:"]);
+    expect(dev["upgrade-insecure-requests"]).toBeUndefined();
+  });
+
+  it("makes a nonce that is unguessable and different every time", async () => {
+    const { newNonce } = await import("@/lib/csp");
+    const made = new Set(Array.from({ length: 200 }, newNonce));
+    expect(made.size).toBe(200);
+    for (const n of made) expect(n).toMatch(/^[A-Za-z0-9+/=]{48}$/);
+  });
+});
