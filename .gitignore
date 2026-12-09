@@ -61,3 +61,6 @@ next-env.d.ts
 
 # internal design review notes
 .unslop-anything
+
+# Local cache of an editor design-check plugin
+.impeccable/

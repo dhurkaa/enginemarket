@@ -72,6 +72,14 @@ PGlite and on PostgreSQL 18), but the business facts, legal texts and external a
       preferred: Comgate, GoPay, Tatra banka — they would need their own adapter in `lib/payments/index.ts`.
 - [ ] **Bank account** for transfers → `/admin/settings` → Bank transfer.
 - [ ] Make sure `PAYMENTS_SANDBOX` is **not** set in production.
+- [ ] **Database encryption**: for a database reached over the internet add `?sslmode=verify-full` to
+      `DATABASE_URL`. The server's certificate is always verified; if the provider signs with its own authority
+      (Supabase, RDS, a self-hosted server) put its CA certificate in `DATABASE_CA_CERT`. A connection that used
+      to work without verification will now be refused until this is done.
+- [ ] **Security contact**: set `SECURITY_CONTACT` to a mailbox someone reads, switch on GitHub private
+      vulnerability reporting, and decide who answers reports (`SECURITY.md`).
+- [ ] **Customer data requests**: decide who handles "what do you hold about me" and "delete my data" requests
+      (Admin → Customer data), and with the accountant how long paid orders are kept as accounting records.
 - [ ] **Backups**: schedule `npm run db:backup` daily (cron or host scheduler) to storage outside the server, and
       switch on the database provider's point-in-time recovery. Do one test restore.
 - [ ] **Monitoring**: point `ERROR_WEBHOOK_URL` (or the host's log drain) at an alerting service.

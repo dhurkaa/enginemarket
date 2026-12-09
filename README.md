@@ -52,11 +52,15 @@ concurrency (the stock race tests, the migration lock), so run it this way befor
 
 ```
 app/(site)/            public pages: home, engines (+ [slug]), sourcing, workshops, standards, delivery, about, reviews,
-                       contact, cart, checkout, orders/[ref] (private order page), pay/sandbox, legal/[doc]
-app/admin/             admin: overview, inventory editor, orders, enquiries, reviews, settings (server actions in
-                       actions.ts, order-actions.ts and review-actions.ts; every one checks the session)
-app/api/               leads (all enquiry forms), suggest (code finder), stock, cart, orders, orders/[ref],
-                       payments/webhook/[provider], payments/sandbox
+                       contact, cart, checkout, orders/[ref] (private order page, with open/ and action/ routes),
+                       pay/sandbox, legal/[doc]
+app/admin/             admin: overview, inventory editor, orders, enquiries, reviews, settings, team, security,
+                       customer data (server actions in actions.ts, order-actions.ts, review-actions.ts,
+                       security-actions.ts and privacy-actions.ts; every one checks a permission)
+app/api/               leads (all enquiry forms), suggest (code finder), stock, cart, orders,
+                       payments/webhook/[provider], payments/sandbox, jobs, health
+proxy.ts               runs before every page: Content Security Policy with a per-request nonce, the admin
+                       sign-in redirect, and the hand-over of a mailed order link to its cookie
 app/site.css           design tokens, layout, pages        app/motion.css      the one motion system
 app/components.css     finder, dialogs, drawers, forms     app/commerce.css    cart, checkout, orders
 components/            UI; client components only where interaction needs them
@@ -67,7 +71,10 @@ lib/payments/          Stripe Checkout + sandbox providers, signature checks, we
 lib/leads/             enquiry intake: store, then mail; rate limit, duplicate fold, spam trap
 lib/reviews/           buyer reviews: written after delivery from the order link, published by the team
 lib/settings.ts        business settings edited in /admin/settings (contact, company, bank, ordering)
-db/migrations/         SQL schema (0001 inventory, leads, admin; 0002 orders, payments, settings; 0003 reviews)
+lib/csp.ts, lib/api.ts browser-side protections: the page policy, the same-origin check for API writes
+lib/privacy.ts         one customer's data: find, export, erase (rules at the top of the file)
+db/migrations/         SQL schema (0001 inventory, leads, admin; 0002 orders, payments, settings; 0003 reviews;
+                       0004 hardening; 0005 cents and mail outbox; 0006 privacy)
 data/                  seed inventory, media manifest, cut-out index
 media/                 the client's original photographs (inputs to media:build)
 public/engines, public/cutouts, public/brand    the photographs as served
@@ -121,6 +128,24 @@ verified by signature and applied idempotently (`webhook_events`); an amount tha
 never treated as paid. Bank transfers are marked received by the team. Refunds go back through Stripe or are
 recorded for transfers. `PAYMENTS_SANDBOX=true` swaps Stripe for a local test page with signed webhooks, for
 development and the automated tests only.
+
+**The order link.** A buyer has no account; the link in their mail carries a secret. Opening it stores the
+secret in a cookie that scripts cannot read and that the browser sends only to that order's addresses, then
+redirects to the same address without it (`proxy.ts` → `orders/[ref]/open`). The buyer who places an order
+gets the cookie directly. Order pages send no referrer and are never cached or indexed.
+
+**Browser protections.** Every page is sent a Content Security Policy with a fresh nonce: only the scripts
+the server itself wrote run, so injected markup cannot execute (`lib/csp.ts`). The price is that every page
+is rendered per request. API routes that change something accept a request only if it says it comes from
+this site (`Origin`, or the browser's `Sec-Fetch-Site`).
+
+**Customer data on request.** Admin → Customer data finds everything held under an e-mail address, downloads
+it as one file, or erases it. Paid orders stay as accounting records without contact details; an order in
+progress blocks erasing. See `lib/privacy.ts`.
+
+**Security documents.** [SECURITY.md](SECURITY.md) (how to report a problem),
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) (payments, order link, admin, uploads) and
+[docs/SECURITY.md](docs/SECURITY.md) (audit findings and the tests that guard them).
 
 **Motion.** `app/motion.css` holds every animation, driven by tokens in `site.css`; `components/reveal.tsx`
 reveals content once as it scrolls in and never hides anything if scripts fail; `components/use-dialog.ts`

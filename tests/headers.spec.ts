@@ -94,3 +94,28 @@ test.describe("Content Security Policy", () => {
     }
   });
 });
+
+test.describe("Security contact and files", () => {
+  test("security.txt says where to report a problem and does not expire soon", async ({ request }) => {
+    const res = await request.get("/.well-known/security.txt");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toBe("text/plain; charset=utf-8");
+    const fields = Object.fromEntries(
+      (await res.text())
+        .trim()
+        .split(String.fromCharCode(10))
+        .map((l) => [l.slice(0, l.indexOf(":")), l.slice(l.indexOf(":") + 1).trim()]),
+    );
+    expect(fields.Contact).toMatch(/^(mailto:\S+@\S+|https?:\/\/\S+\/contact)$/);
+    expect(fields.Canonical).toMatch(/\/\.well-known\/security\.txt$/);
+    const days = (new Date(fields.Expires).getTime() - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(170);
+    expect(days).toBeLessThan(366);
+  });
+
+  test("an uploaded photo opened on its own may load and run nothing", async ({ request }) => {
+    const res = await request.get("/media/00000000-0000-4000-8000-000000000000");
+    expect(res.headers()["content-security-policy"]).toBe("default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+    expect(res.headers()["x-content-type-options"]).toBe("nosniff");
+  });
+});
