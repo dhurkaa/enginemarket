@@ -78,6 +78,14 @@ PGlite and on PostgreSQL 18), but the business facts, legal texts and external a
       to work without verification will now be refused until this is done.
 - [ ] **Security contact**: set `SECURITY_CONTACT` to a mailbox someone reads, switch on GitHub private
       vulnerability reporting, and decide who answers reports (`SECURITY.md`).
+- [ ] **Cookie notice**: `content/legal.en.ts` lists what the site stores in the browser and must be brought up
+      to date by whoever reviews the legal texts. Since it was written the site also sets `em_order` (strictly
+      necessary: lets the browser that opened an order link keep seeing that order, 30 days, HttpOnly). If
+      usage statistics are switched on it must also describe them: the notice promises this ("If analytics are
+      added, we will ask for your consent first… and list each cookie here"). The statistics set no cookie;
+      the visitor's yes or no is kept in the browser's local storage (`em_consent`) for a year.
+- [ ] **Usage statistics** (optional): choose Plausible or Umami, create the site there, set
+      `ANALYTICS_PROVIDER`, `ANALYTICS_HOST`, `ANALYTICS_SITE`. Update the cookie notice first (above).
 - [ ] **Customer data requests**: decide who handles "what do you hold about me" and "delete my data" requests
       (Admin → Customer data), and with the accountant how long paid orders are kept as accounting records.
 - [ ] **Backups**: schedule `npm run db:backup` daily (cron or host scheduler) to storage outside the server, and

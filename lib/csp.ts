@@ -11,11 +11,13 @@ export type CspOptions = {
   dev: boolean;
   /** Sites served over https ask the browser to upgrade any stray http request. */
   https: boolean;
+  /** Other origins the page may send requests to: the statistics endpoint, when one is configured. */
+  connect?: string[];
 };
 
 export const newNonce = () => Buffer.from(crypto.randomUUID()).toString("base64");
 
-export function buildCsp(nonce: string, { dev, https }: CspOptions): string {
+export function buildCsp(nonce: string, { dev, https, connect = [] }: CspOptions): string {
   return [
     "default-src 'self'",
     // 'strict-dynamic' lets a script that carries the nonce load its own chunks; host allowlists are ignored
@@ -30,7 +32,7 @@ export function buildCsp(nonce: string, { dev, https }: CspOptions): string {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     "media-src 'self'",
-    `connect-src 'self'${dev ? " ws: wss:" : ""}`,
+    `connect-src 'self'${connect.map((o) => ` ${o}`).join("")}${dev ? " ws: wss:" : ""}`,
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",

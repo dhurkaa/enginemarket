@@ -52,6 +52,31 @@ for (const vp of [
       expect(all).toEqual([]);
     });
 
+    test("the usage statistics question passes axe, alone and next to the compare tray", async ({ browser }) => {
+      // A visitor who has not answered yet (every other test starts from "no").
+      const context = await browser.newContext({
+        storageState: { cookies: [], origins: [] },
+        viewport: { width: vp.width, height: vp.height },
+        isMobile: vp.mobile,
+        hasTouch: vp.mobile,
+        reducedMotion: "reduce",
+      });
+      const page = await context.newPage();
+      const all: string[] = [];
+      for (const path of ["/", "/engines", "/legal/cookies"]) {
+        await page.goto(path, { waitUntil: "networkidle" });
+        await expect(page.getByRole("region", { name: "Usage statistics" })).toBeVisible();
+        all.push(...(await violations(page)).map((v) => `${path}: ${v}`));
+      }
+      // The question never covers the page's own controls: the main navigation and search stay reachable.
+      await page.goto("/engines", { waitUntil: "networkidle" });
+      const box = (await page.getByRole("region", { name: "Usage statistics" }).boundingBox())!;
+      expect(box.y).toBeGreaterThan(vp.height / 2);
+      expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
+      expect(all).toEqual([]);
+      await context.close();
+    });
+
     test("dialogs, the finder and the drawers pass axe while open", async ({ page }) => {
       const all: string[] = [];
       await page.goto("/engines/b58b30b-bmw-em-0001", { waitUntil: "networkidle" });

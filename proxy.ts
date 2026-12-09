@@ -1,9 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { analyticsOrigin } from "@/lib/analytics/core";
 import { buildCsp, newNonce } from "@/lib/csp";
 
 const ORDER_PAGE = /^\/orders\/EM-[0-9A-F]{8}$/;
 const HTTPS_SITE = /^https:\/\/(?!localhost)/.test(process.env.NEXT_PUBLIC_SITE_URL ?? "");
 const DEV = process.env.NODE_ENV === "development";
+// Usage statistics are posted by the page itself to one configured endpoint (lib/analytics/core.ts).
+const ANALYTICS = analyticsOrigin();
 
 export function proxy(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
@@ -22,7 +25,7 @@ export function proxy(req: NextRequest) {
   }
 
   const nonce = newNonce();
-  const csp = buildCsp(nonce, { dev: DEV, https: HTTPS_SITE });
+  const csp = buildCsp(nonce, { dev: DEV, https: HTTPS_SITE, connect: ANALYTICS ? [ANALYTICS] : [] });
   // The request copy is how the renderer learns the nonce; a value sent by the client is overwritten.
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);

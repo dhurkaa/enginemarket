@@ -1615,3 +1615,61 @@
     content: none !important;
   }
 }
+
+/* --- Usage statistics: the one question --------------------------------------------------------------------
+   A small panel in the corner, never a wall over the page: the site works the same whatever the answer.
+   The two answers are the same size and weight. */
+.consent {
+  position: fixed;
+  right: var(--s-4);
+  bottom: var(--s-4);
+  z-index: 37;
+  display: grid;
+  gap: var(--s-3);
+  width: min(420px, calc(100vw - 2 * var(--s-4)));
+  padding: var(--s-4);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+.consent__text {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+/* The link reads as a link without hovering: it is the way to the full explanation. */
+.consent__text a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.consent__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}
+/* Above the compare tray when both are on screen. */
+body:has(.tray) .consent {
+  bottom: calc(var(--s-4) + 84px);
+}
+.footer-link {
+  /* Same touch height as the links beside it. */
+  display: inline-block;
+  min-height: 24px;
+  padding: 3px 0;
+  line-height: inherit;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.site-footer__legal .footer-link:hover {
+  color: var(--ink);
+}
+@media print {
+  .consent {
+    display: none;
+  }
+}

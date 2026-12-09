@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { E2E_ADMIN } from "../playwright.config";
+import { E2E_ADMIN, E2E_STATS_HOST } from "../playwright.config";
 import { REF, SAME_ORIGIN, actLikeAPerson, freshIp, orderCookieOf, ownAddress, whenInteractive } from "./helpers";
 
 async function adminLogin(page: Page) {
@@ -172,6 +172,13 @@ test.describe.serial("Direct ordering", () => {
 
   test("a buyer pays by card in the sandbox; the signed webhook marks the order paid and the engine sold", async ({ page }) => {
     await ownAddress(page);
+    // This buyer agreed to usage statistics: the two shop events must arrive, and nothing about the buyer.
+    const counted: { name: string; url: string; props?: Record<string, string> }[] = [];
+    await page.addInitScript(() => localStorage.setItem("em_consent", `granted:${Date.now()}`));
+    await page.context().route(`${E2E_STATS_HOST}/**`, async (route) => {
+      counted.push(JSON.parse(route.request().postData() ?? "{}"));
+      await route.fulfill({ status: 202, body: "ok", headers: { "access-control-allow-origin": "*" } });
+    });
     await page.goto(CARD.path);
     await expect(page.locator(".offer__price")).toContainText("€9,840");
     await page.getByRole("button", { name: "Add to cart" }).click();
@@ -193,6 +200,13 @@ test.describe.serial("Direct ordering", () => {
     await expect(page).toHaveURL(/\/orders\/EM-[0-9A-F]{8}\?paid=1$/);
     cardOrder = new URL(page.url()).pathname;
     cardCookie = await orderCookieOf(page.context(), cardOrder.split("/").pop()!);
+
+    await expect.poll(() => counted.some((e) => e.name === "pageview" && e.url.endsWith("/orders/[order]"))).toBe(true);
+    expect(counted.find((e) => e.name === "Add to cart")).toMatchObject({ props: { engine: CARD.id }, url: expect.stringContaining(CARD.path) });
+    expect(counted.find((e) => e.name === "Order placed")).toMatchObject({ props: { method: "card" }, url: expect.stringContaining("/checkout") });
+    const all = JSON.stringify(counted);
+    // Never the order's reference, the payment session, the buyer or the amount.
+    for (const secret of [cardOrder.split("/").pop()!, "sbx_", "Jana", "garage.example", "9960", "9840", "Hlavn"]) expect(all, secret).not.toContain(secret);
     expect(cardCookie).toMatchObject({ httpOnly: true, sameSite: "Lax" });
     await expect(page.locator(".status-pill")).toHaveText("Paid");
     await expect(page.getByText("Thank you. Your payment has been received.")).toBeVisible();

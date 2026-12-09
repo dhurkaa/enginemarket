@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl";
 import type { z } from "zod";
 import { fieldErrors, type FieldErrors } from "@/lib/validation";
+import { track } from "@/components/analytics";
 
 export type SendState = "idle" | "sending" | "sent" | "failed" | "limited" | "refused";
 
@@ -87,6 +88,9 @@ export function useApiForm<S extends z.ZodTypeAny, R = unknown>(opts: {
         if (!res.ok) throw new Error(String(res.status));
         setResult(body as R);
         setState("sent");
+        // Statistics, if the visitor agreed to them: which kind of form, never what was typed into it.
+        if (opts.endpoint === "/api/leads") track("Enquiry sent", { kind: String((payload as Record<string, string>).kind ?? "") });
+        if (opts.endpoint === "/api/orders") track("Order placed", { method: String((payload as Record<string, string>).paymentMethod ?? "") });
         opts.onSent?.(body as R);
       } catch {
         setState("failed");

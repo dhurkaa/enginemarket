@@ -1,4 +1,7 @@
+import { getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
+import { analyticsConfig } from "@/lib/analytics/core";
+import { Analytics } from "@/components/analytics";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { JsonLd } from "@/components/json-ld";
@@ -9,7 +12,10 @@ import "../components.css";
 import "../commerce.css";
 import "../storefront.css";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  // Usage statistics exist only when a provider is configured, and count nothing before the visitor agrees.
+  const analytics = analyticsConfig();
+  const tc = analytics ? await getTranslations("consent") : null;
   return (
     <>
       <JsonLd
@@ -26,8 +32,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <div id="main" tabIndex={-1} style={{ outline: "none" }}>
         {children}
       </div>
-      <SiteFooter />
+      <SiteFooter statistics={analytics !== null} />
       <CompareTray />
+      {analytics && tc && <Analytics config={analytics} labels={{ region: tc("region"), text: tc("text"), allow: tc("allow"), deny: tc("deny"), more: tc("more") }} />}
     </>
   );
 }

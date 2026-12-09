@@ -115,6 +115,9 @@ const envSchema = z
     SECURITY_CONTACT: url(["mailto:", "https:"]).optional(),
     JOBS_SECRET: z.string().min(24, { message: "must be at least 24 characters" }).optional(),
     DATA_CACHE: z.enum(["on", "off"], { message: 'must be "on" or "off"' }).optional(),
+    ANALYTICS_PROVIDER: z.enum(["plausible", "umami"], { message: 'must be "plausible" or "umami"' }).optional(),
+    ANALYTICS_HOST: url(["https:", "http:"]).optional(),
+    ANALYTICS_SITE: z.string().optional(),
     MEDIA_STORE: z.enum(["database", "s3"], { message: 'must be "database" or "s3"' }).optional(),
     S3_ENDPOINT: url(["https:", "http:"]).optional(),
     S3_REGION: z.string().optional(),
@@ -146,6 +149,11 @@ const envSchema = z
     }
 
     if (deployed && !env.DATABASE_URL && env.ALLOW_PGLITE !== "true") fail("DATABASE_URL", "must point at PostgreSQL (or set ALLOW_PGLITE=true for a single-server trial).");
+    if (env.ANALYTICS_PROVIDER) {
+      if (!env.ANALYTICS_HOST) fail("ANALYTICS_HOST", "is missing although ANALYTICS_PROVIDER is set: no statistics would be collected.");
+      if (!env.ANALYTICS_SITE) fail("ANALYTICS_SITE", "is missing although ANALYTICS_PROVIDER is set: no statistics would be collected.");
+      if (deployed && /^http:\/\//.test(env.ANALYTICS_HOST ?? "")) fail("ANALYTICS_HOST", "must be an https address in production and staging.");
+    }
     if (env.MEDIA_STORE === "s3") {
       for (const k of ["S3_ENDPOINT", "S3_REGION", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"] as const)
         if (!env[k]) fail(k, "is missing although MEDIA_STORE=s3: photo uploads would fail.");

@@ -10,6 +10,8 @@ import { carById, carName, carYears, matchCars } from "@/lib/inventory/cars";
 import { carResultsHref, withStock } from "@/lib/inventory/car-stock";
 import { JsonLd, breadcrumbLd } from "@/components/json-ld";
 import { itemListLd } from "@/lib/seo/structured";
+import { searchTerm } from "@/lib/analytics/core";
+import { TrackOnce } from "@/components/analytics";
 import { displayCode, enginePath } from "@/lib/format";
 import { Chevron, Close } from "@/components/icons";
 import { EngineCard } from "@/components/engine-card";
@@ -137,6 +139,7 @@ export default async function CatalogPage({ searchParams }: Props) {
           (page.page - 1) * page.pageSize,
         )}
       />
+      {q.q && <TrackOnce name="Search" props={{ term: searchTerm(q.q), results: page.total }} />}
       <div className="wrap">
         <header className="page-head seq">
           <h1 className="display display--md" data-seq style={{ ["--d" as string]: "80ms" }}>

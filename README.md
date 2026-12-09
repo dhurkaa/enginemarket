@@ -149,6 +149,14 @@ itself. `GET /api/health` with the jobs secret shows how many statements the ser
 engine (with an offer only when its price is verified) and the item list of each catalogue page. Every engine
 has its own share image (`engines/[slug]/opengraph-image.tsx`).
 
+**Usage statistics.** Off unless `ANALYTICS_PROVIDER` (Plausible or Umami), `ANALYTICS_HOST` and
+`ANALYTICS_SITE` are set. Visitors are asked once, with two equal answers; nothing is sent before a yes, and
+a browser that signals "do not track" is never asked. No provider script runs on the site and no cookie is
+set: the site itself posts page views and four events (search, enquiry sent, add to cart, order placed) to
+the provider's endpoint, without query strings, order references or anything typed into a form
+(`lib/analytics/core.ts`, `components/analytics.tsx`). The answer is kept in the browser's local storage
+for a year and can be changed from the footer.
+
 **Browser protections.** Every page is sent a Content Security Policy with a fresh nonce: only the scripts
 the server itself wrote run, so injected markup cannot execute (`lib/csp.ts`). The price is that every page
 is rendered per request. API routes that change something accept a request only if it says it comes from

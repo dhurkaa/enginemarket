@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/brand";
+import { ConsentLink } from "@/components/analytics";
 
-export async function SiteFooter() {
+export async function SiteFooter({ statistics = false }: { statistics?: boolean }) {
   const t = await getTranslations("footer");
   const tn = await getTranslations("nav");
   return (
@@ -31,6 +32,11 @@ export async function SiteFooter() {
               <li>
                 <a href="/legal/imprint">{t("imprint")}</a>
               </li>
+              {statistics && (
+                <li>
+                  <ConsentLink label={t("statistics")} />
+                </li>
+              )}
             </ul>
           </nav>
         </div>

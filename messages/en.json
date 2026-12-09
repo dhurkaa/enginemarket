@@ -33,7 +33,15 @@
     "privacy": "Privacy",
     "cookies": "Cookies",
     "imprint": "Imprint",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "statistics": "Statistics choice"
+  },
+  "consent": {
+    "region": "Usage statistics",
+    "text": "May we count visits to improve the site? No cookies, no advertising, nothing that identifies you.",
+    "allow": "Yes, count my visit",
+    "deny": "No thanks",
+    "more": "What is counted"
   },
   "home": {
     "h1a": "BMW and",
