@@ -35,6 +35,26 @@ async function saveOrdering(page: Page, o: { confirm: boolean; rates: string }) 
   await expect(page).toHaveURL(/saved=ordering/);
 }
 
+const COMPANY = {
+  "Registered name": "EngineMarket s.r.o.",
+  Street: "Priemyselná 12",
+  Postcode: "010 01",
+  Town: "Žilina",
+  Country: "Slovakia",
+  "Company register number": "55 123 456",
+  "VAT ID": "SK2120000000",
+};
+const NO_COMPANY = Object.fromEntries(Object.keys(COMPANY).map((k) => [k, k === "Country" ? "Slovakia" : ""]));
+
+/** Enters (or empties) the company details that order documents wait for. */
+async function saveCompany(page: Page, values: Record<string, string>) {
+  await page.goto("/admin/settings");
+  const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Save company" }) });
+  for (const [label, value] of Object.entries(values)) await form.getByLabel(label, { exact: true }).fill(value);
+  await form.getByRole("button", { name: "Save company" }).click();
+  await expect(page).toHaveURL(/saved=company/);
+}
+
 async function fillCheckout(page: Page, who: { email: string; country: string; method: "Card" | "Bank transfer" }) {
   const f = page.getByTestId("checkout-form");
   // A person does not type into a form in the first instant after it appears; wait until it is interactive.
@@ -439,6 +459,12 @@ test.describe.serial("Direct ordering", () => {
     await expect(page.getByText("We price the delivery to your address.")).toBeVisible();
     await expect(page.locator(".summary__total")).toContainText("To be confirmed");
 
+    // No documents while the business has not entered its legal name, address and VAT ID.
+    await expect(page.getByTestId("order-documents")).toHaveCount(0);
+    expect((await page.request.get(`${orderUrl}/confirmation`)).status()).toBe(404);
+    expect((await page.request.get(`${orderUrl}/invoice`)).status()).toBe(404);
+    await saveCompany(admin, COMPANY);
+
     await admin.goto("/admin/orders?status=pending_confirmation");
     await admin.locator("table.data-table a").first().click();
     await admin.getByLabel("Delivery price incl. VAT (EUR)").fill("150");
@@ -451,12 +477,61 @@ test.describe.serial("Direct ordering", () => {
     await expect(page.locator(".bank")).toContainText("SK31 1200 0000 1987 4263 7541");
     await expect(page.locator(".summary__total")).toContainText("€1,380");
 
+    // With the details entered the order has its confirmation: a PDF, for this buyer only. No invoice before payment.
+    const docs = page.getByTestId("order-documents");
+    await expect(docs.getByRole("link")).toHaveCount(1);
+    const confirmationLink = docs.getByRole("link", { name: /Order confirmation/ });
+    await expect(confirmationLink).toHaveAttribute("href", `${new URL(orderUrl).pathname}/confirmation`);
+    const confirmation = await page.request.get(`${orderUrl}/confirmation`);
+    expect(confirmation.status()).toBe(200);
+    expect(confirmation.headers()["content-type"]).toBe("application/pdf");
+    expect(confirmation.headers()["cache-control"]).toBe("private, no-store");
+    expect(confirmation.headers()["content-disposition"]).toMatch(/^inline; filename="EngineMarket-order-EM-[0-9A-F]{8}\.pdf"$/);
+    const confirmationBytes = await confirmation.body();
+    expect(confirmationBytes.subarray(0, 8).toString("latin1")).toBe("%PDF-1.7");
+    expect(confirmationBytes.subarray(-6).toString("latin1")).toBe("%%EOF\n");
+    expect((await page.request.get(`${orderUrl}/invoice`)).status()).toBe(404);
+    const stranger = await page.context().browser()!.newContext();
+    expect((await stranger.request.get(`${orderUrl}/confirmation`)).status()).toBe(404);
+
     await admin.reload();
     await admin.getByLabel("Bank statement reference").fill("VS 2026-0001");
     await admin.getByRole("button", { name: "Record the payment" }).click();
     await expect(admin.getByText("Payment recorded.")).toBeVisible();
+    // The payment issued the invoice; the admin shows its number and who issued it.
+    const adminDocs = admin.locator("[data-documents]");
+    await expect(adminDocs).toContainText("issued");
+    await expect(adminDocs).toContainText("by the system, on payment");
+    const number = (await adminDocs.locator(".mono").innerText()).trim();
+    expect(number).toMatch(/^\d{4}-\d{4}$/);
+    const adminInvoice = await admin.request.get(
+      await adminDocs
+        .getByRole("link", { name: /Invoice/ })
+        .getAttribute("href")
+        .then((h) => h!),
+    );
+    expect(adminInvoice.headers()["content-type"]).toBe("application/pdf");
+
     await page.goto(orderUrl);
     await expect(page.locator(".status-pill")).toHaveText("Paid");
+    await expect(docs.getByRole("link")).toHaveCount(2);
+    await expect(docs.getByRole("link", { name: new RegExp(`Invoice ${number}`) })).toBeVisible();
+    const invoice = await page.request.get(`${orderUrl}/invoice`);
+    expect(invoice.status()).toBe(200);
+    expect(invoice.headers()["content-type"]).toBe("application/pdf");
+    expect(invoice.headers()["content-disposition"]).toBe(`inline; filename="EngineMarket-invoice-${number}.pdf"`);
+    // The buyer and the admin get the same file.
+    expect((await invoice.body()).equals(await adminInvoice.body())).toBe(true);
+    expect((await stranger.request.get(`${orderUrl}/invoice`)).status()).toBe(404);
+    await stranger.close();
+
+    // Taking the details away again hides the confirmation, never the invoice that was issued.
+    await saveCompany(admin, NO_COMPANY);
+    await page.goto(orderUrl);
+    await expect(docs.getByRole("link")).toHaveCount(1);
+    await expect(docs.getByRole("link", { name: new RegExp(`Invoice ${number}`) })).toBeVisible();
+    expect((await page.request.get(`${orderUrl}/confirmation`)).status()).toBe(404);
+    expect((await page.request.get(`${orderUrl}/invoice`)).status()).toBe(200);
   });
 
   test("a buyer can cancel an unpaid order, which releases the engine", async ({ page }) => {

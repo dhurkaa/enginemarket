@@ -20,7 +20,7 @@ const security = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@electric-sql/pglite", "pg", "sharp"],
-  outputFileTracingIncludes: { "/**": ["./db/migrations/*.sql", "./data/*.json"] },
+  outputFileTracingIncludes: { "/**": ["./db/migrations/*.sql", "./data/*.json", "./assets/fonts/*.ttf"] },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 88],

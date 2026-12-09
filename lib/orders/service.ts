@@ -11,6 +11,7 @@ import { cardProvider, providerByName, type PaymentEvent } from "@/lib/payments"
 import { log } from "@/lib/log";
 import { seal, unseal } from "@/lib/seal";
 import { deliverOutbox, enqueueMail } from "@/lib/outbox";
+import { issueInvoiceAfterPayment } from "@/lib/documents/service";
 import { orderableRecord, paymentMethods, type PaymentMethod } from "./eligibility";
 import { centsToDecimal, priceItem, priceShipping, remainingCents, shippingFromCents, totals, type PricedItem } from "./pricing";
 import { displayCode } from "@/lib/format";
@@ -699,6 +700,8 @@ export const applyPaymentEvent = changesStock(applyPaymentEventImpl);
 async function applyPaymentEventImpl(provider: string, ev: PaymentEvent): Promise<"applied" | "duplicate" | "ignored"> {
   const s = await getSettings();
   const db = await getDb();
+  /** The order this event paid, if it did: its invoice is issued once the payment is safely stored. */
+  let paidOrder: string | null = null;
 
   const result = await db.transaction(async (tx) => {
     const fresh = await tx.query("insert into webhook_events (provider, event_id) values ($1, $2) on conflict do nothing returning event_id", [provider, ev.eventId]);
@@ -741,10 +744,12 @@ async function applyPaymentEventImpl(provider: string, ev: PaymentEvent): Promis
         } else if (o.status === "awaiting_payment") {
           await markPaid(tx, o, actor, "paid", { payment: p.id });
           await queueMails(tx, "paid", o.id, s);
+          paidOrder = o.id;
         } else if (o.status === "expired" && (await reacquire(tx, o.id))) {
           // Paid a little late, but the engine is still free: honour the payment.
           await markPaid(tx, o, actor, "paid_after_expiry", { payment: p.id });
           await queueMails(tx, "paid", o.id, s);
+          paidOrder = o.id;
         } else if (PAID.includes(o.status)) {
           await flag(tx, o.id, "duplicate_payment", received);
           await event(tx, o.id, actor, "duplicate_payment", o.status, o.status, { payment: p.id, amountCents: p.amount_cents });
@@ -768,6 +773,7 @@ async function applyPaymentEventImpl(provider: string, ev: PaymentEvent): Promis
     return "applied" as const;
   });
 
+  if (paidOrder) await issueInvoiceAfterPayment(paidOrder);
   if (result === "applied") await deliverOutbox();
   return result;
 }
@@ -919,6 +925,7 @@ async function markPaidByTransferImpl(id: string, actor: string, reference: stri
     throw err;
   }
   await audit(actor, "order.paid", "order", id, { reference });
+  await issueInvoiceAfterPayment(id);
   await deliverOutbox();
   return (await getOrderById(id))!;
 }

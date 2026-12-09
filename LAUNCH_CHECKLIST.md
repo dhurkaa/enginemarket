@@ -78,6 +78,11 @@ PGlite and on PostgreSQL 18), but the business facts, legal texts and external a
       to work without verification will now be refused until this is done.
 - [ ] **Security contact**: set `SECURITY_CONTACT` to a mailbox someone reads, switch on GitHub private
       vulnerability reporting, and decide who answers reports (`SECURITY.md`).
+- [ ] **Invoices**: enter the company's legal name, full address and VAT ID in Admin → Settings (documents do
+      not exist without them), then have the accountant read a sample invoice and order confirmation: layout,
+      wording in each language, the numbering series (`<year>-0001` onwards), and whether the shop or the
+      accounting system issues invoices. A refund needs a credit note, which the shop does not produce.
+- [ ] **Mails in real mail programs**: place a test order and read the mails in Outlook, Gmail and Apple Mail.
 - [ ] **Translations**: have the Slovak, Czech and German texts (`messages/sk.json`, `cs.json`, `de.json`) and
       the customer mails (`content/mails.ts`) read by a native speaker each. They were written by the developer.
       Legal texts and engine reference information are English only and marked so on the site; a legal text

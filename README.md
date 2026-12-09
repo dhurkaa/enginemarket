@@ -184,6 +184,36 @@ are stored in the database, so no shared disk is needed. Schedule `npm run db:ba
 `ERROR_WEBHOOK_URL` or the host's log drain at alerting. The full list is in
 [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
 
+## Mails
+
+Every mail is written once, as plain text (`lib/orders/mails.ts`, `lib/leads/service.ts`, texts per language in
+`content/mails.ts`), and stored in the outbox in the transaction of the change it reports. It is sent with two
+parts: that text, and a branded HTML version built from it at delivery (`lib/mail-html.ts`). The HTML adds
+nothing the text does not say; it uses no images and loads nothing, so it shows as intended where images are
+blocked. Not checked in real mail programs (Outlook, Gmail, Apple Mail): send yourself an order before launch.
+
+## Order documents
+
+An order has two PDF documents, in the language it was placed in (`content/documents.ts`):
+
+- **Order confirmation**: the order as it stands, produced on request. Not a tax document, and says so.
+- **Invoice**: issued once, when the order is paid (card or recorded bank transfer), numbered `<year>-0001`,
+  `-0002`, … without gaps, and stored as issued (`invoices.data`). The PDF is produced from that stored copy,
+  so a later change of the company's address or of the order never alters an issued invoice.
+
+Neither exists until the company's **legal name, full address and VAT ID** are entered in Admin → Settings →
+Company. Until then order pages show no documents and the download addresses answer "not found". An order
+paid before the details were entered has no invoice; staff who may record payments can issue it from the
+order's page.
+
+The buyer downloads them from the order page (same access as the page: the order's cookie); staff from the
+order in the admin. Files are written by a small PDF writer in `lib/pdf` (no PDF library) with the Geist font
+embedded (`assets/fonts`, SIL Open Font Licence), so Central European names print correctly everywhere.
+
+Before the first real invoice: have the accountant read a sample (layout, wording, the numbering series, and
+whether the shop or the accounting system is to be the one issuing invoices). Not built: credit notes for
+refunds, reverse-charge invoices, a separate billing address.
+
 ## Speed budgets
 
 `npm run build && npm run lighthouse` measures home, catalogue, an engine page and checkout with Lighthouse on a

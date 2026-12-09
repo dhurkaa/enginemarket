@@ -1,5 +1,6 @@
 "use server";
 
+import { InvoiceError, issueInvoice } from "@/lib/documents/service";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requirePermission, requireSession, stepUpFresh } from "@/lib/auth";
@@ -25,6 +26,11 @@ function explain(err: unknown): string {
     if (err.code === "unavailable") return `Not possible: ${String(err.detail ?? "the units are no longer free")}.`;
     if (err.code === "invalid") return `Check the amount: ${JSON.stringify(err.detail)}.`;
   }
+  if (err instanceof InvoiceError) {
+    if (err.code === "not_ready") return "Enter the company's legal name, full address and VAT ID in Settings first: an invoice cannot be issued without them.";
+    if (err.code === "state") return "An invoice can only be issued for a paid order.";
+    return "The order no longer exists.";
+  }
   log.error("admin order action failed", err);
   return "Something failed on the server; nothing was changed. Try again.";
 }
@@ -37,6 +43,7 @@ const OP_PERMISSION: Record<string, Permission> = {
   deliver: "orders.fulfil",
   refund: "payments.refund",
   resolve: "payments.refund",
+  invoice: "payments.record",
 };
 
 export async function orderAction(fd: FormData) {
@@ -56,6 +63,9 @@ export async function orderAction(fd: FormData) {
     } else if (op === "paid") {
       await markPaidByTransfer(id, user.email, str(fd, "reference").slice(0, 120));
       msg = "Payment recorded. The engine is marked sold.";
+    } else if (op === "invoice") {
+      const invoice = await issueInvoice(id, user.email);
+      msg = `Invoice ${invoice.number} issued.`;
     } else if (op === "ship") {
       if (!str(fd, "carrier")) redirect(back(path, { error: "Enter the carrier." }));
       const url = str(fd, "trackingUrl");

@@ -1,3 +1,4 @@
+import { documentsFor } from "@/lib/documents/service";
 import { linker } from "@/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -37,6 +38,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   if (!o) notFound();
   const t = await getTranslations("order");
   const s = await getSettings();
+  const docs = await documentsFor(o, s);
   // The account given with this order, so a later change of settings can never redirect its payment.
   const bank = (await bankFor(o)) ?? s.bank;
   const locale = await getLocale();
@@ -208,6 +210,32 @@ export default async function OrderPage({ params, searchParams }: Props) {
                 </p>
               </div>
             </div>
+
+            {(docs.confirmation || docs.invoice) && (
+              <div className="order-docs" data-testid="order-documents">
+                <h2 className="label-h">{t("documents.title")}</h2>
+                <ul>
+                  {docs.confirmation && (
+                    <li>
+                      <a href={lp(`/orders/${o.ref}/confirmation`)} target="_blank" rel="noopener">
+                        <span className="order-docs__name">{t("documents.confirmation")}</span>
+                        <span className="order-docs__type">{t("documents.pdf")}</span>
+                        <span className="sr-only">, {t("documents.newTab")}</span>
+                      </a>
+                    </li>
+                  )}
+                  {docs.invoice && (
+                    <li>
+                      <a href={lp(`/orders/${o.ref}/invoice`)} target="_blank" rel="noopener">
+                        <span className="order-docs__name">{t("documents.invoice", { number: docs.invoice.number })}</span>
+                        <span className="order-docs__type">{t("documents.pdf")}</span>
+                        <span className="sr-only">, {t("documents.newTab")}</span>
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            )}
 
             {(review || canReview(o)) && <OrderReview orderRef={o.ref} review={review} suggestedName={shortName(o.name)} flash={one("review")} />}
 

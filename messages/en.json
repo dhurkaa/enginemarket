@@ -921,6 +921,13 @@
       "withdraw": "Take my review down",
       "withdrawLine": "Your review will no longer be shown on the site.",
       "withdrawConfirm": "Yes, take it down"
+    },
+    "documents": {
+      "title": "Documents",
+      "confirmation": "Order confirmation",
+      "invoice": "Invoice {number}",
+      "pdf": "PDF",
+      "newTab": "opens in a new tab"
     }
   },
   "reviews": {

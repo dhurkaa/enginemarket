@@ -921,6 +921,13 @@
       "withdraw": "Stiahnuť moju recenziu",
       "withdrawLine": "Vaša recenzia sa už na stránke nebude zobrazovať.",
       "withdrawConfirm": "Áno, stiahnuť ju"
+    },
+    "documents": {
+      "title": "Doklady",
+      "confirmation": "Potvrdenie objednávky",
+      "invoice": "Faktúra {number}",
+      "pdf": "PDF",
+      "newTab": "otvorí sa na novej karte"
     }
   },
   "reviews": {

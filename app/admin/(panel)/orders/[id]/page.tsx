@@ -1,3 +1,4 @@
+import { documentsFor, documentsReady } from "@/lib/documents/service";
 import { notFound } from "next/navigation";
 import { getOrderById, type Attention } from "@/lib/orders/service";
 import { outboxFor } from "@/lib/outbox";
@@ -57,6 +58,8 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
   const mails = await outboxFor("order", o.id);
   const waiting = mails.filter((m) => m.status === "pending");
   const s = await getSettings();
+  const docs = await documentsFor(o, s);
+  const docsReady = documentsReady(s);
   const rate = s.ordering.rates[o.ship_country];
   const rows: [string, string | null][] = [
     ["Reference", o.ref],
@@ -256,6 +259,58 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
                   ))}
                 </tbody>
               </table>
+            )}
+          </section>
+
+          <section className="admin-card" aria-labelledby="documents-h" data-documents>
+            <h2 className="h4" id="documents-h">
+              Documents
+            </h2>
+            {!docsReady ? (
+              <p className="muted">
+                No documents yet: an order confirmation and an invoice are produced once the company&apos;s legal name, full address and VAT ID are entered in{" "}
+                <a className="link" href="/admin/settings">
+                  Settings
+                </a>
+                .
+              </p>
+            ) : (
+              <ul className="grid gap-2">
+                <li>
+                  {docs.confirmation ? (
+                    <a className="link" href={`/admin/orders/${o.id}/confirmation`} target="_blank" rel="noopener">
+                      Order confirmation (PDF)
+                    </a>
+                  ) : (
+                    <span className="muted">Order confirmation: not for a cancelled, expired, refunded or erased order.</span>
+                  )}
+                </li>
+                <li>
+                  {docs.invoice ? (
+                    <>
+                      <a className="link" href={`/admin/orders/${o.id}/invoice`} target="_blank" rel="noopener">
+                        Invoice <span className="mono">{docs.invoice.number}</span> (PDF)
+                      </a>{" "}
+                      <span className="muted tnum">
+                        issued {formatDateTime(docs.invoice.issuedAt)} by {docs.invoice.issuedBy === "system" ? "the system, on payment" : docs.invoice.issuedBy}
+                      </span>
+                    </>
+                  ) : docs.canIssue && may("payments.record") ? (
+                    <form action={orderAction} className="flex flex-wrap items-center gap-3">
+                      <input type="hidden" name="id" value={o.id} />
+                      <input type="hidden" name="op" value="invoice" />
+                      <span className="muted">Paid, but no invoice yet (the company details were entered after the payment).</span>
+                      <button className="btn btn--sm" type="submit">
+                        Issue invoice
+                      </button>
+                    </form>
+                  ) : (
+                    <span className="muted">
+                      {docs.canIssue ? "Invoice: not issued yet. Someone who may record payments can issue it." : "Invoice: issued automatically when the order is paid."}
+                    </span>
+                  )}
+                </li>
+              </ul>
             )}
           </section>
 

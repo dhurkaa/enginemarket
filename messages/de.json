@@ -921,6 +921,13 @@
       "withdraw": "Meine Bewertung entfernen",
       "withdrawLine": "Ihre Bewertung wird auf der Website nicht mehr angezeigt.",
       "withdrawConfirm": "Ja, entfernen"
+    },
+    "documents": {
+      "title": "Dokumente",
+      "confirmation": "Auftragsbestätigung",
+      "invoice": "Rechnung {number}",
+      "pdf": "PDF",
+      "newTab": "öffnet in einem neuen Tab"
     }
   },
   "reviews": {
