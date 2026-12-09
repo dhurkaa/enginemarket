@@ -150,6 +150,8 @@ export async function retentionJob() {
       [ipDays],
     );
     await count("orderIps", "update orders set ip_hash = null where created_at < now() - make_interval(days => $1) and ip_hash is not null", [ipDays]);
+    // Sign-in history keeps who and when; where from goes after the same period.
+    await count("auditIps", "update audit_log set data = data - 'ipHash' where at < now() - make_interval(days => $1) and jsonb_exists(data, 'ipHash')", [ipDays]);
     const months = Number(process.env.RETENTION_LEAD_MONTHS ?? 0);
     if (months > 0) {
       await count(

@@ -2,9 +2,9 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getDb } from "@/lib/db";
+import { audit, getDb } from "@/lib/db";
 import { hashPassword, passwordProblem, verifyPassword } from "@/db/password.mjs";
-import { isDeployedEnv, mfaRequired } from "@/lib/env";
+import { mfaRequired, secureCookies } from "@/lib/env";
 import { clientIpFrom, hashIp } from "@/lib/net";
 import { can, type Permission, type Role } from "@/lib/permissions";
 import { seal, unseal } from "@/lib/seal";
@@ -73,9 +73,42 @@ async function strike(key: string) {
   await db.query("insert into rate_events (key) values ($1)", [key]);
 }
 
+/**
+ * Sign-in history, kept in the audit log: who got in and how, who was refused and why. Never the password or
+ * the address typed for an account that does not exist (people type passwords into the wrong field). The
+ * network address is stored only as its keyed hash, which the retention job removes after RETENTION_IP_DAYS.
+ */
+async function authEvent(action: string, user: { id: string; email: string } | null, data: Record<string, unknown> = {}) {
+  await audit(user?.email ?? "unknown", `auth.${action}`, "admin_user", user?.id ?? null, { ...data, ipHash: hashIp(await clientIp()) });
+}
+
+export interface AuthEvent {
+  id: number;
+  /** Who did it: the account itself, an owner changing someone else, or "unknown" for a stranger. */
+  actor: string;
+  /** The account it happened to, when there is one. */
+  account: string | null;
+  action: string;
+  data: Record<string, unknown>;
+  at: string;
+}
+
+/** Recent sign-in history: one account’s, or (userId null) every account’s including refused strangers. */
+export async function listAuthEvents(userId: string | null, limit = 20): Promise<AuthEvent[]> {
+  const db = await getDb();
+  const { rows } = await db.query<{ id: number; actor: string; account: string | null; action: string; data: Record<string, unknown>; at: Date | string }>(
+    `select a.id, a.actor, u.email as account, a.action, a.data, a.at
+       from audit_log a left join admin_users u on u.id::text = a.entity_id
+      where a.entity = 'admin_user' and (a.action like 'auth.%' or a.action like 'team.%') and ($1::text is null or a.entity_id = $1)
+      order by a.id desc limit $2`,
+    [userId, limit],
+  );
+  return rows.map((r) => ({ ...r, at: new Date(r.at).toISOString() }));
+}
+
 const cookieOptions = () => ({
   httpOnly: true,
-  secure: isDeployedEnv() || (process.env.NODE_ENV === "production" && !process.env.ALLOW_INSECURE_COOKIES),
+  secure: secureCookies(),
   sameSite: "strict" as const,
   path: "/",
   maxAge: SESSION_HOURS * 3600,
@@ -90,8 +123,8 @@ export async function login(emailRaw: string, password: string): Promise<LoginRe
   const keys = [`login:ip:${hashIp(ip)}`, `login:email:${sha(email)}`];
   for (const k of keys) if (await tooMany(k)) return { ok: false, reason: "throttled" };
   const db = await getDb();
-  const { rows } = await db.query<{ id: string; password_hash: string; disabled: boolean; totp_enabled_at: string | null }>(
-    "select id, password_hash, disabled, totp_enabled_at from admin_users where email = $1",
+  const { rows } = await db.query<{ id: string; email: string; password_hash: string; disabled: boolean; totp_enabled_at: string | null }>(
+    "select id, email, password_hash, disabled, totp_enabled_at from admin_users where email = $1",
     [email],
   );
   // Compare against a dummy hash for unknown emails, so timing does not reveal which addresses exist.
@@ -99,6 +132,8 @@ export async function login(emailRaw: string, password: string): Promise<LoginRe
   const ok = (await verifyPassword(password, stored)) && rows.length === 1 && !rows[0].disabled;
   if (!ok) {
     for (const k of keys) await strike(k);
+    // At most LOGIN_MAX_FAILS of these per address and per account in a window: the throttle above bounds them.
+    await authEvent("sign_in_failed", rows[0] ?? null, { reason: rows.length === 0 ? "unknown_account" : rows[0].disabled ? "disabled" : "password" });
     return { ok: false, reason: "invalid" };
   }
   const token = randomBytes(32).toString("base64url");
@@ -114,6 +149,8 @@ export async function login(emailRaw: string, password: string): Promise<LoginRe
   await db.query("delete from admin_sessions where expires_at < now() or last_seen_at < now() - make_interval(mins => $1)", [IDLE_MINUTES]);
   (await cookies()).set(SESSION_COOKIE, token, cookieOptions());
   const next = rows[0].totp_enabled_at ? "/admin/login/mfa" : mfaRequired() ? "/admin/login/enroll" : "/admin";
+  if (next === "/admin") await authEvent("sign_in", rows[0], { method: "password" });
+  else await authEvent("password_accepted", rows[0], { next: next === "/admin/login/mfa" ? "code" : "enrolment" });
   return { ok: true, next };
 }
 
@@ -193,7 +230,10 @@ export async function logout() {
   const token = await sessionToken();
   if (token) {
     const db = await getDb();
-    await db.query("delete from admin_sessions where id = $1", [sha(token)]);
+    const gone = await db.query<{ id: string; email: string }>("delete from admin_sessions s using admin_users u where s.id = $1 and u.id = s.user_id returning u.id, u.email", [
+      sha(token),
+    ]);
+    if (gone.rows[0]) await authEvent("sign_out", gone.rows[0]);
   }
   (await cookies()).delete(SESSION_COOKIE);
 }
@@ -221,6 +261,7 @@ export async function verifySecondFactor(code: string): Promise<CodeResult> {
     if (step != null) {
       await db.query("update admin_users set totp_last_step = $2 where id = $1", [s.user.id, step]);
       await db.query("update admin_sessions set mfa_ok = true, last_seen_at = now() where id = $1", [s.id]);
+      await authEvent("sign_in", s.user, { method: "code" });
       return { ok: true };
     }
   } else {
@@ -229,10 +270,12 @@ export async function verifySecondFactor(code: string): Promise<CodeResult> {
     if (codes.includes(h)) {
       await db.query("update admin_users set recovery_codes = $2 where id = $1", [s.user.id, JSON.stringify(codes.filter((c) => c !== h))]);
       await db.query("update admin_sessions set mfa_ok = true, last_seen_at = now() where id = $1", [s.id]);
+      await authEvent("sign_in", s.user, { method: "recovery_code", codesLeft: codes.length - 1 });
       return { ok: true };
     }
   }
   await strike(key);
+  await authEvent("second_factor_failed", s.user);
   return { ok: false, reason: "invalid" };
 }
 
@@ -274,6 +317,7 @@ export async function confirmEnrollment(code: string): Promise<{ ok: true; recov
   await db.query("update admin_users set totp_enabled_at = now(), totp_last_step = $2, recovery_codes = $3 where id = $1", [s.user.id, step, JSON.stringify(hashes)]);
   await db.query("update admin_sessions set mfa_ok = true where id = $1", [s.id]);
   await db.query("delete from admin_sessions where user_id = $1 and id <> $2", [s.user.id, s.id]);
+  await authEvent("two_factor_enabled", s.user);
   return { ok: true, recovery: codes };
 }
 

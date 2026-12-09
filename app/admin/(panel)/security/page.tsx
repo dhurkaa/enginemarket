@@ -1,8 +1,9 @@
-import { listSessions, requireSession } from "@/lib/auth";
+import { listAuthEvents, listSessions, requireSession } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 import { mfaRequired } from "@/lib/env";
 import { ROLE_LABEL } from "@/lib/permissions";
 import { changePasswordAction, revokeSessionAction } from "../../security-actions";
+import { AuthActivity } from "../auth-activity";
 
 export const metadata = { title: "Security" };
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export default async function SecurityPage({ searchParams }: Props) {
   const sp = await searchParams;
   const s = await requireSession();
   const sessions = await listSessions(s.user.id, s.id);
+  const activity = await listAuthEvents(s.user.id, 15);
   return (
     <div className="grid gap-6">
       <div className="admin-head">
@@ -131,6 +133,16 @@ export default async function SecurityPage({ searchParams }: Props) {
         </table>
         <p className="muted" style={{ fontSize: "0.8125rem" }}>
           Sessions end after 8 hours without use and 3 days after sign-in.
+        </p>
+      </section>
+
+      <section className="admin-card grid gap-3" aria-labelledby="activity-h">
+        <h2 id="activity-h" className="h4">
+          Recent activity on your account
+        </h2>
+        <AuthActivity events={activity} showActor={false} empty="Nothing recorded yet." />
+        <p className="muted" style={{ fontSize: "0.8125rem" }}>
+          Something here you did not do? Change your password now, then tell an owner.
         </p>
       </section>
     </div>

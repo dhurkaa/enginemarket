@@ -1,4 +1,5 @@
-import { requirePermission, requireSession, stepUpFresh } from "@/lib/auth";
+import { listAuthEvents, requirePermission, requireSession, stepUpFresh } from "@/lib/auth";
+import { AuthActivity } from "../auth-activity";
 import { getDb } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { PERMISSIONS, ROLE_LABEL, ROLE_PERMISSIONS, ROLES, type Role } from "@/lib/permissions";
@@ -22,6 +23,7 @@ export default async function TeamPage({ searchParams }: Props) {
       "select id, email, name, role, disabled, totp_enabled_at, last_login_at from admin_users order by disabled, role, email",
     )
   ).rows;
+  const activity = await listAuthEvents(null, 30);
 
   return (
     <div className="grid gap-6">
@@ -125,6 +127,16 @@ export default async function TeamPage({ searchParams }: Props) {
       </section>
 
       {fresh && <CreateUser />}
+
+      <section className="admin-card grid gap-3" aria-labelledby="signins-h">
+        <h2 id="signins-h" className="h4">
+          Sign-in activity, all accounts
+        </h2>
+        <AuthActivity events={activity} showActor empty="Nothing recorded yet." />
+        <p className="muted" style={{ fontSize: "0.8125rem" }}>
+          The last 30 events. Refused attempts for an address that is not an account are listed without the address that was typed.
+        </p>
+      </section>
 
       <section className="admin-card grid gap-3">
         <h2 className="h4">Roles</h2>
