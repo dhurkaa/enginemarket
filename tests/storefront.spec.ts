@@ -35,25 +35,30 @@ test.describe("Catalogue tools", () => {
     await page.goto("/engines");
     const families = page.getByRole("group", { name: "Engine family" });
     // Each family with its number of listings; together they account for every listing.
-    const counts = await families.locator("label small").allTextContents();
-    expect(counts.length).toBeGreaterThan(1);
-    expect(counts.map(Number).reduce((a, b) => a + b, 0)).toBe(api.total);
-    const b58 = Number(await families.locator("label", { hasText: /^B58/ }).locator("small").textContent());
-    expect(b58).toBeGreaterThan(1);
+    const rows = await families
+      .locator("label")
+      .evaluateAll((labels) => labels.map((l) => ({ name: (l.querySelector("input") as HTMLInputElement).value, count: Number(l.querySelector("small")!.textContent) })));
+    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.reduce((sum, r) => sum + r.count, 0)).toBe(api.total);
+    // Whatever is in stock when this runs: the family with the most listings, and one other.
+    const [first, second] = rows;
+    expect(first.count).toBeGreaterThanOrEqual(second.count);
+    const box = (name: string) => families.locator(`input[value="${name}"]`);
 
-    await families.getByRole("checkbox", { name: /^B58/ }).check();
-    await expect(page).toHaveURL(/family=B58/);
-    await expect(results(page).locator("> li")).toHaveCount(b58);
-    for (const family of await results(page).locator(".card__family").allTextContents()) expect(family).toMatch(/^B58 family/);
-    // Two families add up; the choice survives a reload and a change of view.
-    await families.getByRole("checkbox", { name: /^S58/ }).check();
-    await expect(page).toHaveURL(/family=B58&family=S58/);
-    await expect(results(page).locator("> li")).toHaveCount(b58 + 1);
+    await box(first.name).check();
+    await expect(page).toHaveURL(new RegExp(`family=${first.name}`));
+    await expect(results(page).locator("> li")).toHaveCount(first.count);
+    for (const family of await results(page).locator(".card__family").allTextContents()) expect(family.startsWith(`${first.name} family`)).toBe(true);
+    // Two families add up; the choice survives a reload.
+    await box(second.name).check();
+    await expect(page).toHaveURL(new RegExp(`family=${first.name}&family=${second.name}`));
+    await expect(results(page).locator("> li")).toHaveCount(first.count + second.count);
     await page.reload();
-    await expect(families.getByRole("checkbox", { name: /^B58/ })).toBeChecked();
-    await page.getByRole("link", { name: "Remove filter: S58 family" }).click();
-    await expect(page).toHaveURL(/family=B58$/);
-    await expect(results(page).locator("> li")).toHaveCount(b58);
+    await expect(box(first.name)).toBeChecked();
+    await expect(box(second.name)).toBeChecked();
+    await page.getByRole("link", { name: `Remove filter: ${second.name} family` }).click();
+    await expect(page).toHaveURL(new RegExp(`family=${first.name}$`));
+    await expect(results(page).locator("> li")).toHaveCount(first.count);
     // A filtered list is not for search engines; a family that does not exist finds nothing, and says so.
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     await page.goto("/engines?family=NOPE");

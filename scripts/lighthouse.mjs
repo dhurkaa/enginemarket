@@ -129,24 +129,38 @@ async function main() {
     const runs = [];
     for (let r = 1; r <= RUNS; r++) {
       const out = path.join(outDir, `${name}-${r}.json`);
-      const res = spawnSync(
-        npx,
-        [
-          "--yes",
-          LIGHTHOUSE,
-          `${BASE}${budget.path}`,
-          "--output=json",
-          `--output-path=${out}`,
-          "--quiet",
-          "--only-categories=performance,accessibility,best-practices,seo",
-          "--chrome-flags=--headless=new",
-          ...(budget.cart ? [`--extra-headers=${cartHeader}`] : []),
-        ],
-        { cwd: root, env: lighthouseEnv, shell: process.platform === "win32", stdio: ["ignore", "ignore", "inherit"], timeout: 180_000 },
-      );
-      if (res.status !== 0 || !fs.existsSync(out)) throw new Error(`Lighthouse did not finish for ${name} (run ${r})`);
-      const lhr = JSON.parse(fs.readFileSync(out, "utf8"));
-      if (lhr.runtimeError) throw new Error(`Lighthouse could not load ${budget.path}: ${lhr.runtimeError.message}`);
+      // A measurement can fail for reasons that have nothing to do with the page (Chrome did not record a
+      // trace on a busy machine). It is tried up to three times; a page that cannot be measured at all still
+      // fails the run. A measurement that succeeded is never repeated to get a better number.
+      let lhr = null;
+      let problem = "";
+      for (let attempt = 1; attempt <= 3 && !lhr; attempt++) {
+        fs.rmSync(out, { force: true });
+        const res = spawnSync(
+          npx,
+          [
+            "--yes",
+            LIGHTHOUSE,
+            `${BASE}${budget.path}`,
+            "--output=json",
+            `--output-path=${out}`,
+            "--quiet",
+            "--only-categories=performance,accessibility,best-practices,seo",
+            "--chrome-flags=--headless=new",
+            ...(budget.cart ? [`--extra-headers=${cartHeader}`] : []),
+          ],
+          { cwd: root, env: lighthouseEnv, shell: process.platform === "win32", stdio: ["ignore", "ignore", "inherit"], timeout: 180_000 },
+        );
+        if (res.status !== 0 || !fs.existsSync(out)) {
+          problem = `Lighthouse did not finish for ${name} (run ${r})`;
+        } else {
+          const report = JSON.parse(fs.readFileSync(out, "utf8"));
+          if (report.runtimeError) problem = `Lighthouse could not measure ${budget.path}: ${report.runtimeError.message}`;
+          else lhr = report;
+        }
+        if (!lhr && attempt < 3) console.error(`${problem}; trying again (${attempt + 1} of 3)`);
+      }
+      if (!lhr) throw new Error(problem);
       // The page measured must be the page asked for: a redirect to the cart would make "checkout" meaningless.
       const final = new URL(lhr.finalDisplayedUrl ?? lhr.finalUrl).pathname;
       if (final !== budget.path) throw new Error(`${name}: asked for ${budget.path}, measured ${final}`);
