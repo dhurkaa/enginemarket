@@ -18,6 +18,8 @@ export function appEnv(env: Env = process.env): AppEnv {
 export const isProductionEnv = (env: Env = process.env) => appEnv(env) === "production";
 /** Production and staging hold real customer data and must never fall back to built-in secrets. */
 export const isDeployedEnv = (env: Env = process.env) => ["production", "staging"].includes(appEnv(env));
+/** Cookies are https-only wherever the site is deployed, and in any production build unless explicitly allowed otherwise. */
+export const secureCookies = (env: Env = process.env) => isDeployedEnv(env) || (env.NODE_ENV === "production" && !env.ALLOW_INSECURE_COOKIES);
 
 export class ConfigError extends Error {}
 
@@ -87,6 +89,9 @@ const envSchema = z
     SESSION_SECRET: z.string().optional(),
     DATABASE_URL: url(["postgres:", "postgresql:"]).optional(),
     DATABASE_POOL_MAX: wholeNumber(1, 100).optional(),
+    DATABASE_CA_CERT: z.string().optional(),
+    DATABASE_CA_FILE: z.string().optional(),
+    DATABASE_TLS_INSECURE: flag.optional(),
     DB_AUTO_MIGRATE: flag.optional(),
     ALLOW_PGLITE: flag.optional(),
     TRUSTED_PROXY_HOPS: wholeNumber(0, 5).optional(),
@@ -107,6 +112,7 @@ const envSchema = z
     SMTP_PORT: wholeNumber(1, 65535).optional(),
     SMTP_SECURE: flag.optional(),
     ERROR_WEBHOOK_URL: url(["https:", "http:"]).optional(),
+    SECURITY_CONTACT: url(["mailto:", "https:"]).optional(),
     JOBS_SECRET: z.string().min(24, { message: "must be at least 24 characters" }).optional(),
     ADMIN_MFA_REQUIRED: flag.optional(),
     RESERVATIONS_ENABLED: flag.optional(),
@@ -132,6 +138,10 @@ const envSchema = z
     }
 
     if (deployed && !env.DATABASE_URL && env.ALLOW_PGLITE !== "true") fail("DATABASE_URL", "must point at PostgreSQL (or set ALLOW_PGLITE=true for a single-server trial).");
+    if (deployed && env.DATABASE_TLS_INSECURE === "true")
+      fail("DATABASE_TLS_INSECURE", "=true is not allowed in production or staging: the database certificate must be verified.");
+    if (deployed && /[?&]sslmode=no-verify\b/i.test(env.DATABASE_URL ?? ""))
+      fail("DATABASE_URL", "uses sslmode=no-verify, which is not allowed in production or staging. Use sslmode=verify-full, with DATABASE_CA_CERT if the provider has its own CA.");
 
     if (env.STRIPE_SECRET_KEY && !env.STRIPE_WEBHOOK_SECRET)
       fail("STRIPE_WEBHOOK_SECRET", "is missing although STRIPE_SECRET_KEY is set: payments could be taken but never recorded.");
@@ -140,6 +150,25 @@ const envSchema = z
       if (!deployed) fail("STRIPE_SECRET_KEY", "is a live key: it must not be used outside production or staging.");
     }
   });
+
+/** Mirrors the decision in db/runtime.mjs: is the PostgreSQL connection encrypted? */
+function databaseEncrypted(env: Env): boolean {
+  try {
+    const u = new URL(env.DATABASE_URL ?? "");
+    const mode = (u.searchParams.get("sslmode") ?? "").toLowerCase();
+    if (mode === "disable") return false;
+    if (mode || env.DATABASE_CA_CERT || env.DATABASE_CA_FILE || u.searchParams.get("sslrootcert")) return true;
+    return /(^|\.)(neon\.tech|supabase\.co|supabase\.com)$/i.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Where security researchers should write: a mailto: or https: address, for /.well-known/security.txt. */
+export function securityContact(env: Env = process.env): string | null {
+  const v = (env.SECURITY_CONTACT ?? "").trim();
+  return /^(mailto:[^\s@]+@[^\s@]+\.[^\s@]+|https:\/\/\S+)$/.test(v) ? v : null;
+}
 
 /** Blank values are how a host or an .env file says "not set". */
 function present(env: Env): Record<string, string> {
@@ -160,6 +189,8 @@ export function checkConfig(env: Env = process.env): ConfigReport {
   const warnings: string[] = [];
   if (deployed && !vars.DATABASE_URL && vars.ALLOW_PGLITE === "true") warnings.push("Running on the embedded PGlite database: one server only, no concurrent writers.");
   if (kind === "production" && vars.STRIPE_SECRET_KEY && !isLiveStripeKey(vars.STRIPE_SECRET_KEY)) warnings.push("Stripe is in test mode: card payments will not take real money.");
+  if (deployed && vars.DATABASE_URL && parsed.success && !databaseEncrypted(vars))
+    warnings.push("The database connection is not encrypted. Fine on a private network; over the internet add sslmode=verify-full to DATABASE_URL.");
   if (deployed) {
     if (vars.ADMIN_BOOTSTRAP_PASSWORD) warnings.push("ADMIN_BOOTSTRAP_PASSWORD is still set. Remove it once the first owner account exists.");
     if (!vars.RESEND_API_KEY && !vars.SMTP_HOST) warnings.push("No mail provider: order and enquiry emails are only written to the log.");

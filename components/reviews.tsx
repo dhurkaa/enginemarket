@@ -102,19 +102,7 @@ export async function ReviewPolicy({ id = "review-policy" }: { id?: string }) {
   );
 }
 
-export async function OrderReview({
-  orderRef,
-  token,
-  review,
-  suggestedName,
-  flash,
-}: {
-  orderRef: string;
-  token: string;
-  review: Review | null;
-  suggestedName: string;
-  flash: string;
-}) {
+export async function OrderReview({ orderRef, review, suggestedName, flash }: { orderRef: string; review: Review | null; suggestedName: string; flash: string }) {
   const t = await getTranslations("order.review");
   const bad = ["invalid", "exists", "not_delivered", "not_found", "state"].includes(flash);
   return (
@@ -149,8 +137,7 @@ export async function OrderReview({
           {review.status !== "withdrawn" && (
             <details className="order-cancel">
               <summary>{t("withdraw")}</summary>
-              <form action={`/api/orders/${orderRef}`} method="post">
-                <input type="hidden" name="t" value={token} />
+              <form action={`/orders/${orderRef}/action`} method="post">
                 <input type="hidden" name="action" value="withdraw-review" />
                 <p className="muted">{t("withdrawLine")}</p>
                 <button className="btn btn--outline btn--sm" type="submit">
@@ -161,8 +148,7 @@ export async function OrderReview({
           )}
         </>
       ) : (
-        <form className="order-review__form" action={`/api/orders/${orderRef}`} method="post">
-          <input type="hidden" name="t" value={token} />
+        <form className="order-review__form" action={`/orders/${orderRef}/action`} method="post">
           <input type="hidden" name="action" value="review" />
           <p className="muted">{t("lead")}</p>
 

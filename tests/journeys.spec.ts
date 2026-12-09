@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { E2E_ADMIN } from "../playwright.config";
-import { REF, actLikeAPerson, freshIp, ownAddress } from "./helpers";
+import { REF, SAME_ORIGIN, actLikeAPerson, freshIp, orderCookieOf, ownAddress, whenInteractive } from "./helpers";
 
 async function adminLogin(page: Page) {
   await page.goto("/admin/login");
@@ -58,7 +58,7 @@ test.describe("Requests that store a reference", () => {
 
   test("a quote request from the engine page", async ({ page }) => {
     await page.goto("/engines/b58b30b-bmw-em-0001");
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     await page.locator(".pdp__actions").getByRole("link", { name: "Request a quote" }).click();
     const d = page.getByRole("dialog", { name: "Request a quote" });
     await d.getByRole("radio", { name: "Business" }).check();
@@ -75,7 +75,7 @@ test.describe("Requests that store a reference", () => {
 
   test("a compatibility check by make and model, refused without either VIN or vehicle", async ({ page }) => {
     await page.goto("/engines/b58b30b-bmw-em-0001");
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     await page.locator(".pdp__actions").getByRole("link", { name: "Check compatibility" }).click();
     const d = page.getByRole("dialog", { name: "Check compatibility" });
     await d.getByLabel("Your name").fill("Jana Novak");
@@ -93,7 +93,7 @@ test.describe("Requests that store a reference", () => {
 
   test("a trade account application, with the VAT ID checked", async ({ page }) => {
     await page.goto("/workshops#apply");
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     const f = page.getByTestId("lead-form-trade");
     await f.getByLabel("Company").fill("Autoservis Novák s.r.o.");
     await f.getByLabel("EU VAT ID").fill("12345");
@@ -112,7 +112,7 @@ test.describe("Requests that store a reference", () => {
 
   test("a delivery quote request", async ({ page }) => {
     await page.goto("/delivery#request");
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     const f = page.getByTestId("lead-form-delivery");
     await f.getByLabel("Delivery country").selectOption("AT");
     await f.getByLabel("Postcode and town").fill("1010 Wien");
@@ -135,6 +135,9 @@ test.describe.serial("Direct ordering", () => {
   let admin: Page;
   let cardOrder = "";
   let cardAdmin = "";
+  // The buyer's browser holds the order's cookie; later tests start with a new browser and are given it back.
+  let cardCookie: Awaited<ReturnType<typeof orderCookieOf>>;
+  const asCardBuyer = (page: Page) => page.context().addCookies([cardCookie]);
 
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
     admin = await (await browser.newContext()).newPage();
@@ -176,7 +179,7 @@ test.describe.serial("Direct ordering", () => {
     await expect(page.getByRole("banner").getByRole("link", { name: "Cart, 1 engine" })).toBeVisible();
     await expect(page.locator(".line")).toHaveCount(1);
     await page.getByRole("link", { name: "Go to checkout" }).click();
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     await fillCheckout(page, { email: email("card"), country: "SK", method: "Card" });
     await expect(page.locator(".summary__total")).toContainText("€9,960");
     await actLikeAPerson(opened);
@@ -186,8 +189,11 @@ test.describe.serial("Direct ordering", () => {
     await expect(page.getByText("TEST PAYMENT")).toBeVisible();
     await page.getByRole("button", { name: /^Pay .* \(test\)$/ }).click();
 
-    await expect(page).toHaveURL(/\/orders\/EM-[0-9A-F]{8}\?t=.+&paid=1$/);
-    cardOrder = page.url().replace(/&paid=1$/, "");
+    // The address never carries the order's secret: the browser got an HttpOnly cookie when the order was placed.
+    await expect(page).toHaveURL(/\/orders\/EM-[0-9A-F]{8}\?paid=1$/);
+    cardOrder = new URL(page.url()).pathname;
+    cardCookie = await orderCookieOf(page.context(), cardOrder.split("/").pop()!);
+    expect(cardCookie).toMatchObject({ httpOnly: true, sameSite: "Lax" });
     await expect(page.locator(".status-pill")).toHaveText("Paid");
     await expect(page.getByText("Thank you. Your payment has been received.")).toBeVisible();
     await expect(page.locator(".summary__total")).toContainText("€9,960");
@@ -213,7 +219,8 @@ test.describe.serial("Direct ordering", () => {
     expect(link).toMatch(/^\/admin\/orders\/[0-9a-f-]{36}$/);
   });
 
-  test("after delivery the buyer reviews the order; it is public only once the admin publishes it", async ({ page }) => {
+  test("after delivery the buyer reviews the order; it is public only once the admin publishes it", async ({ page, request }) => {
+    await asCardBuyer(page);
     await page.goto(cardOrder);
     await expect(page.locator(".status-pill")).toHaveText("Shipped");
     await expect(page.getByRole("heading", { name: "Review your order" })).toHaveCount(0);
@@ -255,12 +262,12 @@ test.describe.serial("Direct ordering", () => {
     await page.goto("/");
     await expect(page.getByRole("region", { name: "From buyers, after delivery" })).toContainText("exactly as photographed");
 
-    const [, ref, token] = cardOrder.match(/\/orders\/(EM-[0-9A-F]{8})\?t=(.+)$/)!;
-    const again = await page.request.post(`/api/orders/${ref}`, {
-      form: { t: decodeURIComponent(token), action: "review", rating: "1", body: "Trying to review the same order twice.", displayName: "J", consent: "on" },
-      maxRedirects: 0,
-    });
+    const secondReview = { action: "review", rating: "1", body: "Trying to review the same order twice.", displayName: "J", consent: "on" };
+    const again = await page.request.post(`${cardOrder}/action`, { headers: SAME_ORIGIN, form: secondReview, maxRedirects: 0 });
     expect(again.headers().location).toContain("review=exists");
+    // The same post from another site's form, or from a browser without the order's cookie, reaches nothing.
+    expect((await page.request.post(`${cardOrder}/action`, { headers: { origin: "https://elsewhere.example" }, form: secondReview, maxRedirects: 0 })).status()).toBe(403);
+    expect((await request.post(`${cardOrder}/action`, { headers: SAME_ORIGIN, form: secondReview, maxRedirects: 0 })).status()).toBe(404);
 
     await page.goto(cardOrder);
     await page.getByText("Take my review down").click();
@@ -299,7 +306,7 @@ test.describe.serial("Direct ordering", () => {
       Array.from({ length: 12 }, (_, i) =>
         request
           .post("/api/orders", {
-            headers: { "x-forwarded-for": freshIp(), cookie: `em_cart=${encodeURIComponent(i % 2 ? `${a},${b}` : `${b},${a}`)}` },
+            headers: { ...SAME_ORIGIN, "x-forwarded-for": freshIp(), cookie: `em_cart=${encodeURIComponent(i % 2 ? `${a},${b}` : `${b},${a}`)}` },
             data: {
               customerType: "private",
               name: "Jana Novak",
@@ -327,7 +334,7 @@ test.describe.serial("Direct ordering", () => {
     await page.goto(BANK.path);
     await page.getByRole("button", { name: "Add to cart" }).click();
     await page.getByRole("link", { name: "Go to checkout" }).click();
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     await fillCheckout(page, { email: email("bank"), country: "CZ", method: "Bank transfer" });
     await expect(page.locator(".summary")).toContainText("Confirmed before payment");
     await actLikeAPerson(opened);
@@ -370,7 +377,7 @@ test.describe.serial("Direct ordering", () => {
     await page.goto(FRESH.path);
     await page.getByRole("button", { name: "Add to cart" }).click();
     await page.getByRole("link", { name: "Go to checkout" }).click();
-    const opened = Date.now();
+    const opened = await whenInteractive(page);
     await fillCheckout(page, { email: email("cancel"), country: "SK", method: "Bank transfer" });
     await actLikeAPerson(opened);
     await page.getByRole("button", { name: "Place order", exact: true }).click();
@@ -382,9 +389,44 @@ test.describe.serial("Direct ordering", () => {
     await expect(page.getByRole("button", { name: "Add to cart" })).toBeVisible();
   });
 
+  test("the mailed link opens the order once, leaving a cookie and an address without the secret", async ({ browser }) => {
+    const ref = cardOrder.split("/").pop()!;
+    const mailed = `${cardOrder}?t=${encodeURIComponent(cardCookie.value)}`;
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    // Without the link this browser is told how to get in, and nothing about the order.
+    const locked = await page.goto(cardOrder);
+    expect(locked!.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Open this page from the link in your email.");
+    await expect(page.getByRole("main")).not.toContainText("Jana");
+
+    const seen: string[] = [];
+    page.on("request", (r) => seen.push(r.url()));
+    const opened = await page.goto(`${mailed}&paid=1`);
+    await expect(page).toHaveURL(new RegExp(`${cardOrder}\\?paid=1$`));
+    expect(opened!.headers()["referrer-policy"]).toBe("no-referrer");
+    expect(opened!.headers()["cache-control"]).toContain("no-store");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(ref);
+    // Only the first request carried the secret; nothing the page loaded afterwards did, and scripts cannot read it.
+    expect(seen.filter((u) => u.includes(cardCookie.value))).toHaveLength(1);
+    expect(await page.evaluate(() => document.cookie)).not.toContain("em_order");
+    expect(await orderCookieOf(context, ref)).toMatchObject({ httpOnly: true, sameSite: "Lax", value: cardCookie.value });
+    // The cookie belongs to this order alone: the browser does not send it anywhere else on the site.
+    expect((await context.cookies("http://localhost/engines")).some((c) => c.name === "em_order")).toBe(false);
+
+    // A link with a wrong secret opens nothing and does not undo the cookie that works.
+    await page.goto(`${cardOrder}?t=not-the-right-token-at-all`);
+    await expect(page).toHaveURL(new RegExp(`${cardOrder}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(ref);
+    await context.close();
+  });
+
   test("the private order page needs its token", async ({ request }) => {
     const res = await request.get("/orders/EM-00000000?t=not-the-right-token-at-all");
     expect(res.status()).toBe(404);
+    expect(res.headers()["set-cookie"]).toBeUndefined();
+    expect((await request.get(cardOrder)).status()).toBe(404);
   });
 });
 
@@ -400,7 +442,7 @@ test.describe("Payment notifications", () => {
 
   test("placing an order without a cart, or with an amount, changes nothing", async ({ request }) => {
     const res = await request.post("/api/orders", {
-      headers: { "x-forwarded-for": freshIp() },
+      headers: { ...SAME_ORIGIN, "x-forwarded-for": freshIp() },
       data: {
         customerType: "private",
         name: "Jana Novak",

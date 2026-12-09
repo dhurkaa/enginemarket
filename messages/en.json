@@ -796,6 +796,12 @@
     "changedReload": "See the current total"
   },
   "order": {
+    "locked": {
+      "eyebrow": "Your order",
+      "h1": "Open this page from the link in your email.",
+      "line": "An order page opens only from the link we sent with the order. Find the email with your order reference and follow its link again; this browser will then remember it for 30 days.",
+      "contact": "I can’t find the email"
+    },
     "eyebrow": "Your order",
     "placedOn": "Placed {date}",
     "progress": "Order progress",

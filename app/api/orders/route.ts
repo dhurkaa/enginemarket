@@ -6,6 +6,7 @@ import { checkoutSchema } from "@/lib/validation";
 import { getDb } from "@/lib/db";
 import { CART_COOKIE, parseCart } from "@/lib/orders/eligibility";
 import { OrderError, placeOrder } from "@/lib/orders/service";
+import { orderCookie } from "@/lib/orders/access";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,8 @@ export async function POST(req: Request) {
     const placed = await placeOrder(input, ids, { ipHash, origin: new URL(req.url).origin });
     const res = NextResponse.json({ ref: placed.ref, next: placed.next }, { status: 201 });
     res.cookies.set(CART_COOKIE, "", { path: "/", maxAge: 0 });
+    // The buyer's own browser gets the order's cookie directly, so its secret never appears in an address here.
+    res.cookies.set(orderCookie(placed.ref, placed.token));
     return res;
   } catch (err) {
     if (err instanceof OrderError) {

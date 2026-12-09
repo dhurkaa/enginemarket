@@ -50,7 +50,10 @@ export class OrderError extends Error {
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
-export const orderPath = (ref: string, token: string) => `/orders/${ref}?t=${encodeURIComponent(token)}`;
+/** The order page. Whoever opens it needs the order's cookie (lib/orders/access.ts). */
+export const orderPagePath = (ref: string) => `/orders/${ref}`;
+/** The link sent by e-mail: the only place the secret appears in an address. Opening it swaps it for the cookie. */
+export const orderPath = (ref: string, token: string) => `${orderPagePath(ref)}?t=${encodeURIComponent(token)}`;
 export const orderUrl = (ref: string, token: string) => `${site.url}${orderPath(ref, token)}`;
 
 export interface BankSnapshot {
@@ -101,6 +104,8 @@ export interface OrderRow {
   cancel_reason: string | null;
   token_enc: string;
   token_hash: string;
+  /** When the buyer's personal data was removed on request (lib/privacy.ts). The order has no link and gets no mail. */
+  erased_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -157,7 +162,8 @@ const time = (v: unknown) => (v instanceof Date ? v.getTime() : new Date(String(
 
 function normalise(r: Record<string, unknown>): OrderRow {
   const out = { ...r } as Record<string, unknown>;
-  for (const k of ["expires_at", "confirmed_at", "paid_at", "shipped_at", "delivered_at", "cancelled_at", "refunded_at", "created_at", "updated_at"]) out[k] = iso(r[k]);
+  for (const k of ["expires_at", "confirmed_at", "paid_at", "shipped_at", "delivered_at", "cancelled_at", "refunded_at", "erased_at", "created_at", "updated_at"])
+    out[k] = iso(r[k]);
   for (const k of ["items_gross_cents", "items_vat_cents", "shipping_gross_cents", "shipping_vat_cents", "total_gross_cents"]) out[k] = r[k] == null ? null : Number(r[k]);
   out.refunded_total_cents = Number(r.refunded_total_cents ?? 0);
   out.attention = (r.attention as string[] | null) ?? [];
@@ -199,7 +205,6 @@ export async function getOrderForCustomer(ref: string, token: string): Promise<F
 }
 
 export const customerLink = (o: Pick<OrderRow, "ref" | "token_enc">) => orderUrl(o.ref, unseal(o.token_enc));
-export const customerPath = (o: Pick<OrderRow, "ref" | "token_enc">) => orderPath(o.ref, unseal(o.token_enc));
 
 const bankOf = (o: Pick<OrderRow, "bank_snapshot">, s: Settings): BankSnapshot | null => (o.bank_snapshot?.iban ? o.bank_snapshot : s.bank.iban ? s.bank : null);
 
@@ -256,7 +261,12 @@ async function event(db: Queryable, orderId: string, actor: string, type: string
 async function queueMails(tx: Queryable, kind: OrderMail, orderId: string, s: Settings, opts: { note?: string; refundCents?: number } = {}) {
   const o = await load(tx, "id = $1", [orderId]);
   if (!o) return;
-  for (const m of orderMails(kind, o, { link: customerLink(o), bank: bankOf(o, s), settings: s, note: opts.note, refundCents: opts.refundCents })) await enqueueMail(tx, m);
+  // A buyer whose data was removed has no address and no link: only the team's copy is written.
+  const link = o.erased_at ? "" : customerLink(o);
+  for (const m of orderMails(kind, o, { link, bank: bankOf(o, s), settings: s, note: opts.note, refundCents: opts.refundCents })) {
+    if (o.erased_at && m.audience === "customer") continue;
+    await enqueueMail(tx, m);
+  }
 }
 
 /** Flags money that needs a person and, in the same transaction, queues a mail to the team about it. */
@@ -555,7 +565,7 @@ export async function placeOrder(
   await audit("customer", "order.place", "order", orderId, { ref, status });
   await deliverOutbox();
 
-  let next = orderPath(ref, token);
+  let next = orderPagePath(ref);
   if (status === "awaiting_payment" && input.paymentMethod === "card") {
     try {
       next = await startPayment({ id: orderId, ref, email: input.email, token_enc: sealed }, meta.origin);
@@ -628,7 +638,9 @@ export async function startPayment(o: Pick<FullOrder, "id" | "ref" | "email" | "
   if (claim.kind === "reuse") return claim.url;
   if (claim.superseded) await closeCheckouts([claim.superseded]);
 
-  const back = `${origin}${customerPath(o)}`;
+  // The return address carries no secret: the buyer's browser already holds the order's cookie, and the
+  // payment provider has no need to know it.
+  const back = `${origin}${orderPagePath(o.ref)}`;
   let session: { providerRef: string; url: string };
   try {
     session = await provider.createCheckout({
@@ -638,8 +650,8 @@ export async function startPayment(o: Pick<FullOrder, "id" | "ref" | "email" | "
       currency: "EUR",
       email: o.email,
       description: `${site.name} order ${o.ref}`,
-      successUrl: `${back}&paid=1`,
-      cancelUrl: `${back}&cancelled=1`,
+      successUrl: `${back}?paid=1`,
+      cancelUrl: `${back}?cancelled=1`,
       expiresAt: claim.expiresAt,
     });
   } catch (err) {

@@ -3,13 +3,15 @@ import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { isSandbox, signSandbox } from "@/lib/payments";
 import { processWebhook } from "@/lib/payments/webhook";
-import { customerPath } from "@/lib/orders/service";
+import { orderPagePath } from "@/lib/orders/service";
+import { sameOrigin } from "@/lib/api";
 import { readFields } from "@/lib/net";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   if (!isSandbox()) return NextResponse.json({ error: "sandbox disabled" }, { status: 404 });
+  if (!sameOrigin(req)) return NextResponse.json({ error: "origin" }, { status: 403 });
   const fd = await readFields(req, 4 * 1024).catch(() => ({}) as Record<string, unknown>);
   const ref = String(fd.ref ?? "");
   const outcome = String(fd.outcome ?? "");
@@ -17,14 +19,14 @@ export async function POST(req: Request) {
 
   const db = await getDb();
   const p = (
-    await db.query<{ amount_cents: number; order_id: string; ref: string; token_enc: string }>(
-      "select p.amount_cents, p.order_id, o.ref, o.token_enc from payments p join orders o on o.id = p.order_id where p.provider = 'sandbox' and p.provider_ref = $1",
+    await db.query<{ amount_cents: number; order_id: string; ref: string }>(
+      "select p.amount_cents, p.order_id, o.ref from payments p join orders o on o.id = p.order_id where p.provider = 'sandbox' and p.provider_ref = $1",
       [ref],
     )
   ).rows[0];
   if (!p) return NextResponse.json({ error: "unknown session" }, { status: 404 });
 
-  const back = new URL(customerPath({ ref: p.ref, token_enc: p.token_enc }), req.url);
+  const back = new URL(orderPagePath(p.ref), req.url);
   if (outcome === "cancel") {
     back.searchParams.set("cancelled", "1");
     return NextResponse.redirect(back, 303);

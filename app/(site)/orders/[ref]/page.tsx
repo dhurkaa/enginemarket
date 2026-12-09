@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/settings";
 import { formatDateTime, formatIban } from "@/lib/format";
 import { formatCents, sumCents } from "@/lib/orders/pricing";
 import { bankFor, getOrderForCustomer, type FullOrder, type OrderStatus } from "@/lib/orders/service";
+import { orderToken } from "@/lib/orders/access";
 import { canReview, reviewForOrder } from "@/lib/reviews/service";
 import { shortName } from "@/lib/validation";
 import { OrderReview } from "@/components/reviews";
@@ -27,8 +28,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const { ref } = await params;
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
-  const token = one("t");
-  const o = await getOrderForCustomer(ref, token);
+  // The secret arrives in a cookie only this order's pages receive; proxy.ts moved it there from the mailed link.
+  const o = await getOrderForCustomer(ref, await orderToken());
   if (!o) notFound();
   const t = await getTranslations("order");
   const s = await getSettings();
@@ -109,8 +110,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
               {o.status === "awaiting_payment" && o.payment_method === "card" && o.total_gross_cents != null && (
                 <>
                   <h2 className="h3">{t("next.payCard")}</h2>
-                  <form action={`/api/orders/${o.ref}`} method="post">
-                    <input type="hidden" name="t" value={token} />
+                  <form action={`/orders/${o.ref}/action`} method="post">
                     <input type="hidden" name="action" value="pay" />
                     <button className="btn btn--red" type="submit">
                       {t("payNow", { amount: formatCents(o.total_gross_cents) })}
@@ -205,13 +205,12 @@ export default async function OrderPage({ params, searchParams }: Props) {
               </div>
             </div>
 
-            {(review || canReview(o)) && <OrderReview orderRef={o.ref} token={token} review={review} suggestedName={shortName(o.name)} flash={one("review")} />}
+            {(review || canReview(o)) && <OrderReview orderRef={o.ref} review={review} suggestedName={shortName(o.name)} flash={one("review")} />}
 
             {(o.status === "pending_confirmation" || o.status === "awaiting_payment") && (
               <details className="order-cancel">
                 <summary>{t("cancel.open")}</summary>
-                <form action={`/api/orders/${o.ref}`} method="post">
-                  <input type="hidden" name="t" value={token} />
+                <form action={`/orders/${o.ref}/action`} method="post">
                   <input type="hidden" name="action" value="cancel" />
                   <p className="muted">{t("cancel.line")}</p>
                   <button className="btn btn--outline btn--sm" type="submit">

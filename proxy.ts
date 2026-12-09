@@ -1,14 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildCsp, newNonce } from "@/lib/csp";
 
+const ORDER_PAGE = /^\/orders\/EM-[0-9A-F]{8}$/;
 const HTTPS_SITE = /^https:\/\/(?!localhost)/.test(process.env.NEXT_PUBLIC_SITE_URL ?? "");
 const DEV = process.env.NODE_ENV === "development";
 
 export function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, searchParams } = req.nextUrl;
 
   if (pathname.startsWith("/admin") && pathname !== "/admin/login" && !req.cookies.get("em_admin")) {
     return NextResponse.redirect(new URL("/admin/login", req.url));
+  }
+
+  // An order link from an e-mail carries the secret in its address. It is handed to a route that checks it,
+  // stores it in a cookie only that order's pages receive, and redirects to the same address without it —
+  // so the secret does not stay in the address bar, the history, a screenshot or a shared link.
+  if (ORDER_PAGE.test(pathname) && searchParams.has("t")) {
+    const open = req.nextUrl.clone();
+    open.pathname = `${pathname}/open`;
+    return NextResponse.rewrite(open);
   }
 
   const nonce = newNonce();

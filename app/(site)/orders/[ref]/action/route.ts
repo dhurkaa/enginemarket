@@ -1,23 +1,27 @@
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/api";
 import { readFields } from "@/lib/net";
-import { cancelOrder, customerPath, getOrderForCustomer, OrderError, startPayment } from "@/lib/orders/service";
+import { cancelOrder, getOrderForCustomer, OrderError, orderPagePath, startPayment } from "@/lib/orders/service";
+import { orderToken } from "@/lib/orders/access";
 import { ReviewError, submitReview, withdrawReview } from "@/lib/reviews/service";
 import { reviewSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req: Request, ctx: RouteContext<"/api/orders/[ref]">) {
-  if (!sameOrigin(req)) return NextResponse.json({ error: "origin" }, { status: 403 });
+/**
+ * What a buyer can do from their order page: pay, cancel, review. The order's secret comes from its cookie,
+ * which the browser sends only to this order's addresses and never with a request started by another site.
+ */
+export async function POST(req: Request, ctx: RouteContext<"/orders/[ref]/action">) {
+  if (!sameOrigin(req, { cookieBound: true })) return NextResponse.json({ error: "origin" }, { status: 403 });
   const { ref } = await ctx.params;
   const fields = await readFields(req, 16 * 1024).catch(() => null);
   if (!fields) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const fd = { get: (k: string) => (typeof fields[k] === "string" ? (fields[k] as string) : null), entries: () => Object.entries(fields) };
-  const token = String(fd.get("t") ?? "");
   const action = String(fd.get("action") ?? "");
-  const o = await getOrderForCustomer(ref, token);
+  const o = await getOrderForCustomer(ref, await orderToken());
   if (!o) return NextResponse.json({ error: "not found" }, { status: 404 });
-  const page = new URL(customerPath(o), req.url);
+  const page = new URL(orderPagePath(o.ref), req.url);
   try {
     if (action === "pay") {
       const url = await startPayment(o, new URL(req.url).origin);
