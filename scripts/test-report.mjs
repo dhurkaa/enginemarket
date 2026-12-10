@@ -203,6 +203,16 @@ if (lighthouse) {
       out(
         `| ${r.name} | ${pct(r.performance)} | ${pct(r.accessibility)} | ${pct(r["best-practices"])} | ${pct(r.seo)} | ${Math.round(r.lcp)} ms | ${Math.round(r.tbt)} ms | ${r.cls.toFixed(3)} | ${Math.round(r.bytes / 1024)} KB |`,
       );
+    // A budget switched off (null) for a page: its figure is shown but was not judged.
+    const off = Object.entries(lighthouse.budgets?.pages ?? {}).flatMap(([name, page]) =>
+      Object.entries(page)
+        .filter(([, v]) => v === null)
+        .map(([k]) => `${name} (${k})`),
+    );
+    if (off.length) {
+      out();
+      out(`No budget is set for: ${off.join(", ")}. That figure is shown, not judged; the reason is in \`lighthouse-budgets.json\` or the README.`);
+    }
   }
   out();
 } else {
