@@ -4,7 +4,7 @@ What could go wrong with EngineMarket, who could make it go wrong, what stops th
 Written for the person who has to decide whether the shop is safe enough to take money, and for the next
 developer who changes payments, the order page, the admin or uploads.
 
-State: branch `upgrade/phase-2`, 2026-12-09. Every control named here exists in the code; where a test
+State: branch `upgrade/phase-7`, 2026-12-10. Every control named here exists in the code; where a test
 guards it the test is named. Where something is **not verified**, it says so.
 
 ## 1. What is worth protecting
@@ -97,7 +97,7 @@ A buyer has no account. Their order page is opened by a secret (24 random bytes)
 | A stolen password | Two-factor sign-in (TOTP, replay refused, ten single-use recovery codes); required for every admin in production unless `ADMIN_MFA_REQUIRED=false`; changing bank details or the team needs the password again | `security.spec.ts` › two-factor journey; `security.test.ts` › RFC 6238 vectors | An attacker with the password, the phone and the session can do what the role allows |
 | A stolen session cookie | `HttpOnly`, `Secure`, `SameSite=Strict`; only its hash is stored; sessions end after 8 hours idle and 3 days at most; password, role and two-factor changes end them; the Security page lists and ends sessions | `security.spec.ts` › "the security page lists this session and can end the others" | Theft from the admin's own machine (malware) is not preventable here |
 | Nobody notices a break-in | Every sign-in, refusal, sign-out, second-factor failure and team change is written to the audit log and shown on the Security page (own account) and the Team page (all accounts) | `security.spec.ts` › "sign-in attempts are recorded…" | Nobody is *mailed* about unusual sign-ins; someone has to look |
-| A limited role doing more than it may | 17 permissions, 6 roles; every admin page and every server action checks the permission on the server; navigation only hides | `security.spec.ts` › warehouse and finance journeys; `security.test.ts` › roles | New actions must add their own check: reviewers should look for `requirePermission` |
+| A limited role doing more than it may | 18 permissions, 6 roles; every admin page and every server action checks the permission on the server; navigation only hides | `security.spec.ts` › warehouse and finance journeys; `security.test.ts` › roles | New actions must add their own check: reviewers should look for `requirePermission` |
 | Another site acting through a signed-in admin (CSRF) | `SameSite=Strict` session cookie; server actions accept only same-origin posts (framework check) | — | — |
 | Script injection into admin pages (a customer's message shown to staff) | React escapes all text; the Content Security Policy runs only scripts carrying the request's nonce, so markup that slipped through still cannot execute | `headers.spec.ts` › "injected markup cannot run script", "the admin runs under the same policy without a violation" | Style attributes are allowed (`style-src-attr`): injected markup could restyle, not script |
 | The admin shown inside another site's frame (clickjacking) | `frame-ancestors 'none'`, `X-Frame-Options: DENY` | `headers.spec.ts` | — |
@@ -141,6 +141,14 @@ this section has to be rewritten first: an upload from a stranger is a different
 | Dependencies | A vulnerable or malicious package | Few runtime dependencies; lockfile; CI fails on high or critical advisories in what ships | A malicious release of a dependency before it is reported |
 | Privacy | Keeping data longer than needed | Retention job (counters, sessions, mail texts after 90 days, address hashes after `RETENTION_IP_DAYS`); export and erasure of one customer on request | How long enquiries and accounting records are kept is the owner's decision (`RETENTION_LEAD_MONTHS`, accountant) |
 | Usage statistics | Visitors tracked without agreeing; a third party's script running on the shop | Off unless configured. Nothing is sent before the visitor says yes; "do not track" browsers are never asked. No provider script is loaded: the page posts its own events to one configured origin, which is the only addition to the page policy (`connect-src`). Paths lose order references and query strings; search terms that could identify someone are recorded as "other" | The provider sees each visitor's IP address and browser, as any server contacted does. The cookie notice must be updated before this is switched on |
+| Order documents | Someone else's invoice (name, address, VAT ID) | The buyer's address opens only with that order's cookie and answers "not found" otherwise, whether or not the order exists; the admin's needs `orders.read`. `private, no-store`, kept out of search engines | Whoever holds the order link can download the invoice, as they can read the order page |
+| Order documents | An invoice altered later; a number used twice or skipped | An invoice is stored whole when it is issued and the PDF is produced from that record; the number is unique and taken from a counter row locked in the same transaction (`documents.test.ts`) | Numbering under real concurrency is proven only where the tests run on PostgreSQL |
+| Replies from the admin | The shop's sender used to write to arbitrary addresses | A reply goes only to the address stored on that enquiry or order; it needs `leads.write` or `orders.manage`; length limits; a template placeholder left unfilled is refused; the text, the author and the delivery outcome stay in the timeline; an erased record cannot be written to (`admin.test.ts`) | What a member of staff promises a real customer in a reply is a matter of trust and of the record |
+| Price import | A wrong or hostile sheet changes what customers are charged | `inventory.write`; at most 512 KB and 2000 rows; nothing is written on upload: every row's effect is shown first and applying is a second step; a row sets a verified price only when it is complete; every change is in the audit log | A plausible wrong price that a person confirms is applied |
+| Inventory export | Text from a listing executing as a formula in a spreadsheet program | Cells that begin with `=`, `+`, `-` or `@` are written with a leading apostrophe; the download needs a session and `inventory.read` and is not cached | The file is outside the admin's protection once downloaded |
+| Audit log viewer | Staff reading what colleagues did; personal data in log entries | `audit.read` (owner, administrator, finance). Privacy actions log a fingerprint of the address, not the address; address hashes are removed after `RETENTION_IP_DAYS` | The admin cannot edit the log; someone with database access can |
+| Demo mode | Invented listings taken for stock, or mixed into real data | The mode refuses to start with a real database, a payment or mail provider, a storage bucket, or in production or staging; its database is in memory; the schema makes every demo listing an example record, which is never public in the shop (`demo.test.ts`, `demo.spec.ts`: three refused starts) | A demo shown on a laptop still looks like a shop: the banner on every page is what says it is not |
+| Changing `SESSION_SECRET` | Orders or admins locked out by a rotation | Orders stay workable (their mails then carry the order page without the key; `orders.test.ts` › "after the session secret is changed") | Admins' two-factor secrets become unreadable and must be reset one by one (`RUNBOOK.md`, section 4); until then a code fails with an error, not a clear message |
 | Transport | Plain http | HSTS header; cookies are `Secure` in production; `upgrade-insecure-requests` on https sites | TLS itself is the hosting's job |
 
 ## 9. Known gaps, in order of how much they should worry you
@@ -150,9 +158,13 @@ this section has to be rewritten first: an upload from a stranger is a different
    against the real API are unproven until someone runs them with a Stripe test account.
 2. **Row locks are proven on PostgreSQL only in CI.** Local runs use the embedded database, which runs one
    transaction at a time. The phase branches have not been pushed, so CI has not run on them.
-3. **Nobody is alerted to suspicious sign-ins.** They are recorded and shown; no mail goes out.
-4. **No CAPTCHA and no web application firewall.** Limits are per address.
-5. **Order links do not expire.**
+3. **Nothing has run on real hosting.** No deployment, no hosted database (TLS, pooler, limits), no real mail
+   provider, no real storage bucket. The Docker image has never been built.
+4. **Nobody is alerted to suspicious sign-ins.** They are recorded and shown; no mail goes out.
+5. **No CAPTCHA and no web application firewall.** Limits are per address.
+6. **Order links do not expire.**
+7. **There is no way to re-encrypt stored secrets under a new `SESSION_SECRET`.** Rotation works (see the row
+   in section 8) but costs every admin a new two-factor set-up.
 
 ## 10. When to update this document
 

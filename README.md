@@ -16,18 +16,27 @@ Playwright · Vitest. No UI framework: plain CSS with design tokens.
 Node 20.9 or newer, npm.
 
 ```bash
-npm install
-cp .env.example .env.local    # optional; see the comments in it
-npm run dev                   # http://localhost:3000 — local PGlite database in .data/pglite, seeded on first run
+npm run local                 # http://localhost:3000
 ```
+
+That one command installs the dependencies if they are missing, writes `.env.local` if there is none (a
+random session secret, the payment sandbox, and an admin account whose generated password it prints once)
+and starts the development server. The database is an embedded one in `.data/pglite`, created and filled
+with the stock list on the first request. It never overwrites an existing `.env.local`. By hand, the same is
+`npm install`, `cp .env.example .env.local`, `npm run dev`.
+
+To show the shop without real stock: `npm run demo` (see [Demo mode](#demo-mode)).
 
 | Command | What it does |
 |---|---|
+| `npm run local` · `-- --port 3001` · `-- --prepare` | Everything needed, then the development server · on another port · stop before starting it |
+| `npm run demo` | The shop on six invented listings, in memory (see below) |
 | `npm run dev` | Development server on port 3000 |
 | `npm run build` / `npm run start` | Production build / serve it |
 | `npm run lint` · `npm run typecheck` | ESLint · TypeScript (generates the route types first, so it passes on a fresh clone) |
 | `npm run format` · `npm run format:check` | Prettier: write · check (CI runs the check) |
 | `npm test` | Vitest: unit tests (`tests/unit`) and the order and payment integration tests (`tests/integration`, in-memory database; set `TEST_DATABASE_URL` to run them on PostgreSQL) |
+| `npm run test:report` · `-- --lighthouse` · `-- --no-e2e` | Runs every check and writes `docs/TEST_REPORT.md` from the results · with the speed budgets · without the browser tests |
 | `npm run test:e2e` | Browser journeys (Playwright, `tests/*.spec.ts`). Builds and starts its own server on port 3100 with an in-memory database, the payment sandbox and a test admin, so nothing touches your data |
 | `npm run db:setup` · `db:migrate` · `db:seed` | Database: migrate and seed / migrate / add missing seed listings |
 | `npm run admin:create -- you@company.eu` | Create or reset an admin account |
@@ -75,8 +84,11 @@ lib/media.ts           listing photos: checked, re-encoded, kept in the database
                        S3-compatible object storage through lib/storage/s3.ts; served from /media/<id>
 lib/csp.ts, lib/api.ts browser-side protections: the page policy, the same-origin check for API writes
 lib/privacy.ts         one customer's data: find, export, erase (rules at the top of the file)
-db/migrations/         SQL schema (0001 inventory, leads, admin; 0002 orders, payments, settings; 0003 reviews;
-                       0004 hardening; 0005 cents and mail outbox; 0006 privacy)
+db/migrations/         SQL schema, append-only (0001 inventory, leads, admin; 0002 orders, payments, settings;
+                       0003 reviews; 0004 hardening; 0005 cents and mail outbox; 0006 privacy; 0007 photo
+                       storage; 0008 languages; 0009 invoices; 0010 admin team tools; 0011 demo listings)
+docs/                  ARCHITECTURE (with the order and payment state machines), decisions/, RUNBOOK,
+                       THREAT_MODEL, TEST_REPORT (generated), reports/ (one per upgrade phase)
 data/                  seed inventory, media manifest, cut-out index
 media/                 the client's original photographs (inputs to media:build)
 public/engines, public/cutouts, public/brand    the photographs as served
@@ -175,7 +187,24 @@ reveals content once as it scrolls in and never hides anything if scripts fail; 
 opens dialogs and drawers with focus, Escape, scroll lock and focus return. `prefers-reduced-motion` turns
 travel and stagger off and keeps feedback.
 
+## Demo mode
+
+`npm run demo` starts the shop on six **invented** listings (makers "Demo Motors" and "Sample Werke", codes
+beginning `DEMO-`, placeholder cards instead of photographs), with prices, a cart and sandbox payments, and
+prints a throwaway admin sign-in. Every page carries a banner saying it is a demonstration. The database is
+in memory: orders and enquiries are gone when the server stops, and no mail is sent.
+
+A fictional listing can never pass for stock, and that does not rest on one check: the mode refuses to start
+with a PostgreSQL database, a payment or mail provider or a storage bucket configured, or in production or
+staging; the demo seeder refuses a database holding a real listing; and the schema makes every demo listing
+an example record, which the shop never shows. Details in
+[docs/decisions/0007-demo-mode.md](docs/decisions/0007-demo-mode.md). `npm run demo:assets` redraws the
+placeholder cards.
+
 ## Deploy
+
+The steps, with backup, restore, secret rotation and what to do when something is wrong, are in
+[docs/RUNBOOK.md](docs/RUNBOOK.md). In short:
 
 Any Node host with PostgreSQL. Set the variables in `.env.example` (at least `DATABASE_URL`,
 `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL`, mail, and Stripe if card payments are wanted), run

@@ -52,6 +52,16 @@ problem is [../SECURITY.md](../SECURITY.md).
 | Customer data on request | Admin → Customer data finds everything under an e-mail address, downloads it as one file, or erases it: enquiries and unpaid orders are emptied, paid orders stay as accounting records without contact details, an order in progress blocks erasing. Needs the `customers.privacy` permission, the password again and the address typed twice | `tests/integration/privacy.test.ts`; `tests/security.spec.ts` › "customer data: export, then erase…" |
 | Reporting channel | `SECURITY.md`, `/.well-known/security.txt` (contact from `SECURITY_CONTACT`, else the contact page) | `tests/headers.spec.ts` › security.txt |
 
+## Phase 7 additions (branch `upgrade/phase-7`, 2026-12-10)
+
+- **Demo mode** is refused by the configuration check next to any real service and in production or staging;
+  see `docs/decisions/0007-demo-mode.md` and the threat model, section 8.
+- **Fixed:** after `SESSION_SECRET` was changed, an order placed before the change could no longer be marked
+  paid, shipped, cancelled or refunded, because building its mail failed while decrypting the stored link
+  key. The mail is now written without the key (`orders.test.ts` › "after the session secret is changed").
+- **Open:** the same change makes admins' two-factor secrets unreadable; each must be reset
+  (`docs/RUNBOOK.md`, section 4).
+
 ## Production configuration check
 
 `lib/env.ts` → `checkConfig()` runs when the server starts (`instrumentation.ts`). In production and staging

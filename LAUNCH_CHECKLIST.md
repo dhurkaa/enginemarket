@@ -3,8 +3,14 @@
 What is built and tested, and what still needs a person, an account or a decision before EngineMarket takes
 real orders. Nothing below marked **open** may be shown to customers as done.
 
-Status on 2026-12-03: **not ready for commercial launch** — the platform is complete in code and tested (on
-PGlite and on PostgreSQL 18), but the business facts, legal texts and external accounts are not yet confirmed.
+Status on 2026-12-10: **not ready for commercial launch**. The platform is complete in code and its tests
+pass on the embedded database (`docs/TEST_REPORT.md` is written by a real run). What was verified on a real
+PostgreSQL is dated in the table below and is older than the upgrade phases: migrations 0007 to 0011 and the
+tests written since have run on PostgreSQL only if CI has run them (see "Open: needs verification"). The
+business facts, legal texts and external accounts are not confirmed.
+
+How to operate it: [docs/RUNBOOK.md](docs/RUNBOOK.md). How it is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+What was skipped on the owner's decision: the trade portal (phase 6 of `docs/UPGRADE.md`).
 
 ## Built and verified in this repository
 
@@ -19,12 +25,41 @@ PGlite and on PostgreSQL 18), but the business facts, legal texts and external a
 | Payments | Stripe Checkout integration (hosted, signed webhooks, idempotent), bank transfer, refunds | Sandbox journey; unit tests for signatures; **live Stripe not exercised** |
 | Reviews | Buyers review an order once it is marked delivered, from their private order link (one per order, with consent); the delivered mail invites them. Nothing shows until the team publishes it in `/admin/reviews`; a review not published needs one of four reasons, which the buyer sees. Published reviews on `/reviews`, the home page (only once there is one) and a rating line on engine pages, with the rules they are collected by. Buyers can take theirs down. No invented or imported reviews | Playwright "after delivery the buyer reviews the order…"; unit tests for the review form |
 | Admin | Inventory with per-field verification, photos, publishing rules; orders (confirm, paid, ship, deliver, cancel, refund); enquiries; settings | Playwright admin journeys |
-| Audit | Every inventory change, order transition and settings change in `audit_log` / `order_events` | Visible in the admin order history |
-| Backups | `npm run db:backup` / `db:restore` (PGlite), `pg_restore` (PostgreSQL, steps in `scripts/backup.mjs`) | Verified 2026-12-03. PGlite: restore into an empty folder (identical row counts), refusal to overwrite, pruning. PostgreSQL 18 (`pg_dump`): restore into a new database and in place over a deliberately damaged copy, both identical to the original in every table, row for row (content hash); pruning. Schedule **open** |
+| Audit | Every inventory change, order transition, settings and team change in `audit_log` / `order_events`; Admin → Audit shows and filters the log (owner, administrator, finance) | `tests/admin-team.spec.ts`, `tests/integration/admin.test.ts` |
+| Backups | `npm run db:backup` / `db:restore` (PGlite), `pg_restore` (PostgreSQL, steps in `docs/RUNBOOK.md`, section 3) | Verified 2026-12-03. PGlite: restore into an empty folder (identical row counts), refusal to overwrite, pruning. PostgreSQL 18 (`pg_dump`): restore into a new database and in place over a deliberately damaged copy, both identical to the original in every table, row for row (content hash); pruning. Schedule **open** |
 | Errors | JSON error lines + optional `ERROR_WEBHOOK_URL` (`instrumentation.ts`) | — |
-| Speed | Lighthouse, mobile with throttling, production build (2026-12-03) | Home 91, inventory 94, engine page 93, workshops 89, contact 98; layout shift 0 everywhere; largest paint 1.1–2.2 s |
+| Speed | Budgets for home, catalogue, an engine page and checkout in `lighthouse-budgets.json`; `npm run lighthouse` fails when a median of three runs misses one | The latest measured figures are in `docs/TEST_REPORT.md` when it was generated with `--lighthouse`, and in `docs/reports/` per phase. Measured on a development machine, never on the hosting |
 | Accessibility | axe-core, WCAG 2.2 AA + best practices, phone and desktop, dialogs and drawers open | `tests/a11y.spec.ts`: no violations; Lighthouse accessibility 99–100 |
 | Database | PostgreSQL code path (`DATABASE_URL`, `pg` driver, advisory-locked migrations) | Verified 2026-12-03 on a local PostgreSQL 18.7 with password (SCRAM) login: `db:setup` (a second run changes nothing), four migrators at once (fixed: the second crashed), the full e2e suite (79/79), the site served from a restored backup. **Still open**: one run against the hosting provider's own database (TLS, connection pooler, limits) — see README, "run the browser journeys against PostgreSQL" |
+| Languages | English, Slovak, Czech, German: addresses, texts, mails, documents, search-engine alternates | `tests/locale.spec.ts` crawls every page in every language; `npm run messages:check`. **The translations are the developer's, unread by native speakers** |
+| Mail | Every mail is stored with the change it reports, delivered after it, retried six times, and its outcome shown to staff; text and HTML parts | `tests/integration/orders.test.ts`, `tests/unit/mail-html.test.ts`. **Never sent to a real mailbox or read in a real mail program** |
+| Order documents | Order confirmation and invoice as PDF in four languages; invoice stored as issued, numbered without gaps | `tests/integration/documents.test.ts`, `tests/unit/documents.test.ts`. **Not read by an accountant; not opened in Adobe Reader or printed.** No credit notes |
+| Admin as a team tool | Figures and charts, bulk actions, price import and export, assignment, timeline with replies and notes, saved filters, reply templates, audit viewer | `tests/admin-team.spec.ts`, `tests/integration/admin.test.ts`. Driven in the browser as owner only; other roles are covered by the permission tests |
+| Caching | The data behind public pages is cached and dropped when it changes | `tests/caching.spec.ts` |
+| Photo storage | Database by default; S3-compatible storage with `MEDIA_STORE=s3` | `tests/unit/storage.test.ts` against a stand-in. **No real bucket has been used** |
+| Usage statistics | Off by default; Plausible or Umami after the visitor agrees, no provider script, no cookie | `tests/analytics.spec.ts` against a stand-in. **No real account has been used** |
+| Demo mode | `npm run demo`: six invented listings, in memory, sealed off from real data in three ways | `tests/demo.spec.ts` (including three starts that must be refused), `tests/integration/demo.test.ts` |
+| Local start | `npm run local`: from a fresh clone to a running shop | The preparation step was tried in an empty folder, twice. **The whole command has not been run on a second machine** |
+| Handover | `docs/ARCHITECTURE.md`, `docs/decisions/`, `docs/RUNBOOK.md`, `docs/THREAT_MODEL.md`, `CHANGELOG.md`, `docs/TEST_REPORT.md` (`npm run test:report`) | The test report is generated from a run; the others are written by hand and were checked against the code on 2026-12-10 |
+
+## Open: needs verification (nobody has done these yet)
+
+Things the code is built for and the tests imitate, but that have not happened for real. None needs a
+decision; each needs someone to do it once and write down the result.
+
+- [ ] **CI on PostgreSQL.** The workflow runs the integration tests and the browser journeys against a
+      PostgreSQL service. Until a run is green, the stock races, the invoice numbering and migrations 0007 to
+      0011 are proven only on the embedded database, which runs one write at a time.
+- [ ] **A deployment.** Nothing has run on a hosting provider; the Docker image has never been built. Do the
+      first one on staging and correct `docs/RUNBOOK.md` where it was wrong.
+- [ ] **Stripe in test mode**, end to end with a refund (also listed under accounts below).
+- [ ] **A real mail provider**: one order's mails received and read in Outlook, Gmail and Apple Mail.
+- [ ] **A real bucket**, if `MEDIA_STORE=s3` is wanted: upload, view and delete one photo.
+- [ ] **A real statistics account**, if statistics are wanted.
+- [ ] **Other browsers.** The browser tests run in Chromium only: walk one order in Safari and Firefox.
+- [ ] **`npm run local` on a second machine**, from a fresh clone.
+- [ ] **Roles in the browser.** Sign in once as each of sales, warehouse and finance and try the daily work.
+- [ ] **A rehearsal of the runbook**: one restore, one secret rotation (`JOBS_SECRET` is the harmless one).
 
 ## Open: needs the business
 
@@ -98,8 +133,10 @@ PGlite and on PostgreSQL 18), but the business facts, legal texts and external a
       `ANALYTICS_PROVIDER`, `ANALYTICS_HOST`, `ANALYTICS_SITE`. Update the cookie notice first (above).
 - [ ] **Customer data requests**: decide who handles "what do you hold about me" and "delete my data" requests
       (Admin → Customer data), and with the accountant how long paid orders are kept as accounting records.
+- [ ] **Scheduler**: every 10 minutes `POST /api/jobs/all` with `JOBS_SECRET` (or `npm run jobs`). Without it
+      holds are not released, lost payment notifications are not recovered and failed mails are not retried.
 - [ ] **Backups**: schedule `npm run db:backup` daily (cron or host scheduler) to storage outside the server, and
-      switch on the database provider's point-in-time recovery. Do one test restore.
+      switch on the database provider's point-in-time recovery. Do one test restore (`docs/RUNBOOK.md`).
 - [ ] **Monitoring**: point `ERROR_WEBHOOK_URL` (or the host's log drain) at an alerting service.
 - [ ] **Admin**: create real accounts with `npm run admin:create`, remove `ADMIN_BOOTSTRAP_*`.
 - [ ] Domain, HTTPS, and `NEXT_PUBLIC_NOINDEX=true` on staging only.
