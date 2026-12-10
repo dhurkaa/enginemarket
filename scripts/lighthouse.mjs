@@ -119,6 +119,10 @@ async function main() {
   }
   // Lighthouse starts its own browser: the one Playwright installed where no channel is named (CI), else Chrome.
   const lighthouseEnv = { ...process.env, ...(channel ? {} : { CHROME_PATH: chromium.executablePath() }) };
+  // On CI's Linux machines that browser cannot start with Chrome's sandbox (unprivileged user namespaces are
+  // restricted there) and exits before Lighthouse can reach it. Playwright starts it without the sandbox for
+  // the same reason. The only pages loaded are this build's own, on a machine that is thrown away afterwards.
+  const chromeFlags = ["--headless=new", ...(process.env.CI && process.platform === "linux" ? ["--no-sandbox"] : [])].join(" ");
   const cartHeader = path.join(work, "cart.json");
   fs.writeFileSync(cartHeader, JSON.stringify({ Cookie: `em_cart=${ENGINE.id}` }));
 
@@ -146,7 +150,7 @@ async function main() {
             `--output-path=${out}`,
             "--quiet",
             "--only-categories=performance,accessibility,best-practices,seo",
-            "--chrome-flags=--headless=new",
+            `--chrome-flags=${chromeFlags}`,
             ...(budget.cart ? [`--extra-headers=${cartHeader}`] : []),
           ],
           { cwd: root, env: lighthouseEnv, shell: process.platform === "win32", stdio: ["ignore", "ignore", "inherit"], timeout: 180_000 },

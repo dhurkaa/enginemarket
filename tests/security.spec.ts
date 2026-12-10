@@ -153,7 +153,9 @@ test.describe.serial("Admin security", () => {
       await visitor.getByLabel("Email").fill(email);
       await visitor.getByLabel("Password").fill(password);
       await visitor.getByRole("button", { name: /sign in/i }).click();
-      await expect(visitor.getByRole("alert")).toBeVisible();
+      // The form's own refusal, not the framework's route announcer (which is an alert too): only then has
+      // the server answered, and recorded the attempt.
+      await expect(visitor.locator(".notice[role=alert]")).toBeVisible();
     };
     await attempt(finance, "not-the-password-2026");
     await attempt(`typo-${stamp}@enginemarket.test`, "typed-a-secret-here");

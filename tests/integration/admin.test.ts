@@ -97,6 +97,9 @@ describe("the price sheet in the admin", () => {
   it("first shows what a sheet would change and writes nothing; then applies exactly that, with an audit entry per listing", async () => {
     const { importPriceSheet } = await import("@/lib/inventory/price-import");
     await db.query("update engines set price_mode = 'on_request', price_eur = null, stock_status = 'on_request' where id in ('em-0019','em-0020')");
+    // em-0006 stands for "a listing that is not published": make it one, whatever an earlier test file left.
+    const was6 = (await db.query<{ publication: string }>("select publication from engines where id = 'em-0006'")).rows[0].publication;
+    await db.query("update engines set publication = 'draft' where id = 'em-0006'");
     const text = sheet(["em-0019;1 845,50;yes;yes;23", "em-0020;;yes;yes;23", "em-0006;500;yes;yes;23", "em-9999;500;yes;yes;23", "em-0019;999;yes;yes;23"]);
 
     const preview = await importPriceSheet(text, "ana@shop.example", false);
@@ -129,16 +132,21 @@ describe("the price sheet in the admin", () => {
     await db.query(
       "update engines set price_mode = 'on_request', price_eur = null, stock_status = 'on_request', field_status = field_status - 'price' - 'vat' where id = 'em-0019'",
     );
+    await db.query("update engines set publication = $1 where id = 'em-0006'", [was6]);
   });
 
   it("a unit held by an order is not touched, and a sheet that cannot be read is refused whole", async () => {
     const { importPriceSheet, SheetError } = await import("@/lib/inventory/price-import");
+    // Whatever price and stock state em-0021 has (an earlier test file may have sold it), a held unit keeps them.
+    const was21 = await price("em-0021");
     await db.query("update engines set stock_status = 'reserved' where id = 'em-0021'");
     const held = await importPriceSheet(sheet(["em-0021;700;yes;yes;23"]), "ana@shop.example", true);
     expect(held).toMatchObject({ changes: 0, refused: 1, applied: false });
     expect(held.lines[0].text).toContain("unit is reserved");
-    expect((await price("em-0021")).price_eur).toBeNull();
-    await db.query("update engines set stock_status = 'on_request' where id = 'em-0021'");
+    const after21 = await price("em-0021");
+    expect(after21.price_eur).toEqual(was21.price_eur);
+    expect(after21.price_mode).toBe(was21.price_mode);
+    await db.query("update engines set stock_status = $1 where id = 'em-0021'", [was21.stock_status]);
 
     await expect(importPriceSheet("", "ana@shop.example", false)).rejects.toBeInstanceOf(SheetError);
     await expect(importPriceSheet("id;price_eur\n", "ana@shop.example", false)).rejects.toThrow(/no rows/);
