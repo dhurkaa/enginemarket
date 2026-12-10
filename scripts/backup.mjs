@@ -16,7 +16,7 @@ async function prune(ext) {
 
 try {
   if (cmd === "restore") {
-    if (process.env.DATABASE_URL) throw new Error("For PostgreSQL use pg_restore (see the header of this file).");
+    if (process.env.DATABASE_URL) throw new Error("For PostgreSQL use pg_restore (see docs/RUNBOOK.md, section 3).");
     if (!file) throw new Error("Usage: npm run db:restore -- backups/enginemarket-….tar.gz");
     const target = process.env.PGLITE_DIR ?? path.join(root, ".data", "pglite");
     const existing = await fs.readdir(target).catch(() => []);

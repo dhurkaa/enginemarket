@@ -65,8 +65,8 @@ erDiagram
 ```
 
 - **`engines`** is a listing: one sellable unit (or one lot of parts). Every fact a visitor may see has a
-  verification state in `field_status` (`verified`, `client_stated`, `reference`, `unverified`); what is not
-  at least stated is not shown. `is_example` marks invented records that are never public; `is_demo` marks the
+  verification state in `field_status` (`verified`, `client_stated`, `reference`, `pending`, `flagged`); only
+  the first three are shown. `is_example` marks invented records that are never public; `is_demo` marks the
   demo's listings (section 9).
 - **`allocations`** has `engine_id` as its primary key. A row means "this unit is held", by an order or by a
   quote hold. The primary key is the whole stock guarantee: two buyers cannot both hold one engine, whatever
@@ -165,10 +165,11 @@ Placing an order (`POST /api/orders`):
 
 1. `proxy.ts` is not involved (API paths are excluded); `next.config.ts` gives `/api` a `default-src 'none'`
    policy.
-2. The route checks the request is same-origin and the spam trap, and validates the body.
+2. The route checks the request is same-origin, the spam trap and the per-address limit, and validates the body.
 3. `placeOrder` reads the settings, then in **one transaction**: locks the listings in id order (so two carts
    holding the same two units cannot deadlock), re-checks each is public, in stock and priced, computes the
-   totals on the server from the stored prices, inserts the
+   totals on the server from the stored prices (the total the browser showed is only compared: a difference
+   refuses the order), inserts the
    order, its items and the allocations, writes the event and queues the mails.
 4. After the commit the mails are delivered (section 6), public caches are invalidated (section 7) and the
    response sets the order's cookie.
