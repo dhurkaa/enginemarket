@@ -26,6 +26,5 @@ are large, and the documents needed here are one layout of text, lines and a tab
 - The writer does little: one font weight (bold is drawn with an outline), no images, no forms.
 - **No credit notes.** A refund needs one and the shop does not produce it; the accountant has to. Reverse
   charge and a separate billing address are not built either.
-- Not verified: no accountant has read an invoice, the files have not been opened in Adobe Reader or
-  printed, and the numbering under real concurrency has run only on the embedded database
-  ([decision 2](0002-sql-without-an-orm.md)).
+- Not verified: no accountant has read an invoice, and the files have not been opened in Adobe Reader or
+  printed. The numbering test runs on PostgreSQL in CI ([decision 2](0002-sql-without-an-orm.md)).

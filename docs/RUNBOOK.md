@@ -7,7 +7,8 @@ Commands are run in the repository folder on the server, with the server's envir
 described in `.env.example`; what the application is made of is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **What has and has not been done for real.** Backup and restore were exercised on PGlite and on a local
-PostgreSQL 18 on 2026-12-03 (see `LAUNCH_CHECKLIST.md`). The Docker image has never been built, nothing has
+PostgreSQL 18 on 2026-12-03 (see `LAUNCH_CHECKLIST.md`). The tests run on PostgreSQL 17 in CI, green since
+2026-12-10. The Docker image has never been built, nothing has
 been deployed to a hosting provider, and Stripe has never been called. The deploy steps below are therefore
 the intended procedure, not a record of one: the first real deployment should be done on staging and this
 file corrected where it was wrong.

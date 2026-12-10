@@ -85,8 +85,8 @@ configuration check. Before setting `PAYMENTS_LIVE`, run the "Before the first r
 - Stripe itself: no Stripe account was available, so checkout creation, session expiry, refunds and
   reconciliation against Stripe's API are covered by the provider-independent tests and the sandbox only.
 - The integration tests ran on PGlite (one connection, transactions in turn). The same tests run on
-  PostgreSQL 17 in CI (`postgres` job), where the row locks are exercised for real; that run has not happened
-  yet because nothing has been pushed.
+  PostgreSQL 17 in CI (`postgres` job), where the row locks are exercised for real. That run happened for the
+  first time on 2026-12-10 and was green on `upgrade/phase-7` at `9f6e0e7` (81 integration tests).
 - Database certificate verification is tested against a stand-in server with a self-signed certificate, not
   against a hosted PostgreSQL provider. Supabase and other providers that sign with their own authority need
   their CA certificate configured before the connection will be accepted.

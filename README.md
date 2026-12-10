@@ -283,7 +283,9 @@ the reports for a week. The script starts the built site itself with an in-memor
 verified price and puts it in the cart, so that checkout is measured as a real page. Checkout has no search
 budget: it is kept out of search engines on purpose. Lighthouse is fetched by `npx` at a pinned version and is
 not a dependency of the application; it needs Node 22.19 or newer. Tighten a budget when a page gets faster;
-do not loosen one without saying why in the commit.
+do not loosen one without saying why in the commit. On CI, and only there, performance, LCP and blocking time
+have their own looser budgets (`ci` in the file): the shared runner measures the home page and checkout about
+2.6 times slower than a development machine. Everything else is held to the same budget everywhere.
 
 ## Languages
 

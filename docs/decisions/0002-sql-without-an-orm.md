@@ -26,7 +26,9 @@ server.
 - **PGlite runs one transaction at a time.** A test of two buyers racing for one engine passes on it without
   proving anything about locks. Those tests only mean something on PostgreSQL: CI runs the integration tests
   and the browser journeys a second time against a PostgreSQL service, and
-  `TEST_DATABASE_URL=… npx vitest run --project integration` does the same locally.
+  `TEST_DATABASE_URL=… npx vitest run --project integration` does the same locally. On PostgreSQL the test
+  files share one database, in memory each starts from the seed: a test must set up what it relies on. The
+  first CI run (2026-12-10) found two tests that did not.
 - SQL has to stay inside what both engines accept.
 - Column names are repeated in queries and row types; a renamed column is found by the tests, not the
   compiler.

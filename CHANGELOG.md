@@ -29,6 +29,14 @@ Changed
 - `LAUNCH_CHECKLIST.md` and `docs/THREAT_MODEL.md` brought up to date with phases 3 to 7; the checklist has
   a new section for what nobody has verified for real yet.
 
+Verified
+
+- The upgrade branches ran in CI for the first time. On `upgrade/phase-7` all six jobs are green, among them
+  the integration tests and the browser journeys on PostgreSQL 17. Getting there took three corrections to
+  tests and one to the CI set-up (Lighthouse could not start Chrome there, so the speed budgets had never
+  been measured in CI); the shop's code needed none. Budgets for the three measures that depend on the
+  machine's speed are looser on CI than locally, and only there.
+
 Fixed
 
 - After `SESSION_SECRET` was changed, an order placed before the change could no longer be marked paid,

@@ -3,11 +3,12 @@
 What is built and tested, and what still needs a person, an account or a decision before EngineMarket takes
 real orders. Nothing below marked **open** may be shown to customers as done.
 
-Status on 2026-12-10: **not ready for commercial launch**. The platform is complete in code and its tests
-pass on the embedded database (`docs/TEST_REPORT.md` is written by a real run). What was verified on a real
-PostgreSQL is dated in the table below and is older than the upgrade phases: migrations 0007 to 0011 and the
-tests written since have run on PostgreSQL only if CI has run them (see "Open: needs verification"). The
-business facts, legal texts and external accounts are not confirmed.
+Status on 2026-12-10: **not ready for commercial launch**. The platform is complete in code. Its tests pass
+on the embedded database (`docs/TEST_REPORT.md` is written by a real run) and, since 2026-12-10, on
+PostgreSQL 17 in CI: all six jobs were green on `upgrade/phase-7` at `9f6e0e7` (81 integration tests and the
+182 browser tests on PostgreSQL, the same browser tests on the embedded database, the speed budgets, the
+dependency audit). Nothing has run on a hosting provider, and the business facts, legal texts and external
+accounts are not confirmed.
 
 How to operate it: [docs/RUNBOOK.md](docs/RUNBOOK.md). How it is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 What was skipped on the owner's decision: the trade portal (phase 6 of `docs/UPGRADE.md`).
@@ -47,9 +48,10 @@ What was skipped on the owner's decision: the trade portal (phase 6 of `docs/UPG
 Things the code is built for and the tests imitate, but that have not happened for real. None needs a
 decision; each needs someone to do it once and write down the result.
 
-- [ ] **CI on PostgreSQL.** The workflow runs the integration tests and the browser journeys against a
-      PostgreSQL service. Until a run is green, the stock races, the invoice numbering and migrations 0007 to
-      0011 are proven only on the embedded database, which runs one write at a time.
+- [x] **CI on PostgreSQL.** Done 2026-12-10: migrations 0001 to 0011, the stock races, the invoice numbering
+      and the browser journeys ran green on a PostgreSQL 17 service (`upgrade/phase-7`, `9f6e0e7`). The first
+      runs found three faults in tests and one in the CI set-up, none in the shop (`docs/reports/phase-7.md`).
+      The branches of phases 3 to 5 stay red on GitHub for those reasons; the fixes are on phase 7 only.
 - [ ] **A deployment.** Nothing has run on a hosting provider; the Docker image has never been built. Do the
       first one on staging and correct `docs/RUNBOOK.md` where it was wrong.
 - [ ] **Stripe in test mode**, end to end with a refund (also listed under accounts below).
