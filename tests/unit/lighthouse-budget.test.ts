@@ -23,6 +23,24 @@ describe("Lighthouse budgets", () => {
     expect(overBudget("checkout", { ...good, seo: 0.63 }, limits)).toEqual([]);
   });
 
+  it("on CI only the measures that depend on the machine's speed are relaxed, and never past what the file says", () => {
+    const local = limitsFor(budgets, "home") as Record<string, number>;
+    const ci = limitsFor(budgets, "home", { ci: true }) as Record<string, number>;
+    expect(Object.keys(budgets.ci).sort()).toEqual(["lcp", "performance", "tbt"]);
+    for (const m of ["accessibility", "best-practices", "seo", "cls", "bytes"]) expect(ci[m], m).toBe(local[m]);
+    expect(ci.lcp).toBeGreaterThan(local.lcp);
+    expect(ci.tbt).toBeGreaterThan(local.tbt);
+    expect(ci.performance).toBeLessThan(local.performance);
+    // The first CI measurement (2026-12-10) passes with the CI budgets and misses the local ones.
+    const measured = { ...good, performance: 0.86, lcp: 3284, tbt: 310 };
+    expect(overBudget("home", measured, ci)).toEqual([]);
+    expect(overBudget("home", measured, local)).toHaveLength(3);
+    // A CI section that tried to relax anything else is refused.
+    expect(() => limitsFor({ ...budgets, ci: { bytes: 9_000_000 } }, "home", { ci: true })).toThrow(/may only relax/);
+    // Checkout still has no search budget on CI.
+    expect(limitsFor(budgets, "checkout", { ci: true })).not.toHaveProperty("seo");
+  });
+
   it("a page within its budgets passes; at the budget is within", () => {
     const limits = limitsFor(budgets, "home");
     expect(overBudget("home", good, limits)).toEqual([]);

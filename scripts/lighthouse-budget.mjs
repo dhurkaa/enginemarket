@@ -11,12 +11,21 @@ export function median(values) {
   return sorted[Math.floor(sorted.length / 2)];
 }
 
-/** The budgets that apply to one page: the shared ones, overridden by its own; null switches one off. */
-export function limitsFor(budgets, name) {
+/** The measures that depend on how fast the measuring machine is. Only these may differ on CI. */
+export const TIMED = ["performance", "lcp", "tbt"];
+
+/**
+ * The budgets that apply to one page: the shared ones, overridden by its own; null switches one off.
+ * With `ci`, the budgets under "ci" in the file replace the shared ones for the timed measures: the
+ * shared CI machines are slower than the machine the budgets were set on. Nothing else may be relaxed there.
+ */
+export function limitsFor(budgets, name, { ci = false } = {}) {
   const page = budgets.pages[name];
   if (!page) throw new Error(`no page named "${name}" in the budgets`);
+  const onCi = ci ? (budgets.ci ?? {}) : {};
+  for (const metric of Object.keys(onCi)) if (!TIMED.includes(metric)) throw new Error(`the CI budgets may only relax ${TIMED.join(", ")}; found ${metric}`);
   const out = {};
-  for (const [metric, limit] of Object.entries({ ...budgets.every, ...page })) {
+  for (const [metric, limit] of Object.entries({ ...budgets.every, ...onCi, ...page })) {
     if (!METRICS.includes(metric) || limit === null) continue;
     if (typeof limit !== "number" || !Number.isFinite(limit)) throw new Error(`${name}: the budget for ${metric} is not a number`);
     out[metric] = limit;

@@ -182,7 +182,8 @@ async function main() {
     const got = Object.fromEntries(Object.keys(runs[0]).map((k) => [k, median(runs.map((x) => x[k]))]));
     rows.push({ name, ...got });
     // checkout is kept out of search engines on purpose, so its search score has no budget (null in the file).
-    failures.push(...overBudget(name, got, limitsFor(budgets, name)));
+    // On CI the three measures that depend on the machine's speed have their own, looser budgets ("ci" in the file).
+    failures.push(...overBudget(name, got, limitsFor(budgets, name, { ci: Boolean(process.env.CI) })));
   }
 
   const pct = (v) => String(Math.round(v * 100)).padStart(4);

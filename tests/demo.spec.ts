@@ -35,11 +35,40 @@ const sealedEnv = (extra: Record<string, string> = {}) => ({
   NEXT_TELEMETRY_DISABLED: "1",
   ...extra,
 });
-const npx = process.platform === "win32" ? "npx.cmd" : "npx";
-const stop = (child: ChildProcess | undefined) => {
+const windows = process.platform === "win32";
+const npx = windows ? "npx.cmd" : "npx";
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Starts a server from the build. Outside Windows it leads a process group of its own, so that all of it can be stopped. */
+const start = (port: number, env: NodeJS.ProcessEnv, stdio: "ignore" | ["ignore", "pipe", "pipe"]) =>
+  spawn(npx, ["next", "start", "-p", String(port)], { env, shell: windows, stdio, detached: !windows });
+const listening = (port: number) =>
+  fetch(`http://localhost:${port}/api/health`).then(
+    () => true,
+    () => false,
+  );
+/**
+ * Stops a server and everything it started, and returns only when its port is free again. Sending a signal
+ * and going on is not enough: the next server on that port then finds it taken, and a retry of these tests
+ * would be answered by the server of the first attempt, with that attempt's orders in it.
+ */
+const stop = async (child: ChildProcess | undefined, port: number) => {
   if (!child?.pid) return;
-  if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
-  else child.kill("SIGTERM");
+  if (windows) spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
+  else {
+    const group = (signal: NodeJS.Signals) => {
+      try {
+        process.kill(-child.pid!, signal);
+      } catch {
+        // the group is already gone
+      }
+    };
+    const exited = child.exitCode !== null || child.signalCode !== null ? Promise.resolve() : new Promise<void>((r) => child.once("exit", () => r()));
+    group("SIGTERM");
+    await Promise.race([exited, sleep(10_000)]);
+    group("SIGKILL");
+  }
+  for (let i = 0; i < 40 && (await listening(port)); i++) await sleep(250);
+  if (await listening(port)) throw new Error(`port ${port} is still in use after its server was stopped`);
 };
 
 test.describe.serial("Demo mode", () => {
@@ -47,17 +76,22 @@ test.describe.serial("Demo mode", () => {
 
   test.beforeAll(async () => {
     test.setTimeout(120_000);
-    server = spawn(npx, ["next", "start", "-p", String(PORT)], { env: sealedEnv(), shell: process.platform === "win32", stdio: "ignore" });
+    // Nothing may be answering on the demo's port before the demo starts: it would be mistaken for the demo.
+    if (await listening(PORT)) throw new Error(`port ${PORT} is already in use: the demo server cannot start there`);
+    server = start(PORT, sealedEnv(), "ignore");
     for (let i = 0; ; i++) {
       const up = await fetch(`${DEMO}/api/health`)
         .then((r) => r.ok)
         .catch(() => false);
       if (up) break;
+      if (server.exitCode !== null) throw new Error(`the demo server stopped while starting (exit ${server.exitCode})`);
       if (i > 80) throw new Error("the demo server did not start");
-      await new Promise((r) => setTimeout(r, 1000));
+      await sleep(1000);
     }
   });
-  test.afterAll(() => stop(server));
+  test.afterAll(async () => {
+    await stop(server, PORT);
+  });
 
   test("every page says it is a demonstration, in the visitor's language, and keeps saying it while scrolling", async ({ page }) => {
     for (const path of ["/", "/engines", "/contact", "/cart", "/legal/terms"]) {
@@ -178,7 +212,7 @@ test.describe.serial("Demo mode", () => {
       [{ SMTP_HOST: "smtp.example.com" }, "DEMO_MODE=true with a mail provider set"],
       [{ APP_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://shop.example" }, "DEMO_MODE=true is not allowed in production"],
     ] as const) {
-      const child = spawn(npx, ["next", "start", "-p", String(PORT + 1)], { env: sealedEnv(extra), shell: process.platform === "win32", stdio: ["ignore", "pipe", "pipe"] });
+      const child = start(PORT + 1, sealedEnv(extra), ["ignore", "pipe", "pipe"]);
       let log = "";
       child.stdout?.on("data", (d) => (log += d));
       child.stderr?.on("data", (d) => (log += d));
@@ -198,7 +232,7 @@ test.describe.serial("Demo mode", () => {
       const page = await fetch(`http://localhost:${PORT + 1}/engines`)
         .then((r) => r.status)
         .catch(() => 0);
-      stop(child);
+      await stop(child, PORT + 1);
       expect(said, `${reason}\n${log.slice(-600)}`).toBe(true);
       expect(log).toContain(reason.replace("DEMO_MODE=true ", ""));
       // And no page of listings was served from it.
