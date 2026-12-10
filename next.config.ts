@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
       { pathname: "/brand/**", search: "" },
       { pathname: "/renders/**", search: "" },
       { pathname: "/media/**", search: "" },
+      // The placeholder cards of demo listings (npm run demo); no real listing points here.
+      { pathname: "/demo/**", search: "" },
     ],
     minimumCacheTTL: 2678400,
   },

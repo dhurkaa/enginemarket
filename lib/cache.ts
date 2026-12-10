@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { revalidateTag, unstable_cache } from "next/cache";
+import { demoMode } from "@/lib/demo";
 
 /**
  * Caching for what anonymous visitors read: the catalogue, engine pages, reviews, contact details.
@@ -28,7 +29,12 @@ export const CACHE_SECONDS = 60;
 const INSIDE_NEXT = process.env.NEXT_RUNTIME === "nodejs";
 // On in a production build. Off in development, where a changed function would keep answering with what its
 // previous version stored; DATA_CACHE=on or off overrides either way.
-const ENABLED = INSIDE_NEXT && (process.env.DATA_CACHE ? process.env.DATA_CACHE === "on" : process.env.NODE_ENV === "production");
+//
+// Never in demo mode (lib/demo.ts). The cache is kept on disk beside the build, so a demo started from the
+// same build as a shop would read the shop's cached listings and, worse, leave its invented ones where the
+// shop would read them. A demo neither reads nor writes the cache, and never clears the shop's entries.
+const DEMO = demoMode();
+const ENABLED = INSIDE_NEXT && !DEMO && (process.env.DATA_CACHE ? process.env.DATA_CACHE === "on" : process.env.NODE_ENV === "production");
 
 /**
  * Entries outlive the server process (they are also written to disk), so a new release could be handed what
@@ -55,7 +61,7 @@ export function cached<A extends unknown[], R>(name: string, tags: CacheTag[], r
 
 /** Call after a change is committed. Safe anywhere: it does nothing where there is no cache to clear. */
 export function invalidate(...tags: CacheTag[]) {
-  if (!INSIDE_NEXT) return;
+  if (!INSIDE_NEXT || DEMO) return;
   for (const tag of new Set(tags)) {
     try {
       revalidateTag(tag, { expire: 0 });

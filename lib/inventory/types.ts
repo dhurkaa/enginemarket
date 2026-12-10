@@ -135,6 +135,8 @@ export interface Engine {
   internalNotes: string | null;
   publication: Publication;
   isExample: boolean;
+  /** Invented for demo mode (lib/demo.ts). Always an example record too. */
+  isDemo?: boolean;
   reservable: boolean;
   featured: number | null;
   createdAt: string;

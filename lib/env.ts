@@ -4,6 +4,7 @@
 // `next start` without APP_ENV is treated as production and gets every production rule.
 
 import { z } from "zod";
+import { demoProblems } from "@/lib/demo";
 
 export type AppEnv = "production" | "staging" | "test" | "development";
 
@@ -86,6 +87,7 @@ const envSchema = z
     APP_ENV: z.enum(["production", "staging", "test", "development"], { message: "must be production, staging, test or development" }).optional(),
     NEXT_PUBLIC_SITE_URL: url(["http:", "https:"]).optional(),
     NEXT_PUBLIC_NOINDEX: flag.optional(),
+    DEMO_MODE: flag.optional(),
     SESSION_SECRET: z.string().optional(),
     DATABASE_URL: url(["postgres:", "postgresql:"]).optional(),
     DATABASE_POOL_MAX: wholeNumber(1, 100).optional(),
@@ -109,6 +111,9 @@ const envSchema = z
       .string()
       .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: "must be an email address" })
       .optional(),
+    // Declared so that the rules below see them (a mail provider is one of the things demo mode refuses).
+    RESEND_API_KEY: z.string().optional(),
+    SMTP_HOST: z.string().optional(),
     SMTP_PORT: wholeNumber(1, 65535).optional(),
     SMTP_SECURE: flag.optional(),
     ERROR_WEBHOOK_URL: url(["https:", "http:"]).optional(),
@@ -136,6 +141,8 @@ const envSchema = z
     const kind = appEnv(env);
     const deployed = kind === "production" || kind === "staging";
     const fail = (name: string, message: string) => ctx.addIssue({ code: "custom", path: [name], message });
+
+    for (const problem of demoProblems(env)) fail("DEMO_MODE", problem.replace(/^DEMO_MODE=true /, "=true "));
 
     const secret = env.SESSION_SECRET ?? "";
     if (deployed && (secret.length < MIN_SECRET || secret === DEV_SECRET))

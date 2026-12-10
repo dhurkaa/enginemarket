@@ -1,3 +1,4 @@
+import { demoMode } from "@/lib/demo";
 import "server-only";
 import { invalidate } from "@/lib/cache";
 import { getDb, type Queryable } from "@/lib/db";
@@ -70,6 +71,7 @@ function rowToEngine(r: EngineRow, fitments: Fitment[], photos: Photo[]): Engine
     internalNotes: (r.internal_notes as string) ?? null,
     publication: r.publication as Engine["publication"],
     isExample: Boolean(r.is_example),
+    isDemo: Boolean(r.is_demo),
     reservable: Boolean(r.reservable),
     featured: (r.featured as number) ?? null,
     createdAt: iso(r.created_at)!,
@@ -137,7 +139,9 @@ async function publicView(db: Queryable, engines: Engine[]): Promise<PublicEngin
   return engines.map((e) => toPublic(e, holds.get(e.id) ?? null));
 }
 
-const PUBLIC_WHERE = "publication = 'published' and is_example = false";
+// What the storefront may show. In a shop: published listings that are not example records. In demo mode
+// (lib/demo.ts): published demo listings, and only those. The mode is fixed when the server starts.
+const PUBLIC_WHERE = demoMode() ? "publication = 'published' and is_demo = true" : "publication = 'published' and is_example = false";
 
 /** A listing's engine family by its short name: "B58" from "B58 · 3.0 l inline-six turbo". */
 const FAMILY_NAME = "btrim(split_part(coalesce(family, ''), ' · ', 1))";
@@ -477,7 +481,7 @@ async function saveEngineImpl(input: EngineInput): Promise<Engine> {
         `update engines set sku=$2, slug=$3, manufacturer=$4, engine_code=$5, aliases=$6, search_codes=$7, family=$8, listing_kind=$9,
            fuel=$10, displacement_cc=$11, power_kw=$12, mileage_km=$13, condition=$14, test_status=$15, grade=$16, stock_status=$17,
            price_mode=$18, price_eur=$19, vat_included=$20, vat_rate=$21, donor=$22, included=$23, inspection=$24, documents=$25,
-           field_status=$26, review_flags=$27, client_notes=$28, internal_notes=$29, publication=$30, is_example=$31, reservable=$32,
+           field_status=$26, review_flags=$27, client_notes=$28, internal_notes=$29, publication=$30, is_example=($31 or is_demo), reservable=$32,
            featured=$33, published_at=$34, updated_at=now()
          where id=$1`,
         values,

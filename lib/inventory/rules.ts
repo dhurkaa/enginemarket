@@ -1,3 +1,4 @@
+import { demoMode } from "@/lib/demo";
 import { site } from "@/config/site";
 import type { Engine, PublicEngine, Shown, VerifiableField, Verification } from "./types";
 import { PUBLIC_VERIFICATIONS } from "./types";
@@ -29,7 +30,8 @@ export function canReserve(e: Engine, reservedUntil: string | null): boolean {
   return site.features.reservations && e.publication === "published" && e.reservable && e.stockStatus === "available" && reservedUntil == null && verifiedPrice(e) !== null;
 }
 
-export const isPublic = (e: Pick<Engine, "publication" | "isExample">) => e.publication === "published" && !e.isExample;
+/** Shown on the storefront. In demo mode that is the demo listings and nothing else; in a shop, never an example record. */
+export const isPublic = (e: Pick<Engine, "publication" | "isExample" | "isDemo">) => e.publication === "published" && (demoMode() ? e.isDemo === true : !e.isExample);
 
 export function toPublic(e: Engine, reservedUntil: string | null = null): PublicEngine {
   const fitmentOk = isPublicStatus(statusOf(e, "fitment"));
@@ -69,7 +71,8 @@ export function publishProblems(e: Engine): string[] {
   const out: string[] = [];
   if (!e.manufacturer.trim()) out.push("Manufacturer is missing.");
   if (!e.code.trim()) out.push("Engine code is missing.");
-  if (e.isExample) out.push("This is an invented example record. Replace its data and untick 'example' first.");
+  if (e.isDemo) out.push("This is a demo listing, invented for showing the shop. It can never be published as stock.");
+  else if (e.isExample) out.push("This is an invented example record. Replace its data and untick 'example' first.");
   if (!isPublicStatus(statusOf(e, "code"))) out.push("The engine code is still pending verification.");
   if (e.listingKind === "unknown") out.push("Say what the listing is (complete engine, cylinder head, …).");
   if (e.price.mode === "fixed" && statusOf(e, "price") !== "verified") out.push("A fixed price must be marked verified, or set the price to 'on request'.");

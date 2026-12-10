@@ -8,6 +8,9 @@ export async function register() {
   for (const w of report.warnings) console.warn(JSON.stringify({ level: "warn", at: new Date().toISOString(), msg: `config: ${w}` }));
   if (report.errors.length) {
     for (const e of report.errors) console.error(JSON.stringify({ level: "error", at: new Date().toISOString(), msg: `config: ${e}` }));
+    // Demo mode in a setting it may not run in stops any server, wherever it is.
+    const { demoProblems } = await import("@/lib/demo");
+    if (demoProblems().length) throw new Error("Refusing to start: demo mode is not allowed with this configuration. See the log lines above.");
     if (report.env === "production" || report.env === "staging") {
       throw new Error(`Refusing to start: ${report.errors.length} configuration error(s) for ${report.env}. See the log lines above.`);
     }

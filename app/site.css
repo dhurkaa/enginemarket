@@ -2529,3 +2529,46 @@ a.review-summary:focus-visible strong {
 .nav a {
   white-space: nowrap;
 }
+
+/* --- Demo mode ---------------------------------------------------------------------------------------------- */
+/* Only rendered while the server runs on invented listings (lib/demo.ts). Amber, the colour for "take care",
+   never the brand's red: this is a warning about the page, not an action. */
+.demo-band {
+  position: relative;
+  z-index: 60;
+  margin: 0;
+  padding: 10px var(--gutter);
+  background: var(--warn);
+  color: #1a1206;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.demo-band strong {
+  margin-right: 0.5em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.demo-tab {
+  position: fixed;
+  z-index: 60;
+  left: 0;
+  top: 50%;
+  padding: 6px 10px;
+  border-radius: 0 0 6px 6px;
+  background: var(--warn);
+  color: #1a1206;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-90deg) translateX(-50%);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+@media print {
+  .demo-tab {
+    display: none;
+  }
+}

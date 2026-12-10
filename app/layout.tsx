@@ -1,3 +1,4 @@
+import { demoMode } from "@/lib/demo";
 import { ogLocales, toLocale } from "@/i18n/config";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: "website", siteName: site.name, title: t("siteTitle"), description: t("siteDescription"), locale: ogLocales[toLocale(await getLocale())] },
     twitter: { card: "summary_large_image" },
     formatDetection: { telephone: false },
-    robots: process.env.NEXT_PUBLIC_NOINDEX === "true" ? { index: false, follow: false } : undefined,
+    robots: process.env.NEXT_PUBLIC_NOINDEX === "true" || demoMode() ? { index: false, follow: false } : undefined,
   };
 }
 

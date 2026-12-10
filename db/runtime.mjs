@@ -140,6 +140,86 @@ export async function migrate(db, root = process.cwd()) {
 import { engineSlug, normaliseCode, searchCodes, slugify } from "./codes.mjs";
 export { engineSlug, normaliseCode, searchCodes, slugify };
 
+/**
+ * Fills an empty database with the invented listings of data/demo.seed.json, each marked as a demo listing
+ * and as an example record. Refuses a database that holds any listing that is not a demo listing: demo data
+ * is never put next to real data. Returns how many listings were inserted.
+ */
+export async function seedDemo(db, root = process.cwd()) {
+  const real = await db.query("select count(*)::int as n from engines where not is_demo");
+  if (real.rows[0].n > 0) throw new Error(`Demo listings are not loaded into a database that holds ${real.rows[0].n} real listing(s).`);
+  const { engines } = JSON.parse(fs.readFileSync(path.join(root, "data", "demo.seed.json"), "utf8"));
+  let inserted = 0;
+  for (const e of engines) {
+    if (!/^em-9\d{3}$/.test(e.id)) throw new Error(`Demo listing ${e.id}: demo ids are em-9000 to em-9999.`);
+    const did = await db.transaction(async (tx) => {
+      const now = new Date().toISOString();
+      const res = await tx.query(
+        `insert into engines (id, sku, slug, manufacturer, engine_code, aliases, search_codes, family, listing_kind, fuel,
+           displacement_cc, power_kw, mileage_km, condition, test_status, stock_status, price_mode, price_eur, vat_included, vat_rate,
+           included, documents, field_status, review_flags, client_notes, publication, is_example, is_demo, featured, published_at)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,'[]',$22,'[]',$23,'published',true,true,$24,$25)
+         on conflict (id) do nothing returning id`,
+        [
+          e.id,
+          `DEMO-${e.id.slice(3)}`,
+          engineSlug(e),
+          e.manufacturer,
+          e.code,
+          [],
+          searchCodes(e),
+          e.family,
+          e.listingKind,
+          e.fuel,
+          e.displacementCc,
+          e.powerKw ?? null,
+          e.mileageKm ?? null,
+          e.condition ?? null,
+          e.testStatus ?? "unknown",
+          e.stockStatus,
+          e.price ? "fixed" : "on_request",
+          e.price?.amountEur ?? null,
+          e.price ? true : null,
+          e.price?.vatRate ?? null,
+          e.included ?? [],
+          JSON.stringify(e.fieldStatus ?? {}),
+          "Invented for the demonstration. Not a real unit.",
+          e.featured ?? null,
+          now,
+        ],
+      );
+      if (!res.rows.length) return false;
+      let pos = 0;
+      for (const p of e.photos ?? []) {
+        await tx.query(`insert into engine_photos (engine_id, url, alt, role, width, height, position) values ($1,$2,$3,'view',$4,$5,$6)`, [
+          e.id,
+          p.url,
+          p.alt,
+          p.width,
+          p.height,
+          pos++,
+        ]);
+      }
+      return true;
+    });
+    if (did) inserted++;
+  }
+  if (inserted > 0) {
+    await db.query("insert into settings (key, value, updated_by) values ('ordering', $1, 'demo') on conflict (key) do nothing", [
+      JSON.stringify({
+        enabled: true,
+        confirmBeforePayment: false,
+        holdHours: 72,
+        shippingVatRate: 0.23,
+        rates: { SK: 120, CZ: 140, AT: 160, DE: 190 },
+        homeCountry: "SK",
+        foreignConsumerVat: "origin",
+      }),
+    ]);
+  }
+  return inserted;
+}
+
 export async function seed(db, root = process.cwd()) {
   const seedFile = path.join(root, "data", "inventory.seed.json");
   const manifestFile = path.join(root, "data", "media-manifest.json");

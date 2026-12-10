@@ -24,7 +24,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "messages:check": "node scripts/messages-check.mjs",
-    "lighthouse": "node scripts/lighthouse.mjs"
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "demo": "node scripts/demo.mjs",
+    "demo:assets": "node scripts/demo-assets.mjs",
+    "local": "node scripts/local.mjs",
+    "test:report": "node scripts/test-report.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",

@@ -11,6 +11,7 @@ import { cardProvider, providerByName, type PaymentEvent } from "@/lib/payments"
 import { log } from "@/lib/log";
 import { seal, unseal } from "@/lib/seal";
 import { deliverOutbox, enqueueMail } from "@/lib/outbox";
+import { demoMode } from "@/lib/demo";
 import { issueInvoiceAfterPayment } from "@/lib/documents/service";
 import { orderableRecord, paymentMethods, type PaymentMethod } from "./eligibility";
 import { centsToDecimal, priceItem, priceShipping, remainingCents, shippingFromCents, totals, type PricedItem } from "./pricing";
@@ -335,12 +336,13 @@ async function reacquire(tx: Queryable, orderId: string): Promise<boolean> {
   const ids = (await tx.query<{ engine_id: string }>("select engine_id from order_items where order_id = $1 order by engine_id", [orderId])).rows.map((r) => r.engine_id);
   if (!ids.length) return false;
   const engines = (
-    await tx.query<{ id: string; publication: string; stock_status: string; is_example: boolean }>(
-      "select id, publication, stock_status, is_example from engines where id = any($1::text[]) order by id for update",
+    await tx.query<{ id: string; publication: string; stock_status: string; is_example: boolean; is_demo: boolean }>(
+      "select id, publication, stock_status, is_example, is_demo from engines where id = any($1::text[]) order by id for update",
       [ids],
     )
   ).rows;
-  if (engines.length !== ids.length || engines.some((e) => e.publication !== "published" || e.is_example || e.stock_status !== "available")) return false;
+  if (engines.length !== ids.length || engines.some((e) => e.publication !== "published" || (demoMode() ? !e.is_demo : e.is_example) || e.stock_status !== "available"))
+    return false;
   await dropStaleHolds(tx, ids);
   const taken = await tx.query("select engine_id from allocations where engine_id = any($1::text[])", [ids]);
   if (taken.rows.length) return false;

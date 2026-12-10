@@ -1086,5 +1086,9 @@
     },
     "englishOnlyLegal": "This document is available in English only. It has not been translated, because a legal text should be translated by a person qualified to do it.",
     "englishOnlyReference": "The reference information below is in English only."
+  },
+  "demo": {
+    "tag": "Demo",
+    "banner": "Every listing, price and order on this site is invented. Nothing here can be bought."
   }
 }

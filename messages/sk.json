@@ -1086,5 +1086,9 @@
     },
     "englishOnlyLegal": "Tento dokument je k dispozícii len v angličtine. Nebol preložený, pretože právny text má prekladať osoba, ktorá je na to kvalifikovaná.",
     "englishOnlyReference": "Referenčné informácie nižšie sú len v angličtine."
+  },
+  "demo": {
+    "tag": "Ukážka",
+    "banner": "Všetky ponuky, ceny a objednávky na tejto stránke sú vymyslené. Nič sa tu nedá kúpiť."
   }
 }

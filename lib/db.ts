@@ -1,5 +1,6 @@
 import "server-only";
-import { createDb, migrate, seed } from "@/db/runtime.mjs";
+import { createDb, migrate, seed, seedDemo } from "@/db/runtime.mjs";
+import { assertDemoSafe, DemoError, demoMode } from "@/lib/demo";
 import { log } from "@/lib/log";
 
 export type Row = Record<string, unknown>;
@@ -23,13 +24,22 @@ const counted =
   };
 
 async function open(): Promise<Db> {
+  // Demo mode is checked here as well as at start-up: nothing reads or writes data before this.
+  assertDemoSafe();
   const raw = (await createDb()) as Db;
   const db: Db = { ...raw, query: counted(raw.query), transaction: (fn) => raw.transaction((tx) => fn({ query: counted(tx.query) })) };
   const auto = process.env.DB_AUTO_MIGRATE ?? (process.env.DATABASE_URL ? "false" : "true");
   if (auto === "true") {
     await migrate(db);
     const { rows } = await db.query<{ n: number }>("select count(*)::int as n from engines");
-    if (rows[0].n === 0 && process.env.SEED_ON_EMPTY !== "false") await seed(db);
+    if (demoMode()) {
+      // The demo has its own database, filled with invented listings and nothing else.
+      const real = await db.query<{ n: number }>("select count(*)::int as n from engines where not is_demo");
+      if (real.rows[0].n > 0) throw new DemoError(`Refusing to run the demo on a database that holds ${real.rows[0].n} real listing(s). The demo uses its own (npm run demo).`);
+      if (rows[0].n === 0) await seedDemo(db);
+    } else if (rows[0].n === 0 && process.env.SEED_ON_EMPTY !== "false") await seed(db);
+  } else if (demoMode()) {
+    throw new DemoError("Refusing to run the demo on a database it does not manage itself (DB_AUTO_MIGRATE is off).");
   }
   return db;
 }

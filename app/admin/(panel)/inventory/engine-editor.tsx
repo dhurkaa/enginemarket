@@ -107,6 +107,14 @@ export function EngineEditor({ e, nextId, notice }: { e: Engine | null; nextId?:
           {notice.error}
         </p>
       )}
+      {e?.isDemo && (
+        <div className="notice notice--warn" role="note" data-testid="demo-listing">
+          <span style={{ gridColumn: "1 / -1" }}>
+            <b>Demo listing.</b> This is a demo listing, invented for showing the shop. It can never be published as stock, and it stays marked as an example record whatever is
+            saved here.
+          </span>
+        </div>
+      )}
       {e && problems.length > 0 && e.publication !== "published" && (
         <div className="notice notice--warn">
           <span style={{ gridColumn: "1 / -1" }}>

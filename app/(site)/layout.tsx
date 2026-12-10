@@ -3,6 +3,7 @@ import { site } from "@/config/site";
 import { analyticsConfig } from "@/lib/analytics/core";
 import { Analytics } from "@/components/analytics";
 import { SiteHeader } from "@/components/site-header";
+import { DemoBanner } from "@/components/demo-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { JsonLd } from "@/components/json-ld";
 import { CompareTray } from "@/components/shortlist";
@@ -28,6 +29,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           ...(site.contact.email.published ? { email: site.contact.email.value } : {}),
         }}
       />
+      <DemoBanner />
       <SiteHeader />
       <div id="main" tabIndex={-1} style={{ outline: "none" }}>
         {children}

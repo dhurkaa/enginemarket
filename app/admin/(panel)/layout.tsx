@@ -1,3 +1,4 @@
+import { demoMode } from "@/lib/demo";
 import { requireAdmin } from "@/lib/auth";
 import { Mark, Wordmark } from "@/components/brand";
 import { can, ROLE_LABEL, type Permission } from "@/lib/permissions";
@@ -79,6 +80,14 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         </div>
       </aside>
       <main id="main" className="admin-main">
+        {demoMode() && (
+          <p className="notice notice--warn" role="note" data-testid="demo-banner" style={{ marginBottom: 20 }}>
+            <span style={{ gridColumn: "1 / -1" }}>
+              <strong>Demo.</strong> This server runs on invented listings in a database of its own that is thrown away when it stops. Nothing here is real stock, and no mail or
+              payment leaves this machine.
+            </span>
+          </p>
+        )}
         {children}
       </main>
     </div>

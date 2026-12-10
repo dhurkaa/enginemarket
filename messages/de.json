@@ -1086,5 +1086,9 @@
     },
     "englishOnlyLegal": "Dieses Dokument ist nur auf Englisch verfügbar. Es wurde nicht übersetzt, weil ein Rechtstext von einer dafür qualifizierten Person übersetzt werden sollte.",
     "englishOnlyReference": "Die folgenden Referenzinformationen sind nur auf Englisch verfügbar."
+  },
+  "demo": {
+    "tag": "Vorführung",
+    "banner": "Alle Angebote, Preise und Bestellungen auf dieser Seite sind erfunden. Hier kann nichts gekauft werden."
   }
 }

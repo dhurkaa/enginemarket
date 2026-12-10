@@ -15,3 +15,4 @@ export function databaseTls(url: string, env?: Env, readFile?: (path: string) =>
 export function migrate(db: unknown, root?: string): Promise<string[]>;
 export function seed(db: unknown, root?: string): Promise<number>;
 export { normaliseCode, slugify, engineSlug, searchCodes } from "./codes.mjs";
+export function seedDemo(db: unknown, root?: string): Promise<number>;
