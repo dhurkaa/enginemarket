@@ -753,3 +753,35 @@ describe("races, many rounds (done-when)", () => {
     }
   }, 120_000);
 });
+
+describe("after the session secret is changed", () => {
+  it("an existing order can still be moved on; its mails carry the order page without the key", async () => {
+    await sellable("em-0003");
+    const o = await place("em-0003", { paymentMethod: "bank_transfer", email: "rotated@example.test" });
+    const before = svc.customerLink(await order(o.id));
+    expect(before).toMatch(/\/orders\/EM-[0-9A-F]{8}\?t=.+/);
+
+    const old = process.env.SESSION_SECRET;
+    process.env.SESSION_SECRET = "a-different-secret-after-rotation-0123456789";
+    try {
+      // The key was sealed with the old secret: it cannot be read any more, and nothing throws.
+      const after = svc.customerLink(await order(o.id));
+      expect(after).toBe(before.split("?")[0]);
+      // The order still moves: paid, with its mails queued.
+      await svc.markPaidByTransfer(o.id, "finance@example.test", `rotated-${Date.now()}`);
+      expect((await order(o.id)).status).toBe("paid");
+      const mail = (await db.query<{ body: string }>("select body from mail_outbox where entity = 'order' and entity_id = $1 and kind = 'paid' and audience = 'customer'", [o.id]))
+        .rows[0];
+      expect(mail.body).toContain(after);
+      expect(mail.body).not.toContain("?t=");
+      // An order placed after the change gets a working link again.
+      await sellable("em-0004");
+      const fresh = await place("em-0004", { paymentMethod: "bank_transfer", email: "fresh@example.test" });
+      expect(svc.customerLink(await order(fresh.id))).toMatch(/\?t=.+/);
+      await svc.cancelOrder(fresh.id, "customer", "");
+    } finally {
+      process.env.SESSION_SECRET = old;
+    }
+    await svc.refundOrder(o.id, "finance@example.test", { amountCents: null, restock: true, note: "" });
+  });
+});

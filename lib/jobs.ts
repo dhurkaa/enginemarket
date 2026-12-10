@@ -5,7 +5,7 @@ import { providerByName } from "@/lib/payments";
 import { applyPaymentEvent, expireStale, flagRefundUnknown, settleRefund } from "@/lib/orders/service";
 import { deliverOutbox } from "@/lib/outbox";
 
-// Scheduled work. Run by a cron calling POST /api/jobs/<name> with the JOBS_SECRET (see docs/OPERATIONS.md).
+// Scheduled work. Run by a cron calling POST /api/jobs/<name> with the JOBS_SECRET (see docs/RUNBOOK.md).
 // Each job is safe to run twice at once and safe to re-run after a crash: every effect goes through the same
 // idempotent paths as live traffic.
 

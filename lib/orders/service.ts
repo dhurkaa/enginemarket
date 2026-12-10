@@ -227,7 +227,21 @@ export async function getOrderForCustomer(ref: string, token: string): Promise<F
   return load(await getDb(), "ref = $1 and token_hash = $2", [ref, sha(token)]);
 }
 
-export const customerLink = (o: Pick<OrderRow, "ref" | "token_enc" | "locale">) => orderUrl(o.ref, unseal(o.token_enc), o.locale);
+/**
+ * The private link to an order's page, as mailed to the buyer. The key in it is kept encrypted with the
+ * session secret. If the secret has been changed since the order was placed, the key can no longer be read:
+ * the link then leads to the order page without it, which a browser that already holds the order's cookie
+ * opens and any other browser is told is private. An order must stay workable after a secret is rotated,
+ * so this never throws.
+ */
+export function customerLink(o: Pick<OrderRow, "ref" | "token_enc" | "locale">): string {
+  try {
+    return orderUrl(o.ref, unseal(o.token_enc), o.locale);
+  } catch {
+    log.warn("order link key could not be read (was SESSION_SECRET changed?): mailing the order page without it", { ref: o.ref });
+    return `${site.url}${localePath(toLocale(o.locale), orderPagePath(o.ref))}`;
+  }
+}
 
 const bankOf = (o: Pick<OrderRow, "bank_snapshot">, s: Settings): BankSnapshot | null => (o.bank_snapshot?.iban ? o.bank_snapshot : s.bank.iban ? s.bank : null);
 
