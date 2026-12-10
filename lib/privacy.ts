@@ -246,7 +246,7 @@ export async function eraseCustomer(emailRaw: string, actor: string): Promise<Er
       }
     }
     // Free text people typed into the order's history (a cancellation reason, a note to the customer).
-    await tx.query("update order_events set data = data - 'note' - 'reason' where order_id::text = any($1::text[])", [orderIds]);
+    await tx.query("update order_events set data = data - 'note' - 'reason' - 'subject' - 'body' where order_id::text = any($1::text[])", [orderIds]);
 
     // Stored mails about these records, pending ones included: an erased record is never mailed again.
     const mails = await count(`delete from mail_outbox where ${MAILS_WHERE}`, [orderIds, leadIds, email]);

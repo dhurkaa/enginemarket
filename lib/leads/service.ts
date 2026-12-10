@@ -219,6 +219,8 @@ export interface LeadRow {
   message: string | null;
   details: Record<string, unknown>;
   notify: Record<string, MailOutcome>;
+  /** The member of staff this enquiry belongs to, or null. */
+  assignedTo: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -243,11 +245,13 @@ const toLead = (r: Record<string, unknown>): LeadRow => ({
   message: (r.message as string) ?? null,
   details: (typeof r.details === "string" ? JSON.parse(r.details) : r.details) as Record<string, unknown>,
   notify: (typeof r.notify === "string" ? JSON.parse(r.notify) : r.notify) as Record<string, MailOutcome>,
+  assignedTo: r.assigned_to ? String(r.assigned_to) : null,
   createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
   updatedAt: r.updated_at instanceof Date ? r.updated_at.toISOString() : String(r.updated_at),
 });
 
-export async function listLeads(f: { status?: string; kind?: string; q?: string; page?: number } = {}) {
+/** `assigned`: a member of staff's id, or "none" for enquiries that belong to nobody. */
+export async function listLeads(f: { status?: string; kind?: string; q?: string; page?: number; assigned?: string } = {}) {
   const db = await getDb();
   const params: unknown[] = [];
   const where = ["true"];
@@ -258,6 +262,11 @@ export async function listLeads(f: { status?: string; kind?: string; q?: string;
   if (f.kind) {
     params.push(f.kind);
     where.push(`kind = $${params.length}`);
+  }
+  if (f.assigned === "none") where.push("assigned_to is null");
+  else if (f.assigned && /^[0-9a-f-]{36}$/.test(f.assigned)) {
+    params.push(f.assigned);
+    where.push(`assigned_to = $${params.length}`);
   }
   if (f.q) {
     params.push(`%${f.q.toLowerCase()}%`);
@@ -285,19 +294,32 @@ export async function getLead(id: string) {
   const { rows } = await db.query("select * from leads where id = $1", [id]);
   if (!rows.length) return null;
   const [notes, events, holds] = await Promise.all([
-    db.query<{ id: number; author: string; body: string; created_at: Date | string }>("select * from lead_notes where lead_id = $1 order by created_at desc", [id]),
+    db.query<{ id: number; author: string; body: string; kind: string; subject: string | null; delivery: unknown; created_at: Date | string }>(
+      "select * from lead_notes where lead_id = $1 order by created_at desc",
+      [id],
+    ),
     db.query<{ id: number; actor: string; from_status: string | null; to_status: string; created_at: Date | string }>(
       "select * from lead_events where lead_id = $1 order by created_at desc",
       [id],
     ),
-    db.query<{ ref: string; ends_at: Date | string; status: string }>("select ref, ends_at, status from reservations where lead_id = $1", [id]),
+    db.query<{ ref: string; ends_at: Date | string; status: string; created_at: Date | string }>("select ref, ends_at, status, created_at from reservations where lead_id = $1", [
+      id,
+    ]),
   ]);
   const t = (v: Date | string) => (v instanceof Date ? v.toISOString() : String(v));
   return {
     lead: toLead(rows[0]),
-    notes: notes.rows.map((n) => ({ id: n.id, author: n.author, body: n.body, createdAt: t(n.created_at) })),
+    notes: notes.rows.map((n) => ({
+      id: n.id,
+      author: n.author,
+      body: n.body,
+      kind: n.kind ?? "note",
+      subject: n.subject ?? null,
+      delivery: (typeof n.delivery === "string" ? JSON.parse(n.delivery) : (n.delivery ?? null)) as MailOutcome | null,
+      createdAt: t(n.created_at),
+    })),
     events: events.rows.map((e) => ({ id: e.id, actor: e.actor, from: e.from_status, to: e.to_status, createdAt: t(e.created_at) })),
-    holds: holds.rows.map((h) => ({ ref: h.ref, until: t(h.ends_at), status: h.status })),
+    holds: holds.rows.map((h) => ({ ref: h.ref, until: t(h.ends_at), status: h.status, createdAt: t(h.created_at) })),
   };
 }
 

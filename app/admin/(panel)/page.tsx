@@ -5,6 +5,8 @@ import { mailerMode, salesInbox } from "@/lib/mailer";
 import { cardProvider } from "@/lib/payments";
 import { listLeads } from "@/lib/leads/service";
 import { getOverview, getQueue, PERIODS, type Period } from "@/lib/admin/overview";
+import { durationWords, getFigures, WEEKS, WINDOW_DAYS } from "@/lib/admin/figures";
+import { Columns, GroupBars } from "./charts";
 import { outboxCounts } from "@/lib/outbox";
 import { site } from "@/config/site";
 import { formatDateTime, formatEur } from "@/lib/format";
@@ -30,6 +32,11 @@ export default async function AdminHome({ searchParams }: Props) {
     db.query<{ publication: string; n: number }>("select publication, count(*)::int as n from engines group by publication"),
   ]);
   const byPub = Object.fromEntries(inv.rows.map((r) => [r.publication, r.n]));
+  const figures = may("reports.read") ? await getFigures() : null;
+  const weekName = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const weekShort = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const euros = (cents: number) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100);
+  const eurosShort = (cents: number) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", notation: "compact", maximumFractionDigits: 1 }).format(cents / 100);
   const mail = await outboxCounts();
   const mode = mailerMode();
   const card = cardProvider();
@@ -222,6 +229,77 @@ export default async function AdminHome({ searchParams }: Props) {
               </table>
             </div>
           )}
+        </section>
+      )}
+
+      {figures && (
+        <section aria-labelledby="figures-h" className="grid gap-3" data-testid="figures">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="figures-h" className="label">
+              Over time
+            </h2>
+            <p className="muted prose-sm">
+              Weeks start on Monday (UTC). The last {WEEKS} weeks, this week included; rates and medians over the last {WINDOW_DAYS} days.
+            </p>
+          </div>
+          <div className="figures">
+            <div className="admin-card figure" data-figure="enquiries">
+              <h3 className="h4">Enquiries per week</h3>
+              <p className="figure__note">Every enquiry received, spam left out.</p>
+              <Columns
+                id="enquiries"
+                whole
+                unit="Enquiries"
+                points={figures.weeks.map((w) => ({ label: weekShort(w.start), name: `Week of ${weekName(w.start)}`, value: w.enquiries }))}
+                format={(v) => String(Math.round(v))}
+              />
+            </div>
+            <div className="admin-card figure" data-figure="revenue">
+              <h3 className="h4">Money received per week</h3>
+              <p className="figure__note">Payments received minus refunds made in the week, incl. VAT.</p>
+              <Columns
+                id="revenue"
+                unit="Received, net of refunds"
+                points={figures.weeks.map((w) => ({ label: weekShort(w.start), name: `Week of ${weekName(w.start)}`, value: w.netCents }))}
+                format={euros}
+                tick={eurosShort}
+              />
+            </div>
+            <div className="admin-card figure" data-figure="conversion">
+              <h3 className="h4">Enquiries that led to an order</h3>
+              <p className="figure__value">{figures.conversion.rate == null ? "—" : `${Math.round(figures.conversion.rate * 100)} %`}</p>
+              <p className="figure__note">
+                {figures.conversion.enquiries === 0
+                  ? `No enquiries in the last ${WINDOW_DAYS} days, so there is no rate to show.`
+                  : `${figures.conversion.converted} of ${figures.conversion.enquiries} enquiries in the last ${WINDOW_DAYS} days. Counted as leading to an order: marked “won”, or the same e-mail address placed an order afterwards.`}
+              </p>
+            </div>
+            <div className="admin-card figure" data-figure="first-reply">
+              <h3 className="h4">Time to first response</h3>
+              <p className="figure__value">{figures.firstReply.medianHours == null ? "—" : durationWords(figures.firstReply.medianHours)}</p>
+              <p className="figure__note">
+                {figures.firstReply.answered === 0
+                  ? `No enquiry of the last ${WINDOW_DAYS} days has been responded to yet.`
+                  : `Median over ${figures.firstReply.answered} enquir${figures.firstReply.answered === 1 ? "y" : "ies"} of the last ${WINDOW_DAYS} days: from arrival until someone first moved it on from “new” (a reply sent from the enquiry does that).`}{" "}
+                {figures.firstReply.waiting > 0 && (
+                  <a className="link" href="/admin/leads?status=new">
+                    {figures.firstReply.waiting} still waiting
+                  </a>
+                )}
+              </p>
+              {figures.firstReply.answered > 0 && <GroupBars rows={figures.firstReply.buckets} caption="Enquiries by time to first response" unit="enquiries" />}
+            </div>
+            <div className="admin-card figure" data-figure="stock-age">
+              <h3 className="h4">Age of the stock on sale</h3>
+              <p className="figure__value">{figures.stockAge.medianDays == null ? "—" : `${Math.round(figures.stockAge.medianDays)} days`}</p>
+              <p className="figure__note">
+                {figures.stockAge.listings === 0
+                  ? "No listing is published and on sale."
+                  : `Median time since publication of the ${figures.stockAge.listings} listing${figures.stockAge.listings === 1 ? "" : "s"} now on sale (published, not sold or reserved).`}
+              </p>
+              {figures.stockAge.listings > 0 && <GroupBars rows={figures.stockAge.buckets} caption="Listings on sale by time since publication" unit="listings" />}
+            </div>
+          </div>
         </section>
       )}
 

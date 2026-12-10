@@ -378,8 +378,11 @@ test.describe.serial("Direct ordering", () => {
     await admin.getByRole("button", { name: "Mark as shipped and notify" }).click();
     await expect(admin.getByText("Marked as shipped.")).toBeVisible();
     await expect(admin.getByRole("heading", { level: 1 })).toContainText("shipped");
-    await expect(admin.locator("li").filter({ hasText: "placed" }).first()).toBeVisible();
-    await expect(admin.getByText("not sent, mail not configured").first()).toBeVisible();
+    // The timeline: the order from the start, the hand-over to the carrier, and what became of each mail.
+    const story = admin.locator("#timeline .timeline__item");
+    await expect(story.first()).toContainText("Order placed");
+    await expect(story.filter({ hasText: "Handed to the carrier" })).toContainText("DPD");
+    await expect(story.filter({ hasText: "Mail to the customer: on its way" })).toContainText("not sent: no mail provider is configured");
     expect(link).toMatch(/^\/admin\/orders\/[0-9a-f-]{36}$/);
   });
 
@@ -562,6 +565,26 @@ test.describe.serial("Direct ordering", () => {
     await expect(adminDocs).toContainText("by the system, on payment");
     const number = (await adminDocs.locator(".mono").innerText()).trim();
     expect(number).toMatch(/^\d{4}-\d{4}$/);
+
+    // The order's whole story is one list, oldest first: placed, confirmed with the note, paid, invoiced, each mail and what became of it.
+    const story = admin.locator("#timeline .timeline__item");
+    await expect(story.first()).toContainText("Order placed");
+    await expect(story.first()).toContainText("the customer");
+    await expect(story.filter({ hasText: "Confirmed: fit and delivery price set" }).locator(".timeline__body")).toHaveText("Fit confirmed for your VIN.");
+    await expect(story.filter({ hasText: "reference VS 2026-0001" })).toContainText("Paid");
+    await expect(story.filter({ hasText: "Invoice issued" })).toContainText(number);
+    await expect(story.filter({ hasText: "Mail to the customer: payment received" })).toHaveCount(1);
+    const titles = await story.locator(".timeline__what b").allTextContents();
+    expect(titles.indexOf("Order placed")).toBeLessThan(titles.indexOf("Confirmed: fit and delivery price set"));
+    expect(titles.indexOf("Confirmed: fit and delivery price set")).toBeLessThan(titles.indexOf("Paid"));
+    expect(titles.indexOf("Paid")).toBeLessThan(titles.indexOf("Invoice issued"));
+    // It can be taken by the person working on it, which joins the story.
+    const owner = admin.getByRole("region", { name: "Assigned to" });
+    await expect(owner).toContainText("Nobody yet");
+    await owner.getByRole("button", { name: "Take it" }).click();
+    await expect(admin.getByText("Assignment saved.")).toBeVisible();
+    await expect(owner).toContainText("(you)");
+    await expect(story.last()).toContainText("Assigned to");
     const adminInvoice = await admin.request.get(
       await adminDocs
         .getByRole("link", { name: /Invoice/ })

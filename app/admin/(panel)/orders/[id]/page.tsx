@@ -1,3 +1,9 @@
+import { auditFor } from "@/lib/admin/audit";
+import { fillTemplate, listStaff, listTemplates } from "@/lib/admin/team";
+import { orderTimeline } from "@/lib/admin/timeline";
+import { mailerMode } from "@/lib/mailer";
+import { MessageForm } from "../../message-form";
+import { AssignCard, Timeline } from "../../team-ui";
 import { documentsFor, documentsReady } from "@/lib/documents/service";
 import { notFound } from "next/navigation";
 import { getOrderById, type Attention } from "@/lib/orders/service";
@@ -28,25 +34,6 @@ const ATTENTION_TEXT: Record<Attention, string> = {
   refund_unknown: "A refund was started but its result is unknown and can no longer be retried safely. Check the provider dashboard, then resolve with a note.",
 };
 
-type Outcome = { mode?: string; delivered?: boolean; error?: string };
-/** What happened to a mail, in words: "to the customer: sent", "to the team: not sent, mail not configured". */
-function mailOutcome(data: Record<string, unknown>): string {
-  return (["customer", "business"] as const)
-    .filter((a) => data[a])
-    .map((a) => {
-      const o = data[a] as Outcome;
-      const what = o.delivered
-        ? "sent"
-        : o.mode === "console"
-          ? "not sent, mail not configured"
-          : o.error?.startsWith("no recipient")
-            ? "not sent, no inbox configured (MAIL_TO)"
-            : `failed${o.error ? `: ${o.error}` : ""}`;
-      return `${a === "customer" ? "to the customer" : "to the team"}: ${what}`;
-    })
-    .join("; ");
-}
-
 export default async function OrderAdminPage({ params, searchParams }: Props) {
   const { id } = await params;
   const sp = await searchParams;
@@ -58,6 +45,9 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
   const mails = await outboxFor("order", o.id);
   const waiting = mails.filter((m) => m.status === "pending");
   const s = await getSettings();
+  const [staff, templates, audits] = await Promise.all([listStaff(), may("orders.manage") && !o.erased_at ? listTemplates() : Promise.resolve([]), auditFor("order", o.id)]);
+  const timeline = orderTimeline(o.events, audits);
+  const values = { name: o.name, ref: o.ref, engine: o.items.map((i) => i.code).join(", ") };
   const docs = await documentsFor(o, s);
   const docsReady = documentsReady(s);
   const rate = s.ordering.rates[o.ship_country];
@@ -119,6 +109,16 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
       {sp.saved && (
         <p className="notice notice--ok" role="status">
           <span style={{ gridColumn: "1 / -1" }}>{sp.saved}</span>
+        </p>
+      )}
+      {sp.message && (
+        <p className="notice notice--ok" role="status">
+          <span style={{ gridColumn: "1 / -1" }}>Your message is on its way. What happened to it is shown in the timeline.</span>
+        </p>
+      )}
+      {sp.assigned && (
+        <p className="notice notice--ok" role="status">
+          <span style={{ gridColumn: "1 / -1" }}>Assignment saved.</span>
         </p>
       )}
       {sp.error && (
@@ -347,29 +347,32 @@ export default async function OrderAdminPage({ params, searchParams }: Props) {
             </section>
           )}
 
-          <section className="admin-card">
-            <h2 className="h4">History</h2>
-            <ol className="grid gap-2" style={{ fontSize: "0.875rem" }}>
-              {o.events.map((e, k) => (
-                <li key={k} className="grid gap-1 sm:grid-cols-[200px_1fr]">
-                  <span className="tnum muted">{formatDateTime(e.created_at)}</span>
-                  <span>
-                    <b>{e.type.replace(/_/g, " ")}</b>
-                    {e.to_status && e.from_status !== e.to_status ? ` → ${e.to_status}` : ""} · {e.actor}
-                    {e.type.startsWith("mail_") && <span className="muted"> ({mailOutcome(e.data)})</span>}
-                    {e.type === "paid_after_close" && <b style={{ color: "#b42318" }}> Money received after the order closed: refund it.</b>}
-                    {e.type === "duplicate_payment" && <b style={{ color: "#b42318" }}> A second payment for an order already paid: refund it.</b>}
-                    {e.type === "refund_failed" && <b style={{ color: "#b42318" }}> {String(e.data.error ?? "")}</b>}
-                    {e.type === "paid_after_expiry" && <span className="muted"> Paid after the hold ran out; the engine was still free and has been taken again.</span>}
-                    {e.type === "payment_mismatch" && <b style={{ color: "#b42318" }}> The provider reported a different amount: not treated as paid.</b>}
-                  </span>
-                </li>
-              ))}
-            </ol>
+          <section className="admin-card grid gap-4" id="timeline" aria-labelledby="timeline-h">
+            <h2 className="h4" id="timeline-h">
+              Timeline
+            </h2>
+            <Timeline items={timeline} empty="Nothing has happened yet." />
           </section>
+
+          {may("orders.manage") && !o.erased_at && (
+            <section className="admin-card grid gap-4" aria-labelledby="message-h">
+              <h2 className="h4" id="message-h">
+                Write to the customer
+              </h2>
+              <MessageForm
+                entity="order"
+                id={o.id}
+                to={o.email}
+                defaultSubject={`Your order ${o.ref}`}
+                templates={templates.map((t) => ({ id: t.id, name: t.name, subject: fillTemplate(t.subject, values), body: fillTemplate(t.body, values) }))}
+                warning={mailerMode() === "console" ? "No mail provider is configured, so a message written here is recorded but not delivered." : undefined}
+              />
+            </section>
+          )}
         </div>
 
         <div className="grid content-start gap-4">
+          <AssignCard entity="order" id={o.id} assignedTo={o.assigned_to} staff={staff} me={user.id} canWrite={may("orders.manage") && !o.erased_at} />
           {can("pending_confirmation") && may("orders.manage") && (
             <form action={orderAction} className="admin-card grid gap-3">
               <input type="hidden" name="id" value={o.id} />

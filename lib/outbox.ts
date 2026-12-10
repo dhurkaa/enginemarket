@@ -32,18 +32,13 @@ export interface QueuedMail {
   text: string;
 }
 
-/** Queue a mail. Pass the transaction the reported change is made in. */
-export async function enqueueMail(q: Queryable, m: QueuedMail): Promise<void> {
-  await q.query("insert into mail_outbox (entity, entity_id, kind, audience, to_addr, reply_to, subject, body) values ($1,$2,$3,$4,$5,$6,$7,$8)", [
-    m.entity,
-    m.entityId,
-    m.kind,
-    m.audience,
-    m.to ?? "",
-    m.replyTo ?? null,
-    m.subject,
-    m.text,
-  ]);
+/** Queue a mail. Pass the transaction the reported change is made in. Returns the id of the queued mail. */
+export async function enqueueMail(q: Queryable, m: QueuedMail): Promise<string> {
+  const { rows } = await q.query<{ id: string }>(
+    "insert into mail_outbox (entity, entity_id, kind, audience, to_addr, reply_to, subject, body) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id",
+    [m.entity, m.entityId, m.kind, m.audience, m.to ?? "", m.replyTo ?? null, m.subject, m.text],
+  );
+  return String(rows[0].id);
 }
 
 export const MAX_ATTEMPTS = 6;
@@ -116,6 +111,9 @@ async function record(tx: Queryable, m: Claimed, outcome: MailOutcome) {
       `mail_${m.kind}`,
       JSON.stringify({ [m.audience]: outcome }),
     ]);
+  } else if (m.entity === "lead" && m.kind === "reply") {
+    // A reply a member of staff wrote: its outcome belongs to that reply, not to the enquiry’s own notices.
+    await tx.query("update lead_notes set delivery = $2::jsonb where outbox_id = $1", [m.id, JSON.stringify(outcome)]);
   } else if (m.entity === "lead") {
     await tx.query("update leads set notify = notify || $2::jsonb where id::text = $1", [m.entity_id, JSON.stringify({ [m.audience]: outcome })]);
   }

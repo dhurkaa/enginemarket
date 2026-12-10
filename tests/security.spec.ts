@@ -241,7 +241,10 @@ test.describe.serial("Admin security", () => {
     await expect(admin.getByRole("heading", { level: 1 })).toHaveText("[removed]");
     await expect(admin.getByRole("note")).toContainText("The personal data of this enquiry has been removed.");
     await expect(admin.getByRole("main")).not.toContainText("at home after six");
-    await expect(admin.getByRole("link", { name: "Reply by email" })).toHaveCount(0);
+    // Nobody can be written to any more: no reply form, no mail link, no way to give it to someone.
+    await expect(admin.getByTestId("message-form")).toHaveCount(0);
+    await expect(admin.getByRole("link", { name: "Open in my mail program" })).toHaveCount(0);
+    await expect(admin.getByRole("button", { name: "Take it" })).toHaveCount(0);
     await admin.context().close();
   });
 });

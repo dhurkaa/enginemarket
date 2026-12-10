@@ -22,6 +22,7 @@ export const PERMISSIONS = [
   "users.manage", // team accounts, roles, two-factor resets
   "customers.privacy", // export or erase one customer's personal data
   "reports.read",
+  "audit.read", // the log of who changed what
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -34,7 +35,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   admin: ALL.filter((p) => p !== "settings.bank" && p !== "users.manage"),
   sales: ["inventory.read", "orders.read", "orders.manage", "leads.read", "leads.write", "reviews.moderate", "reports.read"],
   warehouse: ["inventory.read", "inventory.write", "orders.read", "orders.fulfil"],
-  finance: ["orders.read", "payments.record", "payments.refund", "settings.read", "reports.read"],
+  finance: ["orders.read", "payments.record", "payments.refund", "settings.read", "reports.read", "audit.read"],
   staff: ["inventory.read", "orders.read", "leads.read", "leads.write"],
 };
 

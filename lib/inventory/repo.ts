@@ -304,15 +304,29 @@ export async function countPublic(): Promise<{ listings: number; makes: number; 
   return { listings: rows[0].listings, makes: rows[0].makes, withPhotos: rows[0].with_photos };
 }
 
+/** What the admin's list can be ordered by, and the column behind each. Listed here so that nothing typed into an address reaches SQL. */
+export const ADMIN_SORTS = {
+  id: "id",
+  code: "engine_code",
+  maker: "manufacturer",
+  publication: "publication",
+  stock: "stock_status",
+  price: "price_eur",
+  updated: "updated_at",
+} as const;
+export type AdminSort = keyof typeof ADMIN_SORTS;
+export const ADMIN_PAGE_SIZE = 50;
+
 export interface AdminListFilter {
   q?: string;
   publication?: string;
+  stock?: string;
   flagged?: boolean;
+  sort?: AdminSort;
+  dir?: "asc" | "desc";
 }
 
-export async function listEnginesForAdmin(f: AdminListFilter = {}): Promise<Engine[]> {
-  const db = await getDb();
-  const params: unknown[] = [];
+function adminWhere(f: AdminListFilter, params: unknown[]): string {
   const where: string[] = ["true"];
   if (f.q) {
     params.push(`%${normaliseCode(f.q)}%`, `%${f.q.toLowerCase()}%`);
@@ -322,9 +336,77 @@ export async function listEnginesForAdmin(f: AdminListFilter = {}): Promise<Engi
     params.push(f.publication);
     where.push(`publication = $${params.length}`);
   }
+  if (f.stock) {
+    params.push(f.stock);
+    where.push(`stock_status = $${params.length}`);
+  }
   if (f.flagged) where.push("jsonb_array_length(review_flags) > 0");
-  const { rows } = await db.query<EngineRow>(`select * from engines where ${where.join(" and ")} order by id`, params);
+  return where.join(" and ");
+}
+
+function adminOrder(f: AdminListFilter): string {
+  const col = ADMIN_SORTS[f.sort ?? "id"] ?? "id";
+  const dir = f.dir === "desc" ? "desc" : "asc";
+  // Listings without a price come last whichever way prices are ordered; the id settles ties, so pages never overlap.
+  return `${col} ${dir}${col === "price_eur" ? " nulls last" : ""}, id asc`;
+}
+
+/** Every listing that matches, in order. For exports and for small lists; the admin's own list is paged. */
+export async function listEnginesForAdmin(f: AdminListFilter = {}): Promise<Engine[]> {
+  const db = await getDb();
+  const params: unknown[] = [];
+  const where = adminWhere(f, params);
+  const { rows } = await db.query<EngineRow>(`select * from engines where ${where} order by ${adminOrder(f)}`, params);
   return hydrate(db, rows);
+}
+
+export interface AdminPage {
+  items: Engine[];
+  total: number;
+  page: number;
+  pages: number;
+  pageSize: number;
+}
+
+/** One page of the admin's list. A page number past the end gives the last page. */
+export async function pageEnginesForAdmin(f: AdminListFilter = {}, pageWanted = 1, pageSize = ADMIN_PAGE_SIZE): Promise<AdminPage> {
+  const db = await getDb();
+  const params: unknown[] = [];
+  const where = adminWhere(f, params);
+  const total = (await db.query<{ n: number }>(`select count(*)::int as n from engines where ${where}`, [...params])).rows[0].n;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(Math.max(1, Math.floor(pageWanted) || 1), pages);
+  params.push(pageSize, (page - 1) * pageSize);
+  const { rows } = await db.query<EngineRow>(`select * from engines where ${where} order by ${adminOrder(f)} limit $${params.length - 1} offset $${params.length}`, params);
+  return { items: await hydrate(db, rows), total, page, pages, pageSize };
+}
+
+/** The listings of a filter as rows of the price sheet (lib/inventory/price-sheet.mjs), for the export. */
+export async function sheetRowsForAdmin(f: AdminListFilter = {}) {
+  const db = await getDb();
+  const params: unknown[] = [];
+  const where = adminWhere(f, params);
+  const { rows } = await db.query<{
+    id: string;
+    slug: string;
+    manufacturer: string;
+    engine_code: string;
+    listing_kind: string;
+    stock_status: string;
+    price_mode: string;
+    price_eur: number | null;
+    vat_included: boolean | null;
+    vat_rate: number | null;
+    publication: string;
+    is_example: boolean;
+    photos: number;
+  }>(
+    `select id, slug, manufacturer, engine_code, listing_kind, stock_status, price_mode, price_eur, vat_included, vat_rate, publication, is_example,
+            (select count(*)::int from engine_photos p where p.engine_id = engines.id) as photos
+       from engines where ${where} order by ${adminOrder(f)}`,
+    params,
+  );
+  return rows;
 }
 
 export async function getEngineForAdmin(id: string): Promise<Engine | null> {

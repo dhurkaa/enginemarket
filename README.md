@@ -184,6 +184,36 @@ are stored in the database, so no shared disk is needed. Schedule `npm run db:ba
 `ERROR_WEBHOOK_URL` or the host's log drain at alerting. The full list is in
 [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
 
+## The admin as a team tool
+
+- **Overview.** Besides what is waiting and the period's totals: figures over time, each with its definition
+  on the page (`lib/admin/figures.ts`). Enquiries and money received per week for the last twelve weeks; the
+  share of enquiries that led to an order (marked "won", or the same address ordered afterwards); the median
+  time to first response (from arrival until an enquiry is first moved on from "new"); the age of the stock
+  on sale. Everything is counted from the database when the page is asked for. Charts are plain SVG
+  (`app/admin/(panel)/charts.tsx`), each with its numbers as a table.
+- **Inventory.** The list sorts by its columns, pages at 50, filters by publication and stock, and exports
+  what is on screen as a CSV price sheet. Ticked listings are published, unpublished or archived together; a
+  listing that may not be published is left alone and named. **Import prices** reads the same sheet back in
+  two steps: first every row's effect is shown, then it is applied, all good rows or none. The command line
+  still works (`npm run inventory:prices`); both use the rules in `lib/inventory/price-sheet.mjs`.
+- **Saved views.** On the inventory, orders and enquiries lists a member of staff can save the filters on
+  screen under a name (their own, up to twenty per list).
+- **Records.** An order and an enquiry each have one timeline (`lib/admin/timeline.ts`): status changes,
+  payments, every mail and what became of it, notes, replies, who it was given to. Either can be assigned to
+  a member of staff, and the lists filter by "assigned to me / nobody / a person".
+- **Writing to customers.** A reply is written on the record, optionally from a **reply template**
+  (Sales → Reply templates; the team writes them, none ship with the shop; `{name}`, `{ref}` and `{engine}`
+  are filled in). It goes through the mail outbox, stays in the timeline with its delivery outcome, and a
+  first reply marks a new enquiry as contacted. A text that still holds a placeholder cannot be sent.
+- **Audit log** (Business → Audit log; owner, administrator and finance): who changed what and when, with
+  filters. Read only.
+- **Money that needs a person** (paid after an order closed, paid twice, a refund that failed): the first
+  row of "Waiting for you" on the overview and the notice on the orders list, both leading to
+  `/admin/orders?attention=1`; each such order explains what to do on its own page.
+- **Phone.** Below 720 px the lists become records (each cell with its column's name), nothing scrolls
+  sideways, and the controls are finger-sized.
+
 ## Mails
 
 Every mail is written once, as plain text (`lib/orders/mails.ts`, `lib/leads/service.ts`, texts per language in

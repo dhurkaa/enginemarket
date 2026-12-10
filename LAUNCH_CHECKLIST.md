@@ -35,7 +35,8 @@ PGlite and on PostgreSQL 18), but the business facts, legal texts and external a
       or not and the rate, also marked *verified*. Until then listings are quoted by hand (correct behaviour).
       Fastest way: fill `stock-prices.csv` (one row per published listing; regenerate with
       `npm run inventory:prices -- --template stock-prices.csv`), then `npm run inventory:prices -- stock-prices.csv`
-      to check and `--apply` to write. Four listings are lots of several parts (B58B30A, N55B30A, N54B30A, N52B30A
+      to check and `--apply` to write. The same sheet can be exported and imported in the admin (Inventory →
+      Export CSV / Import prices), where every row's effect is shown before anything is written. Four listings are lots of several parts (B58B30A, N55B30A, N54B30A, N52B30A
       crankshafts): one order buys the whole lot, so price them as a lot or leave them on quote.
 - [ ] **VAT handling**: Slovak standard rate (23 %) is used for delivery; confirm. Cross-border B2B orders with
       an EU VAT ID are held for manual confirmation (reverse charge is **not** applied automatically) — confirm the

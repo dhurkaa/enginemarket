@@ -123,6 +123,8 @@ export interface OrderRow {
   token_hash: string;
   /** When the buyer's personal data was removed on request (lib/privacy.ts). The order has no link and gets no mail. */
   erased_at: string | null;
+  /** The member of staff this order belongs to, or null. */
+  assigned_to: string | null;
   /** The language the buyer ordered in: their mails are written in it and their links lead to it. */
   locale: string;
   created_at: string;
@@ -186,6 +188,7 @@ function normalise(r: Record<string, unknown>): OrderRow {
   for (const k of ["items_gross_cents", "items_vat_cents", "shipping_gross_cents", "shipping_vat_cents", "total_gross_cents"]) out[k] = r[k] == null ? null : Number(r[k]);
   out.refunded_total_cents = Number(r.refunded_total_cents ?? 0);
   out.attention = (r.attention as string[] | null) ?? [];
+  out.assigned_to = r.assigned_to ? String(r.assigned_to) : null;
   return out as unknown as OrderRow;
 }
 
@@ -1077,7 +1080,8 @@ export async function resolveAttention(id: string, actor: string, a: Attention, 
   await audit(actor, "order.attention_resolved", "order", id, { flag: a, note });
 }
 
-export async function listOrders(f: { status?: string; q?: string; attention?: boolean } = {}) {
+/** `assigned`: a member of staff's id, or "none" for orders that belong to nobody. */
+export async function listOrders(f: { status?: string; q?: string; attention?: boolean; assigned?: string } = {}) {
   await expireStale();
   const db = await getDb();
   const where: string[] = ["true"];
@@ -1087,6 +1091,11 @@ export async function listOrders(f: { status?: string; q?: string; attention?: b
     where.push(`status = $${params.length}`);
   }
   if (f.attention) where.push("cardinality(attention) > 0");
+  if (f.assigned === "none") where.push("assigned_to is null");
+  else if (f.assigned && /^[0-9a-f-]{36}$/.test(f.assigned)) {
+    params.push(f.assigned);
+    where.push(`assigned_to = $${params.length}`);
+  }
   if (f.q) {
     params.push(`%${f.q.toLowerCase()}%`);
     where.push(`(lower(ref) like $${params.length} or lower(email) like $${params.length} or lower(name) like $${params.length})`);
