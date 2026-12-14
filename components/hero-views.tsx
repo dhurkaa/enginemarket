@@ -20,22 +20,36 @@ export function HeroViews({ views, href, label, name, detail }: Props) {
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-    function track(e: PointerEvent) {
-      if (!motion.matches || !el) return;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--pan-x", ((e.clientX - r.left) / r.width - 0.5) * 14 + "px");
-      el.style.setProperty("--pan-y", ((e.clientY - r.top) / r.height - 0.5) * 10 + "px");
-    }
-    function reset() {
-      el?.style.removeProperty("--pan-x");
-      el?.style.removeProperty("--pan-y");
-    }
-    el.addEventListener("pointermove", track);
-    el.addEventListener("pointerleave", reset);
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    if (!motion.matches) return;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    const image = el.querySelector("img");
+    // Start only on a decoded photograph. A slow import must never replay the entrance over an interaction.
+    const started = performance.now();
+    void Promise.all([import("gsap"), image?.decode()])
+      .then(([{ gsap }]) => {
+        if (disposed || !motion.matches || performance.now() - started > 1200 || !image?.isConnected || el.getBoundingClientRect().bottom <= 0) return;
+        const mm = gsap.matchMedia();
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+          const mobile = window.innerWidth <= 760;
+          gsap.from(el.querySelector(".hero-lens"), {
+            x: mobile ? 6 : 20,
+            scale: mobile ? 1.015 : 1.045,
+            opacity: 0.8,
+            duration: mobile ? 0.55 : 0.92,
+            ease: "power3.out",
+            clearProps: "opacity,transform",
+          });
+        });
+        cleanup = () => mm.revert();
+      })
+      .catch(() => {
+        /* Leave the server-rendered image intact. */
+      });
     return () => {
-      el.removeEventListener("pointermove", track);
-      el.removeEventListener("pointerleave", reset);
+      disposed = true;
+      cleanup?.();
     };
   }, []);
 
@@ -73,6 +87,7 @@ export function HeroViews({ views, href, label, name, detail }: Props) {
                 alt={views[n].alt}
                 draggable={false}
                 className={n === current ? "hero-frame" : "hero-pending"}
+                data-switched={n !== 0 || undefined}
                 sizes="(max-width: 700px) 96vw, (max-width: 1470px) 54vw, 800px"
                 preload={n === 0 && current === 0}
                 loading={n === 0 && current === 0 ? undefined : "eager"}

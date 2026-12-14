@@ -37,7 +37,7 @@ export async function EngineProfiles({ items }: { items: PublicEngine[] }) {
           {profiles.map(({ engine: e, full, cut, close }, i) => (
             <article key={e.id} className="profile">
               <a href={lp(enginePath(e))} data-engine-link className="profile__photo" aria-label={e.manufacturer + " " + displayCode(e.code)}>
-                <span data-engine-photo>
+                <span data-engine-photo data-reveal={i === 0 ? "studio" : undefined}>
                   <Image src={cut.url} alt={full.alt} fill sizes="(max-width: 760px) 94vw, 50vw" />
                 </span>
               </a>

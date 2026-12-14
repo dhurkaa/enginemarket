@@ -131,7 +131,7 @@
     opacity var(--t-menu) var(--ease),
     transform var(--t-menu) var(--ease),
     color var(--t-press) var(--ease);
-  transition-delay: calc(60ms + var(--i, 0) * 35ms);
+  transition-delay: calc(16ms + var(--i, 0) * 12ms);
 }
 .menu-sheet[data-state="open"] nav a,
 .menu-sheet[data-state="open"] .menu-sheet__cta {
@@ -314,8 +314,8 @@
 /* Main navigation. Use one indicator that travels between links. */
 .nav-indicator {
   transition:
-    transform 310ms var(--ease),
-    width 240ms var(--ease);
+    transform 180ms var(--ease),
+    width 180ms var(--ease);
 }
 .nav-engines button svg {
   transition: rotate var(--t-menu) var(--ease);
@@ -366,13 +366,8 @@
 }
 @keyframes masked-line {
   from {
-    transform: translateY(104%);
-  }
-}
-@keyframes engine-arrival {
-  from {
-    opacity: 0.3;
-    transform: translate(3%, 1%) scale(1.045);
+    transform: translateY(0.35em);
+    opacity: 0;
   }
 }
 @keyframes angle-in {
@@ -383,15 +378,7 @@
 }
 @keyframes engine-drift {
   to {
-    transform: translateY(6%) scale(0.98);
-  }
-}
-@keyframes profile-focus {
-  from {
-    transform: scale(0.94) translateY(2%);
-  }
-  to {
-    transform: scale(1.04) translateY(-2%);
+    transform: translateY(24px);
   }
 }
 @keyframes detail-focus {
@@ -416,19 +403,12 @@
     animation: masked-line 670ms var(--ease) backwards;
   }
   .hero-lines > .hero-pair > span:first-child {
-    animation-delay: 65ms;
+    animation-delay: 80ms;
   }
   .hero-lines > .hero-pair > span:last-child {
-    animation-delay: 130ms;
+    animation-delay: 160ms;
   }
-  .hero-lens {
-    animation: engine-arrival 880ms var(--ease) backwards;
-  }
-  .hero-lens__move {
-    transform: translate(var(--pan-x, 0), var(--pan-y, 0));
-    transition: transform 440ms var(--ease);
-  }
-  .hero-frame {
+  .hero-frame[data-switched] {
     animation: angle-in var(--t-card) var(--ease) backwards;
   }
   .view-caption {
@@ -439,14 +419,6 @@
   }
   .reveal-armed [data-reveal="curtain"]:not([data-shown]) {
     transform: none;
-  }
-  .hero-search .finder {
-    transition: max-width var(--t-card) var(--ease);
-  }
-  @media (min-width: 1151px) {
-    .hero-search .finder:focus-within {
-      max-width: min(390px, 64%);
-    }
   }
   .hero-search .finder:focus-within .search {
     box-shadow: 0 0 0 1px #fff4;
@@ -472,14 +444,6 @@
         animation-timeline: --hero;
         animation-range: exit 0% exit 85%;
       }
-      .profile-scroll {
-        view-timeline: --profiles;
-      }
-      .profile-scroll[data-pinned] .profile__photo [data-engine-photo] {
-        animation: profile-focus linear both;
-        animation-timeline: --profiles;
-        animation-range: cover 15% cover 85%;
-      }
     }
   }
 }
@@ -488,7 +452,7 @@
     animation: none;
   }
   .hero-lines > .hero-pair {
-    animation: line-up 580ms var(--ease) 60ms backwards;
+    animation: line-up 620ms var(--ease) 80ms backwards;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -537,5 +501,165 @@
   .nav-stock[data-open="true"] a {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+@keyframes em-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--lift, 5px));
+  }
+}
+@keyframes em-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes em-photo {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: scale(1.04);
+  }
+  to {
+    clip-path: inset(0);
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.home-hero) .site-header .em-logo {
+    --lift: 4px;
+    animation: em-enter 400ms var(--ease) backwards;
+  }
+  .site-header {
+    transition:
+      background-color 250ms,
+      border-color 250ms;
+  }
+  .home-hero .seq [data-seq] {
+    --rise: 8px;
+    animation-duration: 440ms;
+  }
+  .home-hero .view-caption {
+    animation-duration: 440ms;
+  }
+  .featured-tag small:before {
+    transform-origin: left;
+    animation: em-line 460ms var(--ease) 180ms backwards;
+  }
+  .home-hero .finder__panel:not([hidden]) {
+    animation: em-enter 160ms var(--ease);
+  }
+  .hero-search .search :is(input, button) {
+    transition:
+      border-color 160ms,
+      background-color 160ms;
+  }
+  .home-finder .car-finder button {
+    transition:
+      color 170ms,
+      background-color 170ms,
+      box-shadow 170ms;
+  }
+  .home-finder .car-finder__col:not(:first-child) ul {
+    --lift: 6px;
+    animation: em-enter 180ms var(--ease);
+  }
+  .home-hero ~ .code-index .code-index__list a,
+  .home-hero ~ .services .services__list a {
+    transition:
+      background-color 180ms,
+      box-shadow 180ms;
+  }
+  .home-hero ~ .order-flow .order-flow__steps li[data-shown="anim"] {
+    --lift: 10px;
+    animation: em-enter 440ms var(--ease) calc(var(--i) * 70ms) backwards;
+    transition: none;
+  }
+  .proof .plate[data-shown="anim"] {
+    transition-duration: 450ms;
+  }
+  .proof .plate[data-shown="anim"] .plate__rows > div {
+    position: relative;
+    animation: em-enter 340ms var(--ease) backwards;
+    border-color: transparent;
+  }
+  .proof .plate[data-shown="anim"] .plate__rows > div:before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: #323a40;
+    transform-origin: left;
+    animation: em-line 340ms var(--ease) backwards;
+    animation-delay: inherit;
+  }
+  .proof .plate[data-shown="anim"] .plate__rows > div:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .proof .plate[data-shown="anim"] .plate__rows > div:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .proof .plate[data-shown="anim"] .plate__rows > div:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .proof .plate[data-shown="anim"] .plate__rows > div:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .proof .plate[data-shown="anim"] .plate__rows > div:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .profiles [data-reveal="studio"][data-shown="anim"] {
+    animation: em-photo 740ms var(--ease);
+    transition: none;
+  }
+  .profiles .profile__photo img {
+    transition: scale 350ms var(--ease);
+  }
+  .home-faq summary:after {
+    transition: transform 260ms var(--ease);
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .home-faq details {
+      interpolate-size: allow-keywords;
+    }
+    .home-faq details::details-content {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        height 260ms var(--ease),
+        opacity 220ms,
+        content-visibility 260ms allow-discrete;
+    }
+    .home-faq details[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+    .home-faq details[open] > div {
+      animation: none;
+    }
+  }
+  :is(.site-header, .home-hero, .closing) .btn {
+    transition:
+      transform 120ms,
+      background-color 160ms;
+  }
+  :is(.site-header, .home-hero, .closing) .btn:active {
+    transform: translateY(1px);
+  }
+  :is(.home-hero, .closing, .services__list, .profile__detail) svg {
+    transition: translate 180ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .profiles .profile__photo:hover img {
+      scale: 1.035;
+    }
+    .home-hero .btn:hover svg,
+    .profile__detail:hover svg {
+      translate: 3px 0;
+    }
+    .services__list a:hover .link-red svg {
+      transform: none;
+      translate: 4px 0;
+    }
   }
 }

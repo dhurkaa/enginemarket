@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useLinker } from "@/i18n/link";
 export function Mark({ size = 30, className = "brand__mark" }: { size?: number; className?: string }) {
   return (
@@ -17,8 +18,7 @@ export function Logo({ label, small = false }: { label: string; small?: boolean 
   const lp = useLinker();
   return (
     <a className={`brand${small ? " brand--sm" : ""}`} href={lp("/")} aria-label={label}>
-      <Mark size={small ? 20 : 24} />
-      <Wordmark />
+      <Image className="em-logo" src="/enginemarket-dark.png" width={1192} height={186} alt="EngineMarket" unoptimized loading={small ? "lazy" : "eager"} />
     </a>
   );
 }
