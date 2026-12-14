@@ -5,19 +5,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { site } from "@/config/site";
-import { catalogue, engineById, featured } from "@/lib/inventory/public";
+import { catalogue, featured } from "@/lib/inventory/public";
 import { carTree } from "@/lib/inventory/car-tree";
 import type { Verification } from "@/lib/inventory/types";
 import { cutoutFor } from "@/lib/cutouts";
 import { countryName } from "@/lib/documents/model";
 import { brandPhoto } from "@/lib/brand-photos";
 import { displayCode, enginePath, formatCc, formatKm, splitFamily } from "@/lib/format";
-import { HERO_FILM, STUDIO_RENDERS } from "@/lib/renders";
+import { EngineProfiles } from "@/components/engine-profiles";
 import { JsonLd } from "@/components/json-ld";
-import { Check, Chevron } from "@/components/icons";
+import { Arrow, Check, Chevron } from "@/components/icons";
 import { Finder } from "@/components/finder";
 import { CarFinder } from "@/components/car-finder";
-import { HeroFilm } from "@/components/hero-film";
+import { HeroViews } from "@/components/hero-views";
 import { ReviewCard, ReviewSummary } from "@/components/reviews";
 import { publicReviews, publicReviewStats } from "@/lib/reviews/service";
 
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const POPULAR = ["B58B30B", "139580", "S58B30A", "N63B44D"];
-const BY_CAR = ["M340i", "X5", "C 43"];
+
 const ASK = ["checks", "documents", "included", "warranty"] as const;
 // How an order goes, and what is confirmed in writing before anything leaves the warehouse.
 const FLOW = ["find", "vin", "written", "pay"] as const;
@@ -49,20 +49,15 @@ export default async function HomePage() {
   const tp = await getTranslations("pdp");
   const ts = await getTranslations("specs");
   const tst = await getTranslations("standards");
-  const [[lead], stock, reviews, stats, studioEngines, makes] = await Promise.all([
-    featured(1),
-    catalogue({ sort: "code" }),
-    publicReviews(3),
-    publicReviewStats(),
-    Promise.all(STUDIO_RENDERS.map((r) => engineById(r.engineId))),
-    carTree(),
-  ]);
-  const cover = lead?.photos[0];
-  const cut = cover ? cutoutFor(cover.url) : null;
-  const studio = STUDIO_RENDERS.flatMap((r, i) => {
-    const e = studioEngines[i];
-    return e ? [{ ...r, e }] : [];
+  const [[lead], stock, reviews, stats, makes] = await Promise.all([featured(1), catalogue({ sort: "code" }), publicReviews(3), publicReviewStats(), carTree()]);
+  // Use only photos currently published on the listing. Prefer the wide three-quarter view of the B58.
+  const views = (lead?.photos ?? []).flatMap((photo) => {
+    const cut = cutoutFor(photo.url);
+    return cut ? [{ src: cut.url, alt: photo.alt }] : [];
   });
+  const opener = views.findIndex((v) => v.src === "/cutouts/em-0001/03.webp");
+  if (opener > 0) views.unshift(...views.splice(opener, 1));
+  if (!views.length && lead?.photos[0]) views.push({ src: lead.photos[0].url, alt: lead.photos[0].alt });
   const leadFamily = lead ? splitFamily(lead.family) : null;
 
   // The featured listing's own values with their real sources: the proof is the page itself.
@@ -96,84 +91,56 @@ export default async function HomePage() {
           potentialAction: { "@type": "SearchAction", target: `${site.url}/engines?q={code}`, "query-input": "required name=code" },
         }}
       />
+
       <section className="home-hero" aria-labelledby="hero-h">
         <div className="wrap home-hero__grid">
           <div className="home-hero__copy seq">
-            <h1 id="hero-h" className="display line-reveal" style={d(120)}>
-              <span style={{ ["--l" as string]: 0 }}>{t("h1a")}</span> <span style={{ ["--l" as string]: 1 }}>{t("h1b")}</span>{" "}
-              <span style={{ ["--l" as string]: 2 }}>{t("h1c")}</span>
+            {site.baseCountry.published && (
+              <p className="origin" data-seq="fade">
+                {t("location", { country: baseCountry })}
+              </p>
+            )}
+            <h1 id="hero-h" className="display hero-lines">
+              <span>
+                <span>{t("h1a")}</span>
+              </span>{" "}
+              <span className="hero-pair">
+                <span>{t("h1b")}</span> <span>{t("h1c")}</span>
+              </span>
             </h1>
-            <p className="lead" data-seq style={{ ...d(300), maxWidth: "27em" }}>
+            <p className="lead" data-seq style={d(175)}>
               {t("lead")}
             </p>
-            <div data-seq style={{ ...d(400), display: "grid", gap: 14 }}>
-              <Finder id="hero-q" />
-              <div style={{ display: "grid", gap: 8 }}>
-                <p className="code-chips">
-                  <span>{t("popular")}</span>
-                  {POPULAR.map((c) => (
-                    <a key={c} className="data" href={lp(`/engines?q=${encodeURIComponent(c)}`)}>
-                      {displayCode(c)}
-                    </a>
-                  ))}
-                </p>
-                <p className="code-chips">
-                  <span>{t("byCar")}</span>
-                  {BY_CAR.map((c) => (
-                    <a key={c} href={lp(`/engines?q=${encodeURIComponent(c)}`)}>
-                      {c}
-                    </a>
-                  ))}
-                </p>
-              </div>
-            </div>
-            <div className="btn-row" data-seq style={{ ...d(500), marginTop: 4 }}>
-              <a className="btn btn--red arrow-nudge" href={lp("/engines")}>
+            <div className="btn-row" data-seq style={d(240)}>
+              <a className="btn btn--red" href={lp("/engines")}>
                 {t("primary")}
-                <Chevron size={11} />
+                <Arrow size={20} />
               </a>
-              <a className="btn btn--outline arrow-nudge" href={lp("/sourcing")}>
+              <a className="source-link u-line" href={lp("/sourcing")}>
                 {t("secondary")}
-                <Chevron size={11} />
+                <Arrow size={18} />
               </a>
             </div>
           </div>
-
-          <div className="home-hero__stage">
-            {cover && (
-              <Image
-                className="settle"
-                src={cut?.url ?? cover.url}
-                alt={cover.alt}
-                fill
-                preload
-                sizes="(max-width: 960px) 100vw, 60vw"
-                style={{ objectFit: "contain", objectPosition: "60% 50%", padding: "7% 0 9%" }}
-              />
-            )}
-            {lead?.id === HERO_FILM.engineId && <HeroFilm webm={HERO_FILM.webm} mp4={HERO_FILM.mp4} />}
+          {lead && views.length > 0 && (
+            <HeroViews views={views} href={lp(enginePath(lead))} label={t("featured")} name={lead.manufacturer + " " + displayCode(lead.code)} detail={leadFamily?.detail ?? ""} />
+          )}
+          <div className="hero-search">
+            <Finder id="hero-q" variant="dark" />
+            <p className="code-chips">
+              <span>{t("popular")}</span>
+              {POPULAR.map((code) => (
+                <a key={code} className="data" href={lp("/engines?q=" + encodeURIComponent(code))}>
+                  {displayCode(code)}
+                </a>
+              ))}
+            </p>
           </div>
         </div>
-        {lead && (
-          <a className="featured-tag seq" href={lp(enginePath(lead))}>
-            <span className="featured-tag__slash" aria-hidden="true" />
-            <small data-seq="fade" style={d(650)}>
-              {t("featured")}
-            </small>
-            <strong data-seq="fade" style={d(700)}>
-              <span className="featured-tag__maker">{lead.manufacturer}</span> <span className="data">{displayCode(lead.code)}</span>
-            </strong>
-            {leadFamily?.detail && (
-              <span className="featured-tag__detail" data-seq="fade" style={d(750)}>
-                {leadFamily.detail}
-              </span>
-            )}
-          </a>
-        )}
       </section>
 
       {makes.length > 0 && (
-        <section className="band home-finder" aria-labelledby="finder-h">
+        <section id="home-finder" className="band home-finder" aria-labelledby="finder-h">
           <div className="wrap home-finder__grid">
             <div className="home-finder__copy" data-reveal>
               <h2 id="finder-h" className="display display--sm">
@@ -183,7 +150,7 @@ export default async function HomePage() {
               <p className="home-finder__small">{t("finder.confirm")}</p>
             </div>
             <div data-reveal>
-              <CarFinder makes={makes} />
+              <CarFinder makes={makes} stock={stock.items} />
             </div>
           </div>
         </section>
@@ -221,6 +188,8 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <EngineProfiles items={stock.items} />
 
       <section className="band order-flow" aria-labelledby="flow-h">
         <div className="wrap">
@@ -305,43 +274,9 @@ export default async function HomePage() {
         </section>
       )}
 
-      {studio.length > 0 && (
-        <section className="studio" aria-labelledby="studio-h">
-          <div className="wrap">
-            <div className="studio__head">
-              <h2 id="studio-h" className="h2">
-                {t("studio.title")}
-              </h2>
-              <p className="studio__note">{t("studio.note")}</p>
-            </div>
-            <ul className="studio__grid">
-              {studio.map(({ e, src, spec }, i) => (
-                <li key={e.id} className="studio__item" data-reveal>
-                  <a href={lp(enginePath(e))}>
-                    <span className="studio__media">
-                      <Image src={src} alt="" fill sizes={i === 0 ? "(max-width: 1360px) 100vw, 1296px" : "(max-width: 700px) 100vw, 648px"} />
-                    </span>
-                    <span className="studio__text">
-                      <span className="studio__code data">{displayCode(e.code)}</span>{" "}
-                      <span className="studio__spec">
-                        {e.manufacturer} · {spec}
-                      </span>{" "}
-                      <span className="link-red">
-                        {t("studio.view")}
-                        <Chevron size={11} />
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
       <section className="services" aria-labelledby="services-h">
         <div className="wrap services__grid">
-          <figure className="services__photo" data-reveal="fade">
+          <figure className="services__photo" data-reveal="curtain">
             <Image src={pallets.url} alt={pallets.alt} fill sizes="(max-width: 900px) 100vw, 44vw" />
             <figcaption>{t("services.caption")}</figcaption>
           </figure>
@@ -351,7 +286,7 @@ export default async function HomePage() {
             </h2>
             <ol className="services__list">
               {services.map((s, i) => (
-                <li key={s.key} data-reveal>
+                <li key={s.key}>
                   <a href={lp(s.href)}>
                     <span className="services__n data" aria-hidden="true">
                       {String(i + 1).padStart(2, "0")}

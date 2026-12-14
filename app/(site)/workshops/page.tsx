@@ -2,9 +2,9 @@ import { pageAlternates } from "@/lib/seo/alternates";
 import { linker } from "@/i18n/server";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { FactGrid, NextLinks, Steps } from "@/components/site-sections";
+import { NextLinks, Steps } from "@/components/site-sections";
 import { brandPhoto } from "@/lib/brand-photos";
-import { Chevron } from "@/components/icons";
+import { Arrow, Chevron } from "@/components/icons";
 import { LeadForm } from "@/components/lead-forms";
 import { PhotoHero } from "@/components/site-ui";
 
@@ -24,7 +24,7 @@ export default async function WorkshopsPage() {
     cta: tc(`links.${key}.cta`),
   });
   return (
-    <main>
+    <main className="service">
       <PhotoHero id="workshops-h" title={t("h1")} lead={t("lead")} photo={brandPhoto("i3-rex-workshop")} caption={t("caption")} position="70% 40%">
         <div className="btn-row">
           <a className="btn btn--red arrow-nudge" href="#apply">
@@ -36,14 +36,36 @@ export default async function WorkshopsPage() {
           </a>
         </div>
       </PhotoHero>
-      <FactGrid
-        id="tools-h"
-        title={t("toolsTitle")}
-        intro={t("toolsIntro")}
-        items={(["search", "list", "saved", "sheet"] as const).map((k) => ({ title: t(`tools.${k}.title`), text: t(`tools.${k}.text`) }))}
-      />
+      <section className="trade-tools" aria-labelledby="tools-h">
+        <div className="wrap steps__grid">
+          <div className="steps__intro">
+            <h2 className="display display--sm" id="tools-h">
+              {t("toolsTitle")}
+            </h2>
+            <p className="lead">{t("toolsIntro")}</p>
+          </div>
+          <ul>
+            {(
+              [
+                ["search", "/engines#search"],
+                ["list", "/engines?view=list"],
+                ["saved", "/saved"],
+                ["sheet", "/engines"],
+              ] as const
+            ).map(([key, href]) => (
+              <li key={key}>
+                <a href={lp(href)}>
+                  <h3>{t(`tools.${key}.title`)}</h3>
+                  <p>{t(`tools.${key}.text`)}</p>
+                  <Arrow size={23} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
       <Steps id="how-h" title={t("howTitle")} steps={(["1", "2", "3"] as const).map((k) => ({ title: t(`steps.${k}.title`), text: t(`steps.${k}.text`) }))} />
-      <section className="section section--form" id="apply" aria-labelledby="apply-h">
+      <section className="service-request light-panel" id="apply" aria-labelledby="apply-h">
         <div className="wrap split-form">
           <div className="split-form__intro" data-reveal>
             <h2 id="apply-h" className="h2">
@@ -51,7 +73,7 @@ export default async function WorkshopsPage() {
             </h2>
             <p className="muted">{t("applyLine")}</p>
           </div>
-          <div className="form-card" data-reveal>
+          <div className="form-card">
             <LeadForm kind="trade" idPrefix="tr" />
           </div>
         </div>

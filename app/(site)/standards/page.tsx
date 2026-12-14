@@ -20,7 +20,7 @@ export default async function StandardsPage() {
   const lp = await linker();
   const t = await getTranslations("standards");
   return (
-    <main>
+    <main className="service">
       <PhotoHero id="standards-h" title={t("h1")} lead={t("lead")} photo={brandPhoto("pistons")} caption={t("caption")} tone="mono">
         <a className="btn btn--outline" href={lp("/contact?type=condition")}>
           {t("cta")}

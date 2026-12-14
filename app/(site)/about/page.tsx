@@ -35,7 +35,7 @@ export default async function AboutPage() {
     [t("facts.phone"), s.contact.phone],
   ].filter(([, v]) => v && v !== c.country);
   return (
-    <main>
+    <main className="service">
       <PhotoHero id="about-h" title={t("h1")} lead={t("lead")} photo={brandPhoto("block-stacks")} caption={t("caption")}>
         <div className="btn-row">
           <a className="btn btn--red arrow-nudge" href={lp("/engines")}>

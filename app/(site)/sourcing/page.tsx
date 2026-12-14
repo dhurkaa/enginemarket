@@ -26,20 +26,18 @@ export default async function SourcingPage({ searchParams }: Props) {
   const one = (k: string, max: number) => (typeof sp[k] === "string" ? (sp[k] as string).slice(0, max) : "");
   const step = one("step", 1) === "2" ? 2 : 1;
   return (
-    <main>
+    <main className="service">
       <PhotoHero id="sourcing-h" title={t("h1")} lead={t("lead")} photo={brandPhoto("n55-blocks")} caption={t("caption")} tone="mono" />
 
-      <section className="section" aria-labelledby="request-h" id="request">
-        <div className="wrap">
-          <div className="light-panel" data-reveal>
-            <div style={{ display: "grid", gap: 4 }}>
-              <h2 id="request-h" className="h2">
-                {t("formTitle")}
-              </h2>
-              <p>{t("formLine")}</p>
-            </div>
-            <SourcingRequest code={one("code", 40)} vehicle={one("vehicle", 200)} step={step} />
+      <section className="service-request light-panel" aria-labelledby="request-h" id="request">
+        <div className="wrap split-form">
+          <div className="split-form__intro">
+            <h2 id="request-h" className="h2">
+              {t("formTitle")}
+            </h2>
+            <p>{t("formLine")}</p>
           </div>
+          <SourcingRequest code={one("code", 40)} vehicle={one("vehicle", 200)} step={step} />
         </div>
       </section>
       <Steps

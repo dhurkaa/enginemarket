@@ -2,10 +2,11 @@
 
 import { useLinker } from "@/i18n/link";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { contactSchema, FORM_TOPICS, type ContactTopic } from "@/lib/validation";
 import { Checkbox, Field, SubmitButton, Trap, useApiForm } from "@/components/form-kit";
 
-export type EnquiryEngine = { id: string; label: string; href: string };
+export type EnquiryEngine = { id: string; label: string; href: string; image?: string };
 type Result = { ref: string; duplicate?: boolean };
 
 const NEEDS_PART: readonly ContactTopic[] = ["quote", "sourcing", "fitment"];
@@ -67,16 +68,19 @@ export function EnquiryForm({
     <form className="form-grid" onSubmit={form.submit} noValidate data-testid="lead-form-contact" aria-describedby="enquiry-status">
       {attached && (
         <p className="about-listing">
-          <span>
-            {t("about")} <strong>{engine.label}</strong>
-          </span>
+          <a href={lp(engine.href)} className="about-listing__link">
+            {engine.image && <Image src={engine.image} alt="" width={56} height={44} />}
+            <span>
+              {t("about")} <strong>{engine.label}</strong>
+            </span>
+          </a>
           <button type="button" className="about-listing__remove" onClick={() => form.set("engineId", "")}>
             {t("detach")}
           </button>
         </p>
       )}
-      <Field form={form} idPrefix="enq" name="name" label={t("name")} autoComplete="name" required />
-      <Field form={form} idPrefix="enq" name="email" label={t("email")} type="email" autoComplete="email" inputMode="email" required />
+      <Field form={form} idPrefix="enq" name="name" label={t("name")} autoComplete="name" required half />
+      <Field form={form} idPrefix="enq" name="email" label={t("email")} type="email" autoComplete="email" inputMode="email" required half />
       <Field form={form} idPrefix="enq" name="phone" label={t("phone")} type="tel" autoComplete="tel" inputMode="tel" half />
       <Field form={form} idPrefix="enq" as="select" name="topic" label={t("type")} half>
         {FORM_TOPICS.map((k) => (

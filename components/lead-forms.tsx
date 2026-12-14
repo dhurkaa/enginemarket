@@ -1,9 +1,9 @@
 "use client";
 
 import { useLinker } from "@/i18n/link";
-import { useMemo, type ReactNode } from "react";
+import { useImperativeHandle, useMemo, type ReactNode, type Ref } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { site } from "@/config/site";
+import { site, type CountryCode } from "@/config/site";
 import { leadSchemas } from "@/lib/validation";
 import { Checkbox, Field, Segmented, SubmitButton, Trap, useApiForm } from "@/components/form-kit";
 
@@ -43,12 +43,14 @@ export function LeadForm({
   engine,
   defaults = {},
   onDone,
+  chooseCountry,
 }: {
   kind: Kind;
   idPrefix: string;
   engine?: FormEngine | null;
   defaults?: Record<string, string>;
   onDone?: (ref: string) => void;
+  chooseCountry?: Ref<(country: CountryCode) => void>;
 }) {
   const lp = useLinker();
   const t = useTranslations("form");
@@ -60,6 +62,9 @@ export function LeadForm({
     onSent: (r) => onDone?.(r.ref),
   });
   const countries = useCountryOptions(t("choose"));
+  // The delivery country directory fills this one field without discarding the rest of the enquiry.
+  const set = form.set;
+  useImperativeHandle(chooseCountry, () => (country: CountryCode) => set("country", country), [set]);
 
   if (form.state === "sent" && form.result) {
     return (

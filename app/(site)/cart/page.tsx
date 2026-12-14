@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { getPublicEngineById } from "@/lib/inventory/repo";
 import { getSettings } from "@/lib/settings";
 import { cutoutFor } from "@/lib/cutouts";
+import { brandPhoto } from "@/lib/brand-photos";
 import { displayCode, enginePath, formatEur, splitFamily } from "@/lib/format";
 import { orderableNow, readCartIds } from "@/lib/orders/eligibility";
 import { quote } from "@/lib/orders/service";
@@ -33,6 +34,9 @@ export default async function CartPage({ searchParams }: Props) {
   const rows = engines.map((e) => ({ e, reason: orderableNow(e, s) }));
   const okIds = rows.filter((r) => !r.reason).map((r) => r.e.id);
   const q = okIds.length ? await quote(okIds, "", "private", "") : null;
+  const tc = await getTranslations("common");
+  const contact = await getTranslations("contact");
+  const photo = brandPhoto("block-stacks");
 
   return (
     <main>
@@ -50,12 +54,23 @@ export default async function CartPage({ searchParams }: Props) {
         )}
 
         {rows.length === 0 ? (
-          <div className="empty" style={{ marginBottom: 96 }}>
-            <h2 className="h3">{t("empty")}</h2>
-            <p className="muted">{t("emptyLine")}</p>
-            <a className="btn btn--red btn--sm" href={lp("/engines")}>
-              {t("browse")}
-            </a>
+          <div className="cart-empty">
+            <div>
+              <h2 className="h2">{t("empty")}</h2>
+              <p className="muted">{t("emptyLine")}</p>
+              <div className="btn-row">
+                <a className="btn btn--red arrow-nudge" href={lp("/engines")}>
+                  {t("browse")}
+                  <Chevron size={11} />
+                </a>
+                <a className="btn btn--outline" href={lp("/sourcing")}>
+                  {tc("links.sourcing.cta")}
+                </a>
+              </div>
+            </div>
+            <div className="cart-empty__photo">
+              <Image src={photo.url} alt={photo.alt} fill sizes="(max-width: 800px) 95vw, 46vw" />
+            </div>
           </div>
         ) : (
           <div className="commerce__grid">
@@ -80,7 +95,11 @@ export default async function CartPage({ searchParams }: Props) {
                         <p className="muted line__meta">
                           {[splitFamily(e.family).series, e.listingKind.value ? tk(e.listingKind.value) : null, e.sku].filter(Boolean).join(" · ")}
                         </p>
-                        {reason && <p className="line__warn">{t(`reasons.${reason}`)}</p>}
+                        {reason && (
+                          <p className="line__warn">
+                            {t(`reasons.${reason}`)} <a href={lp(`/contact?type=quote&engine=${e.id}`)}>{contact("types.quote")}</a>
+                          </p>
+                        )}
                       </div>
                       <div className="line__side">
                         {e.price && !reason && <p className="line__price tnum">{formatEur(e.price.amountEur, locale)}</p>}

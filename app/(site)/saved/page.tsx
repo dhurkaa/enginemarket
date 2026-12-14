@@ -12,7 +12,7 @@ export default async function SavedPage() {
   const lp = await linker();
   const t = await getTranslations("shortlist");
   return (
-    <main>
+    <main className="collection">
       <div className="wrap">
         <header className="page-head seq">
           <h1 className="display display--md" data-seq style={{ ["--d" as string]: "80ms" }}>

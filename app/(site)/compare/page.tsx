@@ -40,7 +40,7 @@ export default async function ComparePage({ searchParams }: Props) {
 
   if (engines.length < 2) {
     return (
-      <main>
+      <main className="collection">
         <div className="wrap">
           <header className="page-head">
             <h1 className="display display--md">{t("compareH1")}</h1>
@@ -116,7 +116,7 @@ export default async function ComparePage({ searchParams }: Props) {
     });
 
   return (
-    <main>
+    <main className="collection">
       <div className="wrap">
         <header className="page-head seq">
           <h1 className="display display--md" data-seq style={{ ["--d" as string]: "80ms" }}>
@@ -127,7 +127,12 @@ export default async function ComparePage({ searchParams }: Props) {
           </p>
         </header>
 
-        <div className="compare" style={{ ["--cols" as string]: engines.length }}>
+        {unitRows.some((r) => differs(r.cells)) && (
+          <label className="check compare-diff">
+            <input type="checkbox" aria-controls="unit-comparison" /> {t("differences")}
+          </label>
+        )}
+        <div className="compare" role="region" aria-label={t("compareH1")} tabIndex={0} style={{ ["--cols" as string]: engines.length }}>
           <table>
             <thead>
               <tr>
@@ -135,12 +140,12 @@ export default async function ComparePage({ searchParams }: Props) {
                 {cards.map((s) => (
                   <th key={s.id} scope="col">
                     <div className="compare__head">
-                      <div className={`compare__media${s.photo && !s.photo.cut ? " compare__media--photo" : ""}`}>
+                      <div data-engine-photo className={`compare__media${s.photo && !s.photo.cut ? " compare__media--photo" : ""}`}>
                         {s.photo && <Image src={s.photo.src} alt={s.photo.alt} fill sizes="(max-width: 760px) 50vw, 340px" />}
                       </div>
                       <CompareRemove id={s.id} href={lp(without(s.id))} label={t("uncompare", { label: s.label })} />
                       <span className="card__maker">{s.maker}</span>
-                      <a className="compare__code data" href={lp(s.href)}>
+                      <a data-engine-link className="compare__code data" href={lp(s.href)}>
                         {s.code}
                       </a>
                       <a className="btn btn--outline btn--sm" href={lp(`/contact?type=quote&engine=${encodeURIComponent(s.id)}`)}>
@@ -151,7 +156,7 @@ export default async function ComparePage({ searchParams }: Props) {
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody id="unit-comparison">
               <tr className="compare__section">
                 <th scope="colgroup" colSpan={engines.length + 1}>
                   <span className="label">{t("unit")}</span>

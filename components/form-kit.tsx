@@ -57,8 +57,7 @@ export function useApiForm<S extends z.ZodTypeAny, R = unknown>(opts: {
       if (!parsed.success) {
         const errs = fieldErrors(parsed.error);
         setErrors(errs);
-        const first = Object.keys(errs)[0];
-        formEl?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+        focusFirstError(formEl, errs);
         return;
       }
       busy.current = true;
@@ -75,6 +74,7 @@ export function useApiForm<S extends z.ZodTypeAny, R = unknown>(opts: {
           const errs = body.errors as FieldErrors;
           setErrors(errs);
           setState("idle");
+          focusFirstError(formEl, errs);
           return;
         }
         if (opts.handle?.(res.status, body)) {
@@ -105,6 +105,17 @@ export function useApiForm<S extends z.ZodTypeAny, R = unknown>(opts: {
   const errorCount = Object.keys(errors).length;
   const status = errorCount ? te("count", { count: errorCount }) : "";
   return { values, set, errors, state, setState, status, result, submit };
+}
+
+// Focus the first control in reading order, even if the server validates keys in a different order.
+function focusFirstError(form: HTMLFormElement | null, errors: FieldErrors) {
+  if (!form) return;
+  for (const control of form.elements) {
+    if ((control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement || control instanceof HTMLSelectElement) && errors[control.name]) {
+      control.focus();
+      break;
+    }
+  }
 }
 
 type FormLike = { values: Record<string, string>; set: (n: string, v: string) => void; errors: FieldErrors };
@@ -158,7 +169,7 @@ export function Field({ form, name, label, hint, optional, idPrefix, full, half,
           onChange={(e) => form.set(name, e.target.value)}
         />
       ) : as === "select" ? (
-        <select {...common} className="select" onChange={(e) => form.set(name, e.target.value)}>
+        <select {...common} required={rest.required} autoComplete={rest.autoComplete} className="select" onChange={(e) => form.set(name, e.target.value)}>
           {children}
         </select>
       ) : (
@@ -198,7 +209,7 @@ export function Segmented({
       <legend className="field__label" style={{ marginBottom: 6 }}>
         {legend}
       </legend>
-      <div className="segmented" role="radiogroup">
+      <div className="segmented" role="radiogroup" aria-label={legend}>
         {options.map((o) => (
           <label key={o.value}>
             <input type="radio" name={name} value={o.value} checked={form.values[name] === o.value} onChange={() => form.set(name, o.value)} />
@@ -254,7 +265,7 @@ export function Trap({ form, idPrefix }: { form: FormLike; idPrefix: string }) {
 export function SubmitButton({ state, label, sending, block }: { state: SendState; label: string; sending: string; block?: boolean }) {
   const busy = state === "sending";
   return (
-    <button className={`btn btn--red${block ? " btn--block" : ""}`} type="submit" aria-disabled={busy} data-state={state}>
+    <button className={`btn btn--red${block ? " btn--block" : ""}`} type="submit" aria-live="polite" aria-disabled={busy} data-state={state}>
       {busy ? (
         <>
           <span className="spinner" aria-hidden="true" />

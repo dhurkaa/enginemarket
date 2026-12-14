@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { routeLocale } from "@/i18n/config";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand";
-import { Close, Menu, Search } from "@/components/icons";
+import { Arrow, Chevron, Close, Menu, Search } from "@/components/icons";
 import { useDialog } from "@/components/use-dialog";
 import { SavedLink } from "@/components/shortlist";
 
@@ -31,7 +31,7 @@ export function SiteHeader() {
   const t = useTranslations("nav");
   // The address without its language: /sk/engines is the Engines page.
   const path = routeLocale(usePathname()).path;
-  const header = useRef<HTMLElement>(null);
+
   const sentinel = useRef<HTMLSpanElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuRef, menu] = useDialog();
@@ -57,16 +57,10 @@ export function SiteHeader() {
   return (
     <>
       <span ref={sentinel} aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1 }} />
-      <header ref={header} className="site-header" data-scrolled={scrolled}>
+      <header className="site-header" data-scrolled={scrolled}>
         <div className="wrap site-header__row">
           <Logo label={t("home")} />
-          <nav className="nav" aria-label={t("main")}>
-            {NAV.map((n) => (
-              <a key={n.href} href={lp(n.href)} aria-current={current(n.href)}>
-                {t(n.key)}
-              </a>
-            ))}
-          </nav>
+          <DesktopNavigation path={path} />
           <div className="header-actions">
             <a className="icon-btn" href={lp("/engines#search")} aria-label={t("search")}>
               <Search size={22} />
@@ -108,12 +102,12 @@ export function SiteHeader() {
               {NAV.map((n, i) => (
                 <a key={n.href} href={lp(n.href)} aria-current={current(n.href)} style={{ ["--i" as string]: i }}>
                   {t(n.key)}
-                  <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <Arrow size={22} />
                 </a>
               ))}
               <a href={lp("/saved")} aria-current={current("/saved")} style={{ ["--i" as string]: NAV.length }}>
                 {t("savedMenu")}
-                <span aria-hidden="true">{String(NAV.length + 1).padStart(2, "0")}</span>
+                <Arrow size={22} />
               </a>
               {cartCount > 0 && (
                 <a href={lp("/cart")} aria-current={current("/cart")} style={{ ["--i" as string]: NAV.length + 1 }}>
@@ -141,3 +135,128 @@ const CartIcon = () => (
     <circle cx="14.5" cy="16" r="1.25" fill="currentColor" />
   </svg>
 );
+function DesktopNavigation({ path }: { path: string }) {
+  const lp = useLinker();
+  const t = useTranslations();
+  const nav = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const timer = useRef<number>(undefined);
+  const [expanded, setExpanded] = useState(false);
+  const locations = [
+    ["/engines", t("catalog.title")],
+    ["/#finder-h", t("footer.findByCar")],
+    ["/engines?brand=bmw", "BMW"],
+    ["/engines?brand=mercedes-benz", "Mercedes-Benz / AMG"],
+    ["/engines?type=assembly", t("catalog.assemblies")],
+    ["/engines?type=components", t("catalog.components")],
+  ];
+  function point(target: HTMLElement | null) {
+    const el = nav.current;
+    if (!el) return;
+    const item = target?.closest<HTMLElement>("[data-target]") ?? el.querySelector<HTMLElement>('[aria-current="page"]');
+    el.style.setProperty("--nav-x", (item?.offsetLeft ?? 0) + "px");
+    el.style.setProperty("--nav-length", (item?.offsetWidth ?? 0) + "px");
+    el.dataset.measured = "true";
+  }
+  function dismiss() {
+    window.clearTimeout(timer.current);
+    setExpanded(false);
+  }
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const current = () => point(null);
+    current();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(current);
+    observer?.observe(el);
+    const outside = (e: Event) => {
+      if (!el.contains(e.target as Node)) dismiss();
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      window.clearTimeout(timer.current);
+      observer?.disconnect();
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [path]);
+  return (
+    <nav
+      className="nav"
+      aria-label={t("nav.main")}
+      ref={nav}
+      onPointerLeave={() => {
+        point(null);
+        window.clearTimeout(timer.current);
+        if (!nav.current?.contains(document.activeElement) || !document.activeElement?.matches(":focus-visible")) timer.current = window.setTimeout(dismiss, 130);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && expanded) {
+          dismiss();
+          toggle.current?.focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          dismiss();
+          point(null);
+        }
+      }}
+    >
+      {NAV.map((item, i) => {
+        const link = (
+          <a
+            href={lp(item.href)}
+            key={item.key}
+            data-target
+            onFocus={(e) => {
+              point(e.currentTarget);
+              if (i > 0) dismiss();
+            }}
+            onPointerEnter={(e) => {
+              point(e.currentTarget);
+              if (i > 0) dismiss();
+            }}
+            aria-current={path === item.href || path.startsWith(item.href + "/") ? "page" : undefined}
+          >
+            {t("nav." + item.key)}
+          </a>
+        );
+        if (i !== 0) return link;
+        return (
+          <div
+            className="nav-engines"
+            key={item.key}
+            onPointerEnter={(e) => {
+              window.clearTimeout(timer.current);
+              if (e.pointerType === "mouse") timer.current = window.setTimeout(() => setExpanded(true), 160);
+            }}
+          >
+            {link}
+            <button
+              type="button"
+              ref={toggle}
+              aria-expanded={expanded}
+              aria-label={t("catalog.title")}
+              aria-controls="inventory-menu"
+              onClick={() => {
+                window.clearTimeout(timer.current);
+                setExpanded(!expanded);
+              }}
+            >
+              <Chevron size={12} />
+            </button>
+            <div id="inventory-menu" className="nav-stock" inert={!expanded} data-open={expanded} onClick={dismiss}>
+              {locations.map(([href, text], i) => (
+                <a href={lp(href)} key={href} style={{ ["--i" as string]: i }}>
+                  {text}
+                  <Arrow size={18} />
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <span className="nav-indicator" aria-hidden="true" />
+    </nav>
+  );
+}

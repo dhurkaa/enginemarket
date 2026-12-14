@@ -94,8 +94,8 @@ export function CheckoutForm({
   const sending = form.state === "sending" || form.state === "sent";
 
   return (
-    <div className="commerce__grid">
-      <form className="form-grid lead-form checkout" onSubmit={form.submit} noValidate data-testid="checkout-form" aria-describedby="co-status">
+    <form className="commerce__grid checkout-flow" onSubmit={form.submit} noValidate data-testid="checkout-form" aria-describedby="co-status">
+      <div className="form-grid lead-form checkout">
         <fieldset className="field co-section">
           <legend className="co-section__h">{t("buyer")}</legend>
           <Segmented
@@ -158,7 +158,45 @@ export function CheckoutForm({
           <Segmented form={form} idPrefix="co" name="paymentMethod" legend={t("payWith")} options={methods.map((m) => ({ value: m, label: t(`methods.${m}`) }))} />
           <p className="form-note">{t(`methodNote.${form.values.paymentMethod === "bank_transfer" ? "bank_transfer" : "card"}`)}</p>
         </fieldset>
+      </div>
 
+      <aside className="summary" aria-labelledby="co-sum">
+        <h2 id="co-sum">{t("summary")}</h2>
+        <ul className="summary__lines">
+          {lines.map((l) => (
+            <li key={l.id} data-gone={gone.includes(l.id) || undefined}>
+              <span>{l.title}</span>
+              <span className="tnum">{eur(l.gross, locale)}</span>
+            </li>
+          ))}
+        </ul>
+        <dl aria-live="polite" aria-atomic="true">
+          <div className="summary__small">
+            <dt>{t("vatIncl")}</dt>
+            <dd className="tnum">{eur(itemsVat + (shipVat ?? 0), locale)}</dd>
+          </div>
+          <div>
+            <dt>{t("delivery")}</dt>
+            <dd className="tnum" key={country}>
+              {shipGross != null ? eur(shipGross, locale) : country ? t("deliveryConfirm") : t("deliveryChoose")}
+            </dd>
+          </div>
+          <div className="summary__total">
+            <dt>{t("total")}</dt>
+            <dd className="tnum" key={shipGross}>
+              {shipGross != null ? eur(itemsGross + shipGross, locale) : `${eur(itemsGross, locale)} + ${t("deliveryShort")}`}
+            </dd>
+          </div>
+        </dl>
+        {waits && <p className="form-note">{crossBorderVat ? t("waitVat") : rate == null && country ? t("waitDelivery") : confirmFirst ? t("waitFit") : null}</p>}
+        {unavailable > 0 && <p className="line__warn">{t("someGone", { count: unavailable })}</p>}
+        {!gone.length && (
+          <a className="summary__back" href={lp("/cart")}>
+            {t("backToCart")}
+          </a>
+        )}
+      </aside>
+      <div className="form-grid">
         <Checkbox form={form} name="terms" idPrefix="co">
           {t.rich("terms", { terms: (c) => <a href={lp("/legal/terms")}>{c}</a>, privacy: (c) => <a href={lp("/legal/privacy")}>{c}</a> })}
         </Checkbox>
@@ -172,6 +210,14 @@ export function CheckoutForm({
             {t("gone")} <a href={lp("/cart")}>{t("backToCart")}</a>
           </p>
         )}
+        {changed && (
+          <p className="form-status form-status--bad" role="alert">
+            {t("changed")}{" "}
+            <a className="link" href={lp("/checkout")}>
+              {t("changedReload")}
+            </a>
+          </p>
+        )}
         {(form.state === "failed" || form.state === "limited" || form.state === "refused") && (
           <p className="form-status form-status--bad" role="alert">
             {form.state === "failed" ? t("failed") : tf(form.state)}
@@ -183,43 +229,7 @@ export function CheckoutForm({
             {waits ? t("afterWait", { hours: holdHours }) : t("afterPay")}
           </p>
         </div>
-      </form>
-
-      <aside className="summary" aria-labelledby="co-sum">
-        <h2 id="co-sum">{t("summary")}</h2>
-        <ul className="summary__lines">
-          {lines.map((l) => (
-            <li key={l.id} data-gone={gone.includes(l.id) || undefined}>
-              <span>{l.title}</span>
-              <span className="tnum">{eur(l.gross, locale)}</span>
-            </li>
-          ))}
-        </ul>
-        <dl>
-          <div className="summary__small">
-            <dt>{t("vatIncl")}</dt>
-            <dd className="tnum">{eur(itemsVat + (shipVat ?? 0), locale)}</dd>
-          </div>
-          <div>
-            <dt>{t("delivery")}</dt>
-            <dd className="tnum">{shipGross != null ? eur(shipGross, locale) : country ? t("deliveryConfirm") : t("deliveryChoose")}</dd>
-          </div>
-          <div className="summary__total">
-            <dt>{t("total")}</dt>
-            <dd className="tnum">{shipGross != null ? eur(itemsGross + shipGross, locale) : `${eur(itemsGross, locale)} + ${t("deliveryShort")}`}</dd>
-          </div>
-        </dl>
-        {waits && <p className="form-note">{crossBorderVat ? t("waitVat") : rate == null && country ? t("waitDelivery") : confirmFirst ? t("waitFit") : null}</p>}
-        {unavailable > 0 && <p className="line__warn">{t("someGone", { count: unavailable })}</p>}
-        {changed && (
-          <p className="notice-line notice-line--bad" role="alert">
-            {t("changed")}{" "}
-            <a className="link" href={lp("/checkout")}>
-              {t("changedReload")}
-            </a>
-          </p>
-        )}
-      </aside>
-    </div>
+      </div>
+    </form>
   );
 }

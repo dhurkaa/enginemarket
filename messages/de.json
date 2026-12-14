@@ -65,7 +65,7 @@
     "h1a": "BMW- und",
     "h1b": "Mercedes-",
     "h1c": "Motoren",
-    "lead": "Komplettmotoren, Zylinderköpfe und Innenteile für Werkstätten und Privatkunden in ganz Europa. Suchen Sie nach Motorcode oder nach Ihrem Fahrzeug, oder lassen Sie uns einen Motor beschaffen.",
+    "lead": "Komplettmotoren, Zylinderköpfe und Innenteile für Werkstätten und Privatkunden in ganz Europa.",
     "searchLabel": "Nach Motorcode suchen",
     "searchHint": "Nach Motorcode suchen, z. B. B58B30B",
     "search": "Suchen",
@@ -80,13 +80,13 @@
       "all": "Alle {count} Inserate, mit Filtern"
     },
     "studio": {
-      "title": "Aus dem Studio",
-      "note": "Studio-Renderings, erstellt aus unseren Fotos dieser drei Motoren. Jedes Inserat zeigt die Originalfotos.",
+      "title": "Motoren im Detail",
+      "note": "Originalfotos aus unserem Lager",
       "view": "Inserat ansehen"
     },
     "byCar": "Oder nach Fahrzeug",
     "finder": {
-      "title": "Sie kennen das Fahrzeug, aber nicht den Code?",
+      "title": "Motor finden",
       "body": "Wählen Sie das Fahrzeug. Wir zeigen den Motor, mit dem es ab Werk gebaut wurde, und was wir dazu haben.",
       "confirm": "Die Versionen unterscheiden sich nach Baujahr, Leistung und Software. Senden Sie die FIN mit Ihrer Anfrage, und wir bestätigen den genauen Motor vor der Bestellung.",
       "make": "Marke",
@@ -134,7 +134,7 @@
       "source": "Sagen Sie uns, was Sie brauchen"
     },
     "order": {
-      "title": "So läuft eine Bestellung ab",
+      "title": "Von der Anfrage bis zur Lieferung",
       "lead": "Vier Schritte. Berechnet wird nichts, bevor Passgenauigkeit, Lieferumfang und Lieferpreis bestätigt sind.",
       "steps": {
         "find": {
@@ -163,7 +163,8 @@
         "delivery": "Lieferpreis, Lieferzeit und Verpackung, mit dem Spediteur für Ihre Adresse kalkuliert."
       },
       "linkDelivery": "So wird die Lieferung kalkuliert"
-    }
+    },
+    "location": "Lagerstandort: {country}"
   },
   "catalog": {
     "title": "Motorenbestand",
@@ -238,7 +239,8 @@
     "viewList": "Liste",
     "summary": "{count, plural, one {# Inserat} other {# Inserate}} von {makers}",
     "allOnRequest": "Preis und Verfügbarkeit auf Anfrage",
-    "familyTitle": "Motorbaureihe"
+    "familyTitle": "Motorbaureihe",
+    "quick": "Schnellansicht"
   },
   "pdp": {
     "engines": "Motoren",
@@ -319,7 +321,12 @@
     "counter": "{n} / {total}",
     "none": "Fotos senden wir auf Anfrage.",
     "zoomIn": "Vergrößern",
-    "zoomOut": "Verkleinern"
+    "zoomOut": "Verkleinern",
+    "browseKeys": "Pfeiltasten zum Blättern · + / − für Zoom",
+    "panKeys": "Ziehen oder Pfeiltasten zum Verschieben · 0 zum Zurücksetzen",
+    "browseTouch": "Wischen zum Blättern · Mit zwei Fingern zoomen",
+    "panTouch": "Ziehen zum Verschieben · Tippen zum Zurücksetzen",
+    "markings": "Foto der Kennzeichnung anzeigen"
   },
   "sourcing": {
     "metaTitle": "Motorbeschaffung",
@@ -515,7 +522,7 @@
     "ways": {
       "photos": {
         "title": "Unsere eigenen Fotos",
-        "text": "Jedes Inserat zeigt unsere Fotos dessen, was angeboten wird. Renderings verwenden wir nur auf der Startseite, und sie sind gekennzeichnet."
+        "text": "Jedes Inserat zeigt unsere Fotos dessen, was angeboten wird."
       },
       "sources": {
         "title": "Werte mit ihrer Quelle",
@@ -1053,7 +1060,8 @@
     "openListing": "Inserat öffnen",
     "differs": "abweichend",
     "notStated": "Keine Angabe",
-    "photo": "Foto"
+    "photo": "Foto",
+    "differences": "Nur Unterschiede zwischen den Angeboten anzeigen"
   },
   "common": {
     "next": "Verwandte Themen",

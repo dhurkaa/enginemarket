@@ -65,7 +65,7 @@
     "h1a": "BMW and",
     "h1b": "Mercedes",
     "h1c": "engines",
-    "lead": "Engine assemblies, cylinder heads and internal parts for workshops and private buyers across Europe. Search by engine code or by your car, or ask us to source one.",
+    "lead": "Engine assemblies, cylinder heads and internal parts for workshops and private buyers across Europe.",
     "searchLabel": "Search by engine code",
     "searchHint": "Search by engine code, e.g. B58B30B",
     "search": "Search",
@@ -80,13 +80,13 @@
       "all": "All {count} listings, with filters"
     },
     "studio": {
-      "title": "From the studio",
-      "note": "Studio renders made from our photographs of these three engines. Each listing shows the original photographs.",
+      "title": "Engine profiles",
+      "note": "Original photographs from our inventory",
       "view": "View the listing"
     },
     "byCar": "Or by car",
     "finder": {
-      "title": "Know the car, not the code?",
+      "title": "Find your engine",
       "body": "Pick the car. We show the engine it was built with at the factory and what we hold for it.",
       "confirm": "Versions differ by year, output and software. Send the VIN with your request and we confirm the exact engine before you order.",
       "make": "Make",
@@ -134,7 +134,7 @@
       "source": "Tell us what you need"
     },
     "order": {
-      "title": "How an order goes",
+      "title": "From enquiry to delivery",
       "lead": "Four steps. Nothing is charged until the fit, the contents and the delivery price are confirmed.",
       "steps": {
         "find": {
@@ -163,7 +163,8 @@
         "delivery": "Delivery cost, lead time and packaging, priced with the carrier for your address."
       },
       "linkDelivery": "How delivery is priced"
-    }
+    },
+    "location": "Stock in {country}"
   },
   "catalog": {
     "title": "Engine inventory",
@@ -238,7 +239,8 @@
     "viewList": "List",
     "summary": "{count, plural, one {# listing} other {# listings}} from {makers}",
     "allOnRequest": "Price and stock on request",
-    "familyTitle": "Engine family"
+    "familyTitle": "Engine family",
+    "quick": "Quick view"
   },
   "pdp": {
     "engines": "Engines",
@@ -319,7 +321,12 @@
     "counter": "{n} / {total}",
     "none": "Photographs are sent on request.",
     "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "zoomOut": "Zoom out",
+    "browseKeys": "Arrow keys to browse · + / − to zoom",
+    "panKeys": "Drag or use the arrow keys to pan · 0 to reset",
+    "browseTouch": "Swipe to browse · Pinch to zoom",
+    "panTouch": "Drag to move · Tap to reset",
+    "markings": "Show identification photo"
   },
   "sourcing": {
     "metaTitle": "Engine sourcing",
@@ -515,7 +522,7 @@
     "ways": {
       "photos": {
         "title": "Our own photographs",
-        "text": "Every listing shows our photographs of what is on offer. Renders are used only on the home page and are labelled."
+        "text": "Every listing shows our photographs of what is on offer."
       },
       "sources": {
         "title": "Values with their source",
@@ -1053,7 +1060,8 @@
     "openListing": "Open listing",
     "differs": "differs",
     "notStated": "Not stated",
-    "photo": "Photograph"
+    "photo": "Photograph",
+    "differences": "Show only differences between units"
   },
   "common": {
     "next": "Related",

@@ -311,3 +311,231 @@
     opacity: 0.6;
   }
 }
+/* Main navigation. Use one indicator that travels between links. */
+.nav-indicator {
+  transition:
+    transform 310ms var(--ease),
+    width 240ms var(--ease);
+}
+.nav-engines button svg {
+  transition: rotate var(--t-menu) var(--ease);
+}
+.nav-engines button[aria-expanded="true"] svg {
+  rotate: -90deg;
+}
+.nav-stock {
+  transform: translateY(-6px);
+  transition:
+    opacity var(--t-menu),
+    transform var(--t-card) var(--ease),
+    visibility 0s linear var(--t-menu),
+    display var(--t-menu) allow-discrete;
+}
+.nav-stock[data-open="true"] {
+  transform: none;
+  transition-delay: 0s;
+}
+.nav-stock a {
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity var(--t-menu),
+    transform var(--t-card) var(--ease);
+}
+.nav-stock[data-open="true"] a {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(30ms + var(--i) * 24ms);
+}
+.nav-stock svg,
+.source-link svg,
+.profile__detail svg {
+  transition: transform var(--t-menu) var(--ease);
+}
+.nav-stock a:hover svg,
+.profile__detail:hover svg,
+.source-link:hover svg {
+  transform: translateX(4px);
+}
+.menu-sheet.dialog-anim[data-state="closing"] {
+  transform: translateY(-10px);
+  transition-duration: 190ms;
+}
+.menu-sheet[data-state="closing"] nav a {
+  transition-duration: 140ms;
+}
+@keyframes masked-line {
+  from {
+    transform: translateY(104%);
+  }
+}
+@keyframes engine-arrival {
+  from {
+    opacity: 0.3;
+    transform: translate(3%, 1%) scale(1.045);
+  }
+}
+@keyframes angle-in {
+  from {
+    opacity: 0.62;
+    transform: translateX(1.4%) scale(1.01);
+  }
+}
+@keyframes engine-drift {
+  to {
+    transform: translateY(6%) scale(0.98);
+  }
+}
+@keyframes profile-focus {
+  from {
+    transform: scale(0.94) translateY(2%);
+  }
+  to {
+    transform: scale(1.04) translateY(-2%);
+  }
+}
+@keyframes detail-focus {
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(0.92);
+  }
+}
+@keyframes unveil {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-lines > span:first-child > span,
+  .hero-lines > .hero-pair > span {
+    animation: masked-line 670ms var(--ease) backwards;
+  }
+  .hero-lines > .hero-pair > span:first-child {
+    animation-delay: 65ms;
+  }
+  .hero-lines > .hero-pair > span:last-child {
+    animation-delay: 130ms;
+  }
+  .hero-lens {
+    animation: engine-arrival 880ms var(--ease) backwards;
+  }
+  .hero-lens__move {
+    transform: translate(var(--pan-x, 0), var(--pan-y, 0));
+    transition: transform 440ms var(--ease);
+  }
+  .hero-frame {
+    animation: angle-in var(--t-card) var(--ease) backwards;
+  }
+  .view-caption {
+    animation: seq-fade 560ms var(--ease) 200ms backwards;
+  }
+  .reveal-armed [data-reveal="curtain"][data-shown="anim"] {
+    animation: unveil 760ms var(--ease) both;
+  }
+  .reveal-armed [data-reveal="curtain"]:not([data-shown]) {
+    transform: none;
+  }
+  .hero-search .finder {
+    transition: max-width var(--t-card) var(--ease);
+  }
+  @media (min-width: 1151px) {
+    .hero-search .finder:focus-within {
+      max-width: min(390px, 64%);
+    }
+  }
+  .hero-search .finder:focus-within .search {
+    box-shadow: 0 0 0 1px #fff4;
+  }
+  .finder__panel:not([hidden]) {
+    animation: seq-rise var(--t-menu) var(--ease);
+  }
+  .finder__panel [role="option"] {
+    animation: seq-fade var(--t-menu) var(--ease);
+  }
+  @supports (animation-timeline: view()) {
+    .profile__detail img {
+      animation: detail-focus linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @media (min-width: 900px) {
+      .home-hero {
+        view-timeline: --hero;
+      }
+      .home-hero__stage {
+        animation: engine-drift linear both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 85%;
+      }
+      .profile-scroll {
+        view-timeline: --profiles;
+      }
+      .profile-scroll[data-pinned] .profile__photo [data-engine-photo] {
+        animation: profile-focus linear both;
+        animation-timeline: --profiles;
+        animation-range: cover 15% cover 85%;
+      }
+    }
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .hero-lines > .hero-pair > span {
+    animation: none;
+  }
+  .hero-lines > .hero-pair {
+    animation: line-up 580ms var(--ease) 60ms backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
+}
+@media print {
+  .reveal-armed [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  html[data-engine-transition]::view-transition-group(inspected-engine) {
+    animation-duration: 480ms;
+    animation-timing-function: var(--ease);
+  }
+  html[data-engine-transition]::view-transition-old(root),
+  html[data-engine-transition]::view-transition-new(root) {
+    animation-duration: 210ms;
+  }
+  html[data-engine-transition]::view-transition-image-pair(inspected-engine) {
+    isolation: isolate;
+    overflow: clip;
+  }
+  html[data-engine-transition]::view-transition-old(inspected-engine),
+  html[data-engine-transition]::view-transition-new(inspected-engine) {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    animation-duration: 360ms;
+  }
+}
+@starting-style {
+  .nav-stock[data-open="true"] {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  .nav-stock[data-open="true"] a {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

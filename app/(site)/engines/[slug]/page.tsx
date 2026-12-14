@@ -119,7 +119,7 @@ export default async function EnginePage({ params }: Props) {
   const label = `${e.manufacturer} ${code}`;
 
   return (
-    <main>
+    <main className="engine-sheet">
       <JsonLd data={productData} />
       <JsonLd
         data={breadcrumbLd(site.url, [
@@ -135,11 +135,7 @@ export default async function EnginePage({ params }: Props) {
         />
 
         <div className="pdp">
-          <div className="pdp__media">
-            <Gallery title={title} caption={t("photos")} photos={e.photos.map((p) => ({ url: p.url, alt: p.alt, cut: cutoutFor(p.url) }))} />
-          </div>
-
-          <section className="pdp__info seq" aria-labelledby="engine-h">
+          <header className="pdp__identity seq">
             <div className="pdp__top" data-seq style={d(60)}>
               <p className="pdp__maker">{e.manufacturer}</p>
               {kind && <span className="pill">{kind}</span>}
@@ -153,7 +149,20 @@ export default async function EnginePage({ params }: Props) {
                 {detail && <span className="muted"> · {detail}</span>}
               </p>
             )}
-            <div className="offer" data-seq style={d(240)}>
+          </header>
+
+          <div className="pdp__media">
+            <Gallery
+              title={title}
+              caption={t("photos")}
+              photos={e.photos.map(({ url, alt, width, height, role }) => ({ url, alt, width, height, role, cut: cutoutFor(url) }))}
+              sku={e.sku}
+              rows={rows}
+            />
+          </div>
+
+          <section className="pdp__info seq" aria-labelledby="engine-h">
+            <div className="offer" data-seq="fade" style={d(200)}>
               <div className="offer__head">
                 <p className="status status--lg" data-status={stock}>
                   {t(`status.${stock}`)}
@@ -196,39 +205,39 @@ export default async function EnginePage({ params }: Props) {
               </div>
             </div>
 
-            <div className="spec-head" data-seq="fade" style={d(320)}>
-              <h2 className="label">{t("thisUnit")}</h2>
-              <p className="label">
-                {t("sku")} <span className="data">{e.sku}</span>
-              </p>
-            </div>
-            <dl className="spec" data-seq="fade" style={d(340)}>
-              {rows.map((r) => (
-                <div key={r.label}>
-                  <dt>{r.label}</dt>
-                  <dd className={r.data ? "data" : undefined}>
-                    {r.value}
-                    {r.note && <small className="spec__note">{r.note}</small>}
-                  </dd>
-                </div>
-              ))}
-              {printRows.map((r) => (
-                <div key={r.label} className="print-only">
-                  <dt>{r.label}</dt>
-                  <dd>{r.value}</dd>
-                </div>
-              ))}
-            </dl>
-            {e.mileageKm.value == null && e.condition.value == null && e.testStatus.value == null ? (
-              <p className="disclosure" data-seq="fade" style={{ ...d(360), marginTop: 18 }}>
-                <Info size={16} />
-                <span>{t("unverified")}</span>
-              </p>
-            ) : (
-              <p className="spec__legend" data-seq="fade" style={d(360)}>
-                {t("legend")}
-              </p>
-            )}
+            <details className="unit-specs" open>
+              <summary className="spec-head">
+                <h2 className="label">{t("thisUnit")}</h2>
+                <span className="label">
+                  {t("sku")} <span className="data">{e.sku}</span>
+                </span>
+              </summary>
+              <dl className="spec">
+                {rows.map((r) => (
+                  <div key={r.label}>
+                    <dt>{r.label}</dt>
+                    <dd className={r.data ? "data" : undefined}>
+                      {r.value}
+                      {r.note && <small className="spec__note">{r.note}</small>}
+                    </dd>
+                  </div>
+                ))}
+                {printRows.map((r) => (
+                  <div key={r.label} className="print-only">
+                    <dt>{r.label}</dt>
+                    <dd>{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {e.mileageKm.value == null && e.condition.value == null && e.testStatus.value == null ? (
+                <p className="disclosure" style={{ marginTop: 18 }}>
+                  <Info size={16} />
+                  <span>{t("unverified")}</span>
+                </p>
+              ) : (
+                <p className="spec__legend">{t("legend")}</p>
+              )}
+            </details>
             {stats.count > 0 && (
               <div className="pdp__reviews" data-seq="fade" style={d(440)}>
                 <ReviewSummary count={stats.count} average={stats.average} link />

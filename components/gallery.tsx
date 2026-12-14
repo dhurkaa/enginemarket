@@ -1,84 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Arrow, Close, Expand } from "@/components/icons";
+import { Expand } from "@/components/icons";
 import { useDialog } from "@/components/use-dialog";
+import { Filmstrip, PhotoArrows, PhotoLayers, type GalleryPhoto, type UnitData } from "@/components/gallery-photos";
 
-export type GalleryPhoto = {
-  url: string;
-  alt: string;
-  cut: { url: string } | null;
-};
+export type { GalleryPhoto } from "@/components/gallery-photos";
 
-export function Gallery({ photos, title, caption }: { photos: GalleryPhoto[]; title: string; caption: string }) {
+const loadInspector = () => import("@/components/inspection-view");
+const InspectionView = dynamic(loadInspector);
+
+type Props = UnitData & { photos: GalleryPhoto[]; title: string; caption: string };
+
+export function Gallery({ photos, title, caption, sku, rows }: Props) {
   const t = useTranslations("gallery");
-  const n = photos.length;
-  const [i, setI] = useState(0);
-  const [shown, setShown] = useState(0);
-  const [loaded, setLoaded] = useState(true);
-  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const [index, pick] = useState(0);
+  const [boxRef, box] = useDialog();
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const [boxRef, box] = useDialog({ onClose: () => setZoom(null) });
-
-  const pick = useCallback(
-    (k: number) => {
-      setZoom(null);
-      if (k === i) return;
-      setLoaded(k === shown);
-      setI(k);
-    },
-    [i, shown],
-  );
-  const go = useCallback((d: number) => pick((i + d + n) % n), [pick, i, n]);
-
-  useEffect(() => {
-    if (!loaded || i === shown) return;
-    const id = window.setTimeout(() => setShown(i), 400);
-    return () => window.clearTimeout(id);
-  }, [loaded, i, shown]);
-
-  useEffect(() => {
-    document.getElementById(`thumb-${i}`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [i]);
-
-  useEffect(() => {
-    if (!box.open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [box.open, go]);
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  };
-  // A zoomed photograph is moved with the finger, so the stamping in a corner can be brought into view.
-  // The picture is scaled about a point; moving that point the other way by the drag, divided by what the
-  // scale adds, moves the picture exactly as far as the finger went.
-  const ZOOM = 2.2;
-  const onTouchPan = (e: React.TouchEvent<HTMLElement>) => {
-    const s = touch.current;
-    if (!s || !zoom) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const dx = e.touches[0].clientX - s.x;
-    const dy = e.touches[0].clientY - s.y;
-    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    const clamp = (v: number) => Math.min(100, Math.max(0, v));
-    setZoom((z) => (z ? { x: clamp(z.x - (dx / ((ZOOM - 1) * r.width)) * 100), y: clamp(z.y - (dy / ((ZOOM - 1) * r.height)) * 100) } : z));
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    const s = touch.current;
-    touch.current = null;
-    if (!s || zoom) return;
-    const dx = e.changedTouches[0].clientX - s.x;
-    const dy = e.changedTouches[0].clientY - s.y;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
-  };
-
+  const swiped = useRef(false);
+  const n = photos.length;
   if (n === 0) {
     return (
       <div className="gallery__main">
@@ -89,115 +31,73 @@ export function Gallery({ photos, title, caption }: { photos: GalleryPhoto[]; ti
     );
   }
 
-  const base = photos[shown];
-  const next = photos[i];
-  const counter = t("counter", { n: i + 1, total: n });
-  const stageImg = (p: GalleryPhoto) => p.cut?.url ?? p.url;
-  const zoomAt = (e: React.MouseEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
-  };
+  const go = (by: number) => pick((i) => (i + by + n) % n);
+  const label = t("label", { title });
+  const selection = { index, photos, pick };
 
   return (
-    <div className="gallery" role="group" aria-roledescription="carousel" aria-label={t("label", { title })}>
-      <div className="gallery__thumbs">
-        {photos.map((ph, k) => (
-          <button key={ph.url} id={`thumb-${k}`} type="button" aria-label={t("show", { n: k + 1, total: n })} aria-current={k === i} onClick={() => pick(k)}>
-            <Image src={ph.url} alt="" fill sizes="76px" />
-          </button>
-        ))}
-      </div>
-
+    <div
+      className="gallery"
+      role="group"
+      aria-label={label}
+      onKeyDown={(event) => {
+        if (box.open || event.altKey || event.ctrlKey || event.metaKey) return;
+        const next = { ArrowLeft: (index + n - 1) % n, ArrowRight: (index + 1) % n, Home: 0, End: n - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        pick(next);
+        const strip = (event.target as HTMLElement).closest(".gallery__thumbs");
+        (strip?.children[next] as HTMLElement | undefined)?.focus({ preventScroll: true });
+      }}
+    >
       <div className="gallery__main">
-        <div
-          className={`stage ${next.cut ? "stage--cut" : "stage--photo"}`}
-          data-loading={!loaded}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight") go(1);
-            if (e.key === "ArrowLeft") go(-1);
-          }}
-        >
-          <div className="photo-layer" aria-hidden={i !== shown}>
-            <Image src={stageImg(base)} alt={i === shown ? base.alt : ""} fill preload={shown === 0} sizes="(max-width: 980px) 100vw, 680px" />
-          </div>
-          {i !== shown && (
-            <div key={next.url} className="photo-layer photo-layer--next" data-loaded={loaded} onAnimationEnd={() => setShown(i)}>
-              <Image src={stageImg(next)} alt={next.alt} fill sizes="(max-width: 980px) 100vw, 680px" onLoad={() => setLoaded(true)} />
-            </div>
-          )}
-          <span className="stage__bar" aria-hidden="true" />
-          {n > 1 && (
-            <>
-              <button className="stage__btn stage__prev" type="button" aria-label={t("prev")} onClick={() => go(-1)}>
-                <ArrowLeft size={18} />
-              </button>
-              <button className="stage__btn stage__next" type="button" aria-label={t("next")} onClick={() => go(1)}>
-                <Arrow size={18} className="" />
-              </button>
-            </>
-          )}
-          <button className="stage__btn stage__expand" type="button" aria-label={t("expand")} onClick={(e) => box.show(e.currentTarget)}>
-            <Expand size={18} />
+        <div className="stage">
+          <button
+            type="button"
+            className="stage__inspect"
+            aria-label={t("expand")}
+            aria-haspopup="dialog"
+            onPointerEnter={loadInspector}
+            onFocus={loadInspector}
+            onTouchStart={(e) => {
+              swiped.current = false;
+              touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            }}
+            onTouchCancel={() => {
+              touch.current = null;
+            }}
+            onTouchEnd={(e) => {
+              const start = touch.current;
+              touch.current = null;
+              if (!start) return;
+              const dx = e.changedTouches[0].clientX - start.x;
+              const dy = e.changedTouches[0].clientY - start.y;
+              swiped.current = Math.abs(dx) > 12 || Math.abs(dy) > 12;
+              if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
+            }}
+            onClick={(e) => {
+              if (!swiped.current || !e.detail) box.show(e.currentTarget);
+              swiped.current = false;
+            }}
+          >
+            <PhotoLayers photos={photos} index={index} />
+            <span className="stage__btn stage__expand">
+              <Expand size={20} />
+              <span>{t("expand")}</span>
+            </span>
           </button>
+          {n > 1 && <PhotoArrows go={go} />}
         </div>
         <div className="gallery__caption">
           <span>{caption}</span>
           <span className="tnum" aria-live="polite">
-            {counter}
+            {t("counter", { n: index + 1, total: n })}
           </span>
         </div>
       </div>
-
-      <dialog ref={boxRef} className="lightbox dialog-anim" aria-label={t("label", { title })}>
-        <div className="lightbox__bar">
-          <span className="tnum">
-            {title} · {counter}
-          </span>
-          <span style={{ display: "flex", gap: 6 }}>
-            <button className="icon-btn lightbox__zoom" type="button" aria-pressed={zoom != null} onClick={() => setZoom((z) => (z ? null : { x: 50, y: 50 }))}>
-              {zoom ? t("zoomOut") : t("zoomIn")}
-            </button>
-            <button className="icon-btn" type="button" aria-label={t("close")} onClick={box.hide}>
-              <Close size={22} />
-            </button>
-          </span>
-        </div>
-        <div
-          className="lightbox__frame"
-          data-zoom={zoom != null}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchPan}
-          onTouchEnd={onTouchEnd}
-          onClick={(e) => {
-            const at = zoomAt(e);
-            setZoom((z) => (z ? null : at));
-          }}
-          onMouseMove={(e) => {
-            if (zoom) setZoom(zoomAt(e));
-          }}
-        >
-          <Image
-            key={next.url}
-            src={next.url}
-            alt={next.alt}
-            fill
-            sizes="100vw"
-            quality={88}
-            style={zoom ? { transform: `scale(${ZOOM})`, transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
-          />
-        </div>
-        {n > 1 && (
-          <>
-            <button className="stage__btn stage__prev" type="button" aria-label={t("prev")} onClick={() => go(-1)}>
-              <ArrowLeft size={18} />
-            </button>
-            <button className="stage__btn stage__next" type="button" aria-label={t("next")} onClick={() => go(1)}>
-              <Arrow size={18} className="" />
-            </button>
-          </>
-        )}
+      {n > 1 && <Filmstrip {...selection} />}
+      <dialog ref={boxRef} className="lightbox dialog-anim" aria-label={label}>
+        {box.open && <InspectionView {...selection} title={title} sku={sku} rows={rows} close={box.hide} />}
       </dialog>
     </div>
   );

@@ -1,5 +1,8 @@
 import { pageAlternates } from "@/lib/seo/alternates";
 import type { Metadata } from "next";
+import Image from "next/image";
+import { brandPhoto } from "@/lib/brand-photos";
+import { cutoutFor } from "@/lib/cutouts";
 import { getTranslations } from "next-intl/server";
 import { getPublicSettings } from "@/lib/settings";
 import { engineById } from "@/lib/inventory/public";
@@ -25,7 +28,9 @@ export default async function ContactPage({ searchParams }: Props) {
   const topic: ContactTopic = (CONTACT_TOPICS as readonly string[]).includes(type) ? (type as ContactTopic) : "general";
   const engineId = one("engine");
   const e = /^em-\d{4,}$/.test(engineId) ? await engineById(engineId) : null;
-  const engine = e ? { id: e.id, label: `${e.manufacturer} ${displayCode(e.code)}`, href: enginePath(e) } : null;
+  const photo = e?.photos[0];
+  const engine = e ? { id: e.id, label: `${e.manufacturer} ${displayCode(e.code)}`, href: enginePath(e), image: photo && (cutoutFor(photo.url)?.url ?? photo.url) } : null;
+  const detail = brandPhoto("pistons");
   const settings = await getPublicSettings();
   const email = settings.contact.email;
   const { phone, hours, address } = settings.contact;
@@ -40,6 +45,9 @@ export default async function ContactPage({ searchParams }: Props) {
           <p className="lead" data-seq style={{ ["--d" as string]: "180ms" }}>
             {t("lead")}
           </p>
+          <div className="contact__photo">
+            <Image src={detail.url} alt={detail.alt} fill sizes="(max-width: 900px) 1px, 40vw" />
+          </div>
           <div className="points" data-seq style={{ ["--d" as string]: "260ms" }}>
             <h2>{t("pointsTitle")}</h2>
             <dl>
@@ -85,7 +93,7 @@ export default async function ContactPage({ searchParams }: Props) {
           )}
         </div>
 
-        <section className="form-card seq-card" aria-labelledby="enquiry-h" id="enquiry">
+        <section className="form-card light-panel" aria-labelledby="enquiry-h" id="enquiry">
           <div className="form-card__head">
             <h2 id="enquiry-h">{t("formTitle")}</h2>
             <p>{t("formLine")}</p>

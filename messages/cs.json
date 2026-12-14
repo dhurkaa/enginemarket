@@ -65,7 +65,7 @@
     "h1a": "Motory",
     "h1b": "BMW a",
     "h1c": "Mercedes",
-    "lead": "Kompletní motory, hlavy válců a vnitřní díly pro servisy i soukromé zákazníky v celé Evropě. Hledejte podle kódu motoru nebo podle auta, případně nás požádejte, abychom motor zajistili.",
+    "lead": "Kompletní motory, hlavy válců a vnitřní díly pro servisy i soukromé zákazníky v celé Evropě.",
     "searchLabel": "Hledat podle kódu motoru",
     "searchHint": "Hledat podle kódu motoru, např. B58B30B",
     "search": "Hledat",
@@ -80,13 +80,13 @@
       "all": "Všech {count} nabídek s filtry"
     },
     "studio": {
-      "title": "Ze studia",
-      "note": "Studiové vizualizace vytvořené z našich fotografií těchto tří motorů. Každá nabídka zobrazuje původní fotografie.",
+      "title": "Motory zblízka",
+      "note": "Původní fotografie z našeho skladu",
       "view": "Zobrazit nabídku"
     },
     "byCar": "Nebo podle auta",
     "finder": {
-      "title": "Znáte auto, ne kód?",
+      "title": "Najděte svůj motor",
       "body": "Vyberte auto. Ukážeme motor, se kterým bylo vyrobeno, a co k němu máme.",
       "confirm": "Verze se liší podle roku, výkonu a softwaru. Pošlete s požadavkem VIN a přesný motor potvrdíme ještě před objednávkou.",
       "make": "Značka",
@@ -134,7 +134,7 @@
       "source": "Napište, co potřebujete"
     },
     "order": {
-      "title": "Jak probíhá objednávka",
+      "title": "Od poptávky po doručení",
       "lead": "Čtyři kroky. Nic neúčtujeme, dokud není potvrzena kompatibilita, obsah dodávky a cena dopravy.",
       "steps": {
         "find": {
@@ -163,7 +163,8 @@
         "delivery": "Cena dopravy, termín a balení, naceněné s dopravcem pro vaši adresu."
       },
       "linkDelivery": "Jak se určuje cena dopravy"
-    }
+    },
+    "location": "Sklad: {country}"
   },
   "catalog": {
     "title": "Nabídka motorů",
@@ -238,7 +239,8 @@
     "viewList": "Seznam",
     "summary": "{count, plural, one {# nabídka} few {# nabídky} other {# nabídek}} od výrobců {makers}",
     "allOnRequest": "Cena a dostupnost na vyžádání",
-    "familyTitle": "Řada motorů"
+    "familyTitle": "Řada motorů",
+    "quick": "Rychlý náhled"
   },
   "pdp": {
     "engines": "Motory",
@@ -319,7 +321,12 @@
     "counter": "{n} / {total}",
     "none": "Fotografie posíláme na vyžádání.",
     "zoomIn": "Přiblížit",
-    "zoomOut": "Oddálit"
+    "zoomOut": "Oddálit",
+    "browseKeys": "Šipkami procházejte snímky · + / − pro přiblížení a oddálení",
+    "panKeys": "Posouvejte tažením nebo šipkami · 0 obnoví původní velikost",
+    "browseTouch": "Přejetím měníte snímky · Dvěma prsty přibližujete",
+    "panTouch": "Tažením posunete · Klepnutím obnovíte původní velikost",
+    "markings": "Zobrazit fotografii označení"
   },
   "sourcing": {
     "metaTitle": "Zajištění motoru",
@@ -515,7 +522,7 @@
     "ways": {
       "photos": {
         "title": "Naše vlastní fotografie",
-        "text": "Každá nabídka ukazuje naše fotografie toho, co nabízíme. Vizualizace používáme jen na úvodní stránce a jsou označeny."
+        "text": "Každá nabídka ukazuje naše fotografie toho, co nabízíme."
       },
       "sources": {
         "title": "Hodnoty se zdrojem",
@@ -1053,7 +1060,8 @@
     "openListing": "Otevřít nabídku",
     "differs": "liší se",
     "notStated": "Neuvedeno",
-    "photo": "Fotografie"
+    "photo": "Fotografie",
+    "differences": "Zobrazit jen rozdíly mezi kusy"
   },
   "common": {
     "next": "Související",

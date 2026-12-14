@@ -63,7 +63,9 @@ export function EngineActions({ engine, summary, quoteHref, fitHref, buy }: { en
     const el = anchor.current;
     if (!el || !("IntersectionObserver" in window)) return;
     document.body.classList.add("has-buy-bar");
-    const io = new IntersectionObserver(([e]) => setBar(!e.isIntersecting));
+    // A sliver of the offer is not enough to reach either action on a phone.
+    const threshold = 0.95;
+    const io = new IntersectionObserver(([entry]) => setBar(entry.intersectionRatio < threshold), { threshold });
     io.observe(el);
     return () => {
       io.disconnect();

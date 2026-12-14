@@ -1,3 +1,4 @@
+import { engineTransition } from "@/lib/engine-transition";
 import { demoMode } from "@/lib/demo";
 import { ogLocales, toLocale } from "@/i18n/config";
 import type { Metadata, Viewport } from "next";
@@ -37,7 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={locale} className={fontClasses} suppressHydrationWarning>
       <head>
-        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: engineTransition }} />
       </head>
       <body>
         <a className="skip-link" href="#main">

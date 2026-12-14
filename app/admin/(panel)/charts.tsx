@@ -5,7 +5,7 @@
 // numbers as a table underneath ("Show the numbers"), and each mark says its value on hover.
 
 /** The one series colour. Checked on the white card with the dataviz skill's validator: lightness, chroma and 3:1 contrast pass. */
-const SERIES = "#257de0";
+const SERIES = "#455a61";
 const GRID = "#e4e6e3";
 const TEXT = "#5f6768";
 const INK = "#182022";
@@ -104,9 +104,9 @@ export function Columns({
               </rect>
               {h > 0 &&
                 (up ? (
-                  <path d={column(x, y(p.value), bar, h)} fill={SERIES} pointerEvents="none" />
+                  <path className="chart-column" d={column(x, y(p.value), bar, h)} fill={SERIES} pointerEvents="none" />
                 ) : (
-                  <path d={column(x, y(0), bar, h)} fill={SERIES} transform={`rotate(180 ${x + bar / 2} ${y(0) + h / 2})`} pointerEvents="none" />
+                  <path className="chart-column" d={column(x, y(0), bar, h)} fill={SERIES} transform={`rotate(180 ${x + bar / 2} ${y(0) + h / 2})`} pointerEvents="none" />
                 ))}
               {labelled.has(i) && p.value !== 0 && (
                 <text x={x + bar / 2} y={up ? y(p.value) - 5 : y(p.value) + 13} textAnchor="middle" fontSize="11" fill={INK} fontFamily="var(--font-mono)" pointerEvents="none">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLinker } from "@/i18n/link";
-import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Close, Filter, Grid, Rows } from "@/components/icons";
@@ -216,11 +216,70 @@ export function CatalogFilters({ groups, total }: { groups: FilterGroup[]; total
   );
 }
 
+type Chip = { label: string; href: string };
+
+/** Keep a retiring label for its exit only. Its link is inert as soon as the URL changes. */
+export function FilterChips({ active }: { active: Chip[] }) {
+  const t = useTranslations("catalog");
+  const [previous, remember] = useState(active);
+  const [leaving, retire] = useState<Chip[]>([]);
+  if (previous !== active) {
+    remember(active);
+    retire(previous.filter((chip) => !active.some((a) => a.label === chip.label)));
+  }
+  if (!active.length && !leaving.length) return null;
+  return (
+    <ul className="active-filters">
+      {active.map((chip) => (
+        <li key={chip.label}>
+          <LiveLink href={chip.href} aria-label={t("remove", { label: chip.label })}>
+            {chip.label}
+            <Close size={14} />
+          </LiveLink>
+        </li>
+      ))}
+      {leaving.map((chip) => (
+        <li key={chip.label} data-leaving inert aria-hidden="true" onAnimationEnd={() => retire([])}>
+          <span>
+            {chip.label}
+            <Close size={14} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Grid or list. The choice is part of the address, so a shared link opens the same view. */
 export function ViewToggle({ value }: { value: "grid" | "list" }) {
-  const lp = useLinker();
   const t = useTranslations("catalog");
   const params = useSearchParams();
+  const bounds = useRef<Map<string, DOMRect> | null>(null);
+  const visible = () =>
+    Array.from(document.querySelectorAll<HTMLElement>("#results [data-listing]"))
+      .map((element) => ({ element, rect: element.getBoundingClientRect() }))
+      .filter(({ rect }) => rect.bottom > 0 && rect.top < window.innerHeight)
+      .slice(0, 8);
+
+  useLayoutEffect(() => {
+    const old = bounds.current;
+    bounds.current = null;
+    if (!old || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Keep travel short even when a result moves several rows. No measurements during animation.
+    for (const { element, rect } of visible()) {
+      const from = old.get(element.dataset.listing!);
+      const dx = from ? Math.max(-32, Math.min(32, from.left - rect.left)) : 0;
+      const dy = from ? Math.max(-24, Math.min(24, from.top - rect.top)) : 14;
+      element.animate?.(
+        [
+          { transform: `translate(${dx}px,${dy}px)`, opacity: 0.4 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 260, easing: getComputedStyle(element).getPropertyValue("--ease").trim() || "ease-out" },
+      );
+    }
+  }, [value]);
+
   const href = (v: "grid" | "list") => {
     const next = new URLSearchParams(params.toString());
     if (v === "list") next.set("view", "list");
@@ -229,11 +288,19 @@ export function ViewToggle({ value }: { value: "grid" | "list" }) {
     return s ? `/engines?${s}` : "/engines";
   };
   return (
-    <div className="view-toggle" role="group" aria-label={t("view")}>
-      <LiveLink href={lp(href("grid"))} aria-current={value === "grid" ? "true" : undefined} aria-label={t("viewGrid")} title={t("viewGrid")}>
+    <div
+      className="view-toggle"
+      role="group"
+      aria-label={t("view")}
+      onClickCapture={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        bounds.current = new Map(visible().map(({ element, rect }) => [element.dataset.listing!, rect]));
+      }}
+    >
+      <LiveLink href={href("grid")} aria-current={value === "grid" ? "true" : undefined} aria-label={t("viewGrid")} title={t("viewGrid")}>
         <Grid size={18} />
       </LiveLink>
-      <LiveLink href={lp(href("list"))} aria-current={value === "list" ? "true" : undefined} aria-label={t("viewList")} title={t("viewList")}>
+      <LiveLink href={href("list")} aria-current={value === "list" ? "true" : undefined} aria-label={t("viewList")} title={t("viewList")}>
         <Rows size={18} />
       </LiveLink>
     </div>

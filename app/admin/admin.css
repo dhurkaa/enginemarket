@@ -2978,3 +2978,231 @@ a.photo-frame:hover img,
     flex: 1 1 100%;
   }
 }
+/* Compact operational overview and navigation for the staff workspace. */
+.admin-side .brand {
+  font:
+    800 1.24rem/1.1 var(--font-manrope),
+    sans-serif;
+  letter-spacing: -0.045em;
+  gap: 10px;
+}
+.admin-side .brand svg {
+  width: 29px;
+}
+.admin-side {
+  overflow-y: auto;
+}
+.admin-nav__label {
+  color: #aab2b2;
+}
+.overview {
+  gap: 26px;
+}
+.overview .admin-head {
+  margin: 0;
+  align-items: center;
+}
+.overview h1 {
+  font-family: var(--font-manrope), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.overview h2[id] {
+  scroll-margin-top: 32px;
+}
+.overview :is(.admin-head, .kpis) .label,
+.overview h2.label {
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+.overview-index {
+  display: flex;
+  gap: clamp(16px, 2vw, 32px);
+  border-block: 1px solid var(--line-strong);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.overview-index a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 0.89rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.overview-index a:is(:hover, :focus-visible) {
+  box-shadow: inset 0 -2px var(--accent);
+  color: var(--accent-ink);
+  outline-offset: -2px;
+}
+.overview .queue b {
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+.overview .queue a {
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+}
+.overview .kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.overview .kpis dd {
+  overflow-wrap: anywhere;
+}
+.overview .kpis > div:nth-child(3) {
+  background: var(--graphite);
+  color: var(--paper);
+}
+.overview .kpis > div:nth-child(3) :is(dt, .kpis__before) {
+  color: #c9d0cd;
+}
+.overview .activity__key i[data-k="enquiries"],
+.overview .bars i[data-k="enquiries"] {
+  background: #898f8d;
+}
+.admin-main tbody tr:hover {
+  background-color: #f4f5f3;
+}
+.admin-main .seg a:focus-visible {
+  outline-offset: -3px;
+}
+.admin-main .seg a:not([aria-current]):hover {
+  background: var(--ivory);
+}
+.admin-main .chart-data summary {
+  padding-block: 10px;
+}
+@media (min-width: 1340px) {
+  .overview .kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 959px) {
+  .admin-side {
+    overflow: visible;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .admin-side nav,
+  .admin-side__user {
+    grid-column: 1/-1;
+  }
+  .admin-side nav {
+    max-width: calc(100vw - 1px);
+  }
+  .admin-side nav a,
+  .admin-side__user .btn,
+  .admin-side .palette-trigger,
+  .overview .seg a {
+    min-height: 44px;
+  }
+  .admin-side .palette-trigger {
+    width: auto;
+    min-width: 76px;
+  }
+  .admin-side .palette-trigger kbd {
+    display: none;
+  }
+  .admin-side__user {
+    padding-top: 8px;
+    gap: 6px;
+  }
+  .admin-side__who {
+    font-size: 0.78rem;
+    flex: 1 1 124px;
+  }
+  .admin-side__user .btn {
+    font-size: 0.78rem;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .overview {
+    gap: 20px;
+  }
+  .overview .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview .kpis > div {
+    padding: 14px 12px;
+  }
+  .overview .kpis dd:not(.kpis__before) {
+    font-size: 1.22rem;
+  }
+  .overview .queue a {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 14px 12px;
+  }
+  .overview-index {
+    gap: 16px;
+  }
+  .overview-index a {
+    font-size: 0.8rem;
+  }
+  .overview .admin-head > .flex {
+    gap: 8px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .overview .seg a {
+    font-size: 0.78rem;
+    padding: 0 9px;
+  }
+  .overview .admin-head .btn {
+    font-size: 0.82rem;
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .overview-index a,
+  .admin-main :is(.seg a, tbody tr, .saved-views a, .status-grid a),
+  .admin-side .palette-trigger,
+  .palette__row a {
+    transition:
+      color var(--t-micro),
+      background-color var(--t-micro),
+      box-shadow var(--t-micro);
+  }
+  .admin-main :is(.notice, .bulk-bar, .inline-confirm[open] form, .saved-views__save[open] form, .chart-data[open] table),
+  .palette[open] .palette__list {
+    animation: admin-enter var(--t-comp) var(--ease-out) backwards;
+  }
+  .overview .kpis dd:first-of-type,
+  .overview .activity {
+    animation: admin-enter var(--t-comp) var(--ease-out) backwards;
+  }
+  .overview .bars > span,
+  .chart-column {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: bar-in 360ms var(--ease-out) backwards;
+  }
+  .group-bars__bar {
+    transform-origin: left;
+    animation: stock-in 360ms var(--ease-out) backwards;
+  }
+  .admin-main section:has(> h2:target) {
+    animation: admin-enter var(--t-comp) var(--ease-out);
+  }
+}
+@keyframes admin-enter {
+  from {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+}
+@keyframes bar-in {
+  from {
+    scale: 1 0.68;
+    opacity: 0.65;
+  }
+}
+@keyframes stock-in {
+  from {
+    scale: 0.72 1;
+    opacity: 0.65;
+  }
+}

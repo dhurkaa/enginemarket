@@ -15,11 +15,11 @@ import { itemListLd } from "@/lib/seo/structured";
 import { searchTerm } from "@/lib/analytics/core";
 import { TrackOnce } from "@/components/analytics";
 import { displayCode, enginePath } from "@/lib/format";
-import { Chevron, Close } from "@/components/icons";
+import { Chevron } from "@/components/icons";
 import { EngineCard } from "@/components/engine-card";
 import { ShortlistStrip } from "@/components/shortlist";
 import { Finder } from "@/components/finder";
-import { CatalogFilters, CatalogProvider, LiveLink, ResultsRegion, SortControl, ViewToggle, type FilterGroup } from "@/components/catalog-live";
+import { CatalogFilters, CatalogProvider, FilterChips, LiveLink, ResultsRegion, SortControl, ViewToggle, type FilterGroup } from "@/components/catalog-live";
 
 type Params = Record<string, string | string[] | undefined>;
 type Props = { searchParams: Promise<Params> };
@@ -141,7 +141,7 @@ export default async function CatalogPage({ searchParams }: Props) {
   ];
 
   return (
-    <main>
+    <main className="inventory">
       <JsonLd
         data={breadcrumbLd(site.url, [
           { name: tn("homeCrumb"), path: lp("/") },
@@ -169,8 +169,9 @@ export default async function CatalogPage({ searchParams }: Props) {
           <p className="page-head__meta label" data-seq="fade" style={{ ["--d" as string]: "280ms" }}>
             {t("summary", { count: facets.total, makers: brands.map((b) => b.label.split(" / ")[0]).join(" · ") })}
           </p>
-          <div id="search" data-seq style={{ ["--d" as string]: "320ms", marginTop: 10, maxWidth: 710 }}>
+          <div id="search">
             <Finder
+              key={q.q + "/" + q.car}
               id="catalog-q"
               variant="dark"
               defaultValue={car ? carName(car.car) : q.q}
@@ -232,18 +233,7 @@ export default async function CatalogPage({ searchParams }: Props) {
                 </div>
               </div>
 
-              {active.length > 0 && (
-                <ul className="active-filters">
-                  {active.map((a) => (
-                    <li key={a.href}>
-                      <LiveLink href={lp(a.href)} aria-label={t("remove", { label: a.label })}>
-                        {a.label}
-                        <Close size={14} />
-                      </LiveLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <FilterChips active={active} />
 
               {page.items.length === 0 && cars.length > 0 ? null : page.items.length === 0 ? (
                 <div className="empty">
@@ -263,8 +253,8 @@ export default async function CatalogPage({ searchParams }: Props) {
                   <h2 className="sr-only">{t("listTitle")}</h2>
                   <ul className={`cards${q.view === "list" ? " cards--list" : ""}`}>
                     {page.items.map((e, i) => (
-                      <li key={e.id} data-reveal>
-                        <EngineCard s={summarise(e)} eager={i < 3} />
+                      <li key={e.id} data-listing={e.id}>
+                        <EngineCard s={summarise(e)} views={e.photos.map(({ url, alt, role }) => ({ url, alt, role }))} eager={i < 3} />
                       </li>
                     ))}
                   </ul>

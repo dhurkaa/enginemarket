@@ -34,28 +34,36 @@ export async function EngineAbout({ refData, code, parts }: { refData: EngineRef
                 <p>{refData.variant}</p>
               </div>
             )}
-            <h3 className="h3 about-engine__sub">{t("facts")}</h3>
-            <dl className="spec spec--tight">
-              {refData.facts.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd className="tnum">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <details className="reference-data" open>
+              <summary>
+                <h3 className="h3">{t("facts")}</h3>
+              </summary>
+              <dl className="spec spec--tight">
+                {refData.facts.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd className="tnum">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
           </div>
 
           <div className="about-engine__col" data-reveal style={{ ["--i" as string]: 1 }}>
-            <h3 className="h3 about-engine__sub about-engine__sub--first">{t("outputs")}</h3>
-            <dl className="spec spec--tight">
-              {refData.outputs.map(([version, rating]) => (
-                <div key={version}>
-                  <dt>{version}</dt>
-                  <dd className="tnum">{rating}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="about-engine__small muted">{t("outputsNote")}</p>
+            <details className="reference-data" open>
+              <summary>
+                <h3 className="h3">{t("outputs")}</h3>
+              </summary>
+              <dl className="spec spec--tight">
+                {refData.outputs.map(([version, rating]) => (
+                  <div key={version}>
+                    <dt>{version}</dt>
+                    <dd className="tnum">{rating}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="about-engine__small muted">{t("outputsNote")}</p>
+            </details>
 
             <h3 className="h3 about-engine__sub">{t("applications")}</h3>
             <ul className="about-engine__list">
@@ -65,14 +73,17 @@ export async function EngineAbout({ refData, code, parts }: { refData: EngineRef
             </ul>
             <p className="about-engine__small muted">{t("applicationsNote")}</p>
 
-            <h3 className="h3 about-engine__sub">{t("notes")}</h3>
-            <ul className="about-engine__list">
-              {parts && <li>{t("partsNote", { name: refData.name })}</li>}
-              {refData.notes.map((n) => (
-                <li key={n.slice(0, 32)}>{n}</li>
-              ))}
-            </ul>
-
+            <details className="reference-data" open>
+              <summary>
+                <h3 className="h3">{t("notes")}</h3>
+              </summary>
+              <ul className="about-engine__list">
+                {parts && <li>{t("partsNote", { name: refData.name })}</li>}
+                {refData.notes.map((n) => (
+                  <li key={n.slice(0, 32)}>{n}</li>
+                ))}
+              </ul>
+            </details>
             <details className="about-engine__sources">
               <summary>{t("sources", { count: refData.sources.length })}</summary>
               <ul>

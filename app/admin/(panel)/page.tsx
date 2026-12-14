@@ -103,7 +103,7 @@ export default async function AdminHome({ searchParams }: Props) {
   const totalActivity = o.series.reduce((n, d) => n + d.orders + d.enquiries, 0);
 
   return (
-    <div className="grid gap-8">
+    <div className="overview grid gap-8">
       <div className="admin-head">
         <div>
           <p className="label">Overview</p>
@@ -125,6 +125,15 @@ export default async function AdminHome({ searchParams }: Props) {
         </div>
       </div>
 
+      {(figures || may("inventory.read") || may("settings.read")) && (
+        <nav className="overview-index" aria-label="Overview sections">
+          <a href="#queue-h">Work queue</a>
+          {figures && <a href="#money-h">Sales</a>}
+          {figures && <a href="#figures-h">Trends</a>}
+          {may("inventory.read") && <a href="#stock-h">Stock</a>}
+          {may("settings.read") && <a href="#system-h">System</a>}
+        </nav>
+      )}
       {sp.denied && (
         <p className="notice notice--alert" role="alert">
           <span style={{ gridColumn: "1 / -1" }}>Your role does not allow that ({sp.denied}). Ask an owner if you need it.</span>
