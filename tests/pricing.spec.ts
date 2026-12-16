@@ -55,7 +55,8 @@ test.describe.serial("Public starting prices", () => {
     // The catalogue card.
     await visitor.goto("/engines");
     const card = visitor.locator("#results li", { hasText: B58.code }).first();
-    await expect(card).toContainText("From €9,200");
+    await expect(card).toContainText("Starting from");
+    await expect(card).toContainText("€9,200");
     // The listing page: amount, confirmation note, delivery wording and the full disclaimer.
     await visitor.goto(B58.path);
     const offer = visitor.locator(".offer");

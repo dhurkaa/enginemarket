@@ -35,9 +35,20 @@ export function renderDocument(d: OrderDocument, font: PdfFont): Buffer {
   const heading = d.kind === "invoice" && d.number ? `${title} ${d.number}` : `${title} ${d.orderRef}`;
   const doc = new PdfDoc(font, { title: heading, author: d.seller.name, subject: d.orderRef, lang: d.locale, created: new Date(d.issuedAt) });
 
-  // --- Head: the mark and name on the left, what this document is on the right ----------------------------
-  const slash = doc.text("///", LEFT, 70, { size: 15, bold: true, color: RED });
-  doc.text(d.seller.brand, LEFT + slash + 6, 70, { size: 15, bold: true, color: INK });
+  // --- Head: the brand on the left, what this document is on the right ----------------------------------
+  // The approved wordmark colours its E and M red; the PDF writer sets type, not artwork, so the name is
+  // typeset in those runs. Any other brand name is printed plainly.
+  const runs: [string, Rgb][] =
+    d.seller.brand === "EngineMarket"
+      ? [
+          ["E", RED],
+          ["ngine", INK],
+          ["M", RED],
+          ["arket", INK],
+        ]
+      : [[d.seller.brand, INK]];
+  let brandX = LEFT;
+  for (const [piece, color] of runs) brandX += doc.text(piece, brandX, 70, { size: 15, bold: true, color });
   doc.text(title, RIGHT, 66, { size: 18, bold: true, color: INK, align: "right" });
   doc.text(d.kind === "invoice" && d.number ? d.number : d.orderRef, RIGHT, 82, { size: 10.5, color: MUTED, align: "right" });
   doc.line(LEFT, 96, RIGHT, 96, { width: 1.2, color: INK });

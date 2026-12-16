@@ -173,7 +173,7 @@ export default async function EnginePage({ params }: Props) {
                 <p className="status status--lg" data-status={stock}>
                   {t(`status.${stock}`)}
                 </p>
-                <p className="offer__price">
+                <p className={`offer__price${startingFrom ? " offer__price--from" : ""}`}>
                   {e.price ? (
                     <>
                       <span className="data">{formatEur(e.price.amountEur, locale)}</span>
@@ -197,6 +197,7 @@ export default async function EnginePage({ params }: Props) {
                 summary={e.price ? formatEur(e.price.amountEur, locale) : startingFrom ? tp("from", { price: startingFrom }) : t(`status.${stock}`)}
                 quoteHref={ask("quote")}
                 fitHref={ask("fitment")}
+                askHref={ask("condition")}
                 buy={order.ok ? <AddToCart engineId={e.id} inCart={order.inCart} /> : undefined}
               />
               <ul className="assure">

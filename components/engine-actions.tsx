@@ -46,11 +46,26 @@ function FormDialog({
   );
 }
 
-export function EngineActions({ engine, summary, quoteHref, fitHref, buy }: { engine: Engine; summary?: string; quoteHref: string; fitHref: string; buy?: ReactNode }) {
+export function EngineActions({
+  engine,
+  summary,
+  quoteHref,
+  fitHref,
+  askHref,
+  buy,
+}: {
+  engine: Engine;
+  summary?: string;
+  quoteHref: string;
+  fitHref: string;
+  askHref: string;
+  buy?: ReactNode;
+}) {
   const lp = useLinker();
   const t = useTranslations("pdp");
   const [quoteRef, quote] = useDialog();
   const [fitRef, fit] = useDialog();
+  const [askRef, ask] = useDialog();
   const anchor = useRef<HTMLDivElement>(null);
   const [bar, setBar] = useState(false);
   const inBrowser = useSyncExternalStore(
@@ -90,6 +105,9 @@ export function EngineActions({ engine, summary, quoteHref, fitHref, buy }: { en
         <a className="btn btn--outline btn--block" href={lp(fitHref)} onClick={open(fit, "fit-dialog")} aria-haspopup="dialog">
           {t("compatibility")}
         </a>
+        <a className="btn btn--outline btn--block" href={lp(askHref)} onClick={open(ask, "ask-dialog")} aria-haspopup="dialog">
+          {t("ask")}
+        </a>
       </div>
 
       {inBrowser &&
@@ -115,6 +133,9 @@ export function EngineActions({ engine, summary, quoteHref, fitHref, buy }: { en
       </FormDialog>
       <FormDialog id="fit-dialog" title={t("fitTitle")} line={t("fitLine", { engine: engine.label })} dialogRef={fitRef} onClose={fit.hide}>
         <LeadForm kind="compatibility" idPrefix="fd" engine={engine} />
+      </FormDialog>
+      <FormDialog id="ask-dialog" title={t("askTitle")} line={t("askLine", { engine: engine.label })} dialogRef={askRef} onClose={ask.hide}>
+        <LeadForm kind="question" idPrefix="ad" engine={engine} />
       </FormDialog>
     </>
   );

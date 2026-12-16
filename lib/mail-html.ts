@@ -40,6 +40,12 @@ const C = {
 const SANS = "Manrope, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
 
+/** The brand in the mail head, in the approved wordmark's colours: red E and M. Other names print plainly. */
+function brandHtml(brand: string): string {
+  if (brand !== "EngineMarket") return escapeHtml(brand);
+  return `<span style="color:${C.red};">E</span>ngine<span style="color:${C.red};">M</span>arket`;
+}
+
 export function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -235,7 +241,7 @@ export function mailHtml({ subject, text, brand, lang }: MailHtmlInput): string 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
-<tr><td style="background:${C.head};padding:20px 28px;border-radius:10px 10px 0 0;font-family:${SANS};font-size:19px;line-height:1;font-weight:800;letter-spacing:-0.01em;color:#ffffff;"><span style="color:${C.red};letter-spacing:-0.12em;" aria-hidden="true">///</span>&nbsp;&nbsp;${escapeHtml(brand)}</td></tr>
+<tr><td style="background:${C.head};padding:20px 28px;border-radius:10px 10px 0 0;font-family:${SANS};font-size:19px;line-height:1;font-weight:800;letter-spacing:-0.01em;color:#ffffff;">${brandHtml(brand)}</td></tr>
 <tr><td style="background:${C.card};padding:32px 28px 16px;border-radius:0 0 10px 10px;font-family:${SANS};font-size:16px;line-height:1.55;color:${C.ink};">
 <h1 style="margin:0 0 20px;font-family:${SANS};font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-0.01em;color:${C.ink};">${escapeHtml(title)}</h1>
 ${paintButtons(blocks.map(block).join("\n"))}

@@ -414,15 +414,14 @@ dialog .form-done__browse {
 .brand__mark {
   color: var(--red-hi);
 }
-.brand__word {
-  font-size: 1.625rem;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 1;
-  white-space: nowrap;
+/* The approved wordmark is an image (components/brand.tsx); height sets its size, width follows. */
+.brand__lockup {
+  display: block;
+  height: 26px;
+  width: auto;
 }
-.brand--sm .brand__word {
-  font-size: 1.25rem;
+.brand--sm .brand__lockup {
+  height: 21px;
 }
 
 .site-header {
@@ -567,8 +566,8 @@ dialog .form-done__browse {
   }
 }
 @media (max-width: 420px) {
-  .brand__word {
-    font-size: 1.375rem;
+  .brand__lockup {
+    height: 22px;
   }
 }
 
@@ -2432,16 +2431,13 @@ a.review-summary:focus-visible strong {
   .site-header .brand {
     gap: 8px;
   }
-  .site-header .brand__word {
-    font-size: clamp(1.1rem, 5.75vw, 1.36rem);
-  }
-  .site-header .brand__mark {
-    width: 30px;
+  .site-header .brand__lockup {
+    height: clamp(16px, 4.6vw, 21px);
   }
 }
 @media (max-width: 370px) {
-  .site-header__row:has(.cart-btn:not(.saved-btn)) .brand__word {
-    font-size: 1rem;
+  .site-header__row:has(.cart-btn:not(.saved-btn)) .brand__lockup {
+    height: 15px;
   }
   .site-header__row:has(.cart-btn:not(.saved-btn)) {
     padding-inline: 10px;

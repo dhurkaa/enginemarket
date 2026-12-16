@@ -200,10 +200,25 @@
   font-weight: 600;
   text-align: right;
 }
+/* The advertised amount is the card's second voice after the engine code: large, dark, data face. */
 .card__price.data {
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: clamp(1.625rem, 2.1vw, 1.875rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.card__price--from {
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+}
+.card__from {
+  font-size: 0.6563rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 /* Save and compare: above the card's stretched link. */
@@ -670,14 +685,23 @@
   gap: var(--s-2);
 }
 .offer__price .data {
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
+  font-size: clamp(2.25rem, 3.2vw, 2.875rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
 }
 .offer__price small {
   color: var(--muted);
   font-size: 0.8125rem;
+}
+/* "Starting from" above the amount, the confirmation note under it: one quiet column, no badge noise. */
+.offer__price--from {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.offer__price--from .offer__from {
+  align-self: auto;
 }
 .offer__ask {
   color: var(--ink);

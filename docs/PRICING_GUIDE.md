@@ -67,9 +67,17 @@ them per listing with availability as each supplier reported it. A cheaper offer
 public starting price by itself — you choose, per listing or in bulk, and you can set the **preferred
 supplier** on each listing (editor → Pricing panel) to record who you would source from.
 
-## 5. Confirm a customer's final quotation
+## 5. Answer enquiries and confirm the final quotation
 
-Enquiries → the quote request. The enquiry shows **what the site advertised at the moment they asked**.
+Every listing offers three ways in — **Request a quote**, **Check compatibility** and **Ask about this
+engine** — and none needs an account. Each submission is stored, numbered (the customer sees the
+reference at once and gets a confirmation mail), lands under **Enquiries**, and notifies the sales inbox;
+if no mail provider is configured the dashboard says so in plain words. Open the enquiry to see the
+customer, the listing it is about, their message and the whole communication history; reply right there
+with **Write to …** (templates optional — a first reply marks the enquiry *contacted*), and move it along
+New → Contacted → Quoted → Negotiating → Won / Lost.
+
+For a quote request, the enquiry shows **what the site advertised at the moment they asked**.
 In the **Quotation** panel enter the final product price (after checking supplier availability and cost),
 the delivery cost once the carrier has priced the route, the VAT treatment, the supplier you'll source
 from and how long the offer stands, then **Save quotation** — the enquiry is marked *quoted* and the offer

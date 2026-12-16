@@ -533,7 +533,7 @@ describe("mail outbox (item 7)", () => {
       expect(plain.text).toContain("Dobrý deň, Jana Nováková,");
       // The HTML part: Slovak, branded, the same order, the same link.
       expect(html.text).toContain('<html lang="sk">');
-      expect(html.text).toContain("EngineMarket</td>");
+      expect(html.text).toMatch(/<span style="color:#[0-9a-fA-F]{6};">E<\/span>ngine<span style="color:#[0-9a-fA-F]{6};">M<\/span>arket<\/td>/);
       expect(html.text).toContain(`>Vaša objednávka ${o.ref}</h1>`);
       expect(html.text).toContain("Dobrý deň, Jana Nováková,");
       const link = /https?:\/\/\S+\/sk\/orders\/\S+\?t=\S+/.exec(customer.body)![0];

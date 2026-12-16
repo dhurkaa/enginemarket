@@ -270,6 +270,9 @@
     "note": "Pošlite údaje o vozidle alebo VIN, aby sme v ponuke mohli potvrdiť vhodnosť, stav a čo je súčasťou dodávky.",
     "quote": "Požiadať o ponuku",
     "compatibility": "Overiť kompatibilitu",
+    "ask": "Otázka k tomuto motoru",
+    "askTitle": "Otázka k tomuto motoru",
+    "askLine": "K {engine}. Odpovedáme e-mailom, zvyčajne do jedného pracovného dňa.",
     "metaDescription": "{maker} {code} {kind}: skutočné fotografie z archívu EngineMarket. Požiadajte o cenovú ponuku alebo si overte kompatibilitu so svojím vozidlom.",
     "closeForm": "Zavrieť",
     "quoteTitle": "Požiadať o ponuku",
@@ -741,6 +744,7 @@
     "consent": "Súhlasím, aby EngineMarket uchoval tieto údaje na účel odpovede na moju požiadavku, ako je opísané v <link>zásadách ochrany súkromia</link>.",
     "submit": {
       "quote": "Požiadať o ponuku",
+      "question": "Odoslať otázku",
       "compatibility": "Overiť kompatibilitu",
       "sourcing": "Odoslať požiadavku na zabezpečenie",
       "trade": "Požiadať o obchodný účet",
@@ -753,6 +757,7 @@
     "sentLabel": "Prijaté",
     "sentTitle": {
       "quote": "Vašu žiadosť o ponuku máme.",
+      "question": "Vašu otázku máme u seba.",
       "compatibility": "Vašu žiadosť o overenie kompatibility máme.",
       "sourcing": "Vašu požiadavku na zabezpečenie máme.",
       "trade": "Vašu žiadosť o obchodný účet máme.",
@@ -761,7 +766,9 @@
     "refLine": "Vaše referenčné číslo:",
     "sentLine": "Odpovie vám člen nášho tímu e-mailom. Referenčné číslo majte poruke, ak nám budete písať znova.",
     "sentClose": "Zavrieť",
-    "sentBrowse": "Späť na zoznam motorov"
+    "sentBrowse": "Späť na zoznam motorov",
+    "questionMessage": "Vaša otázka",
+    "questionMessageHint": "Stav, čo je súčasťou, termín dodania — čokoľvek potrebujete vedieť."
   },
   "specs": {
     "fuelLabel": "Palivo",

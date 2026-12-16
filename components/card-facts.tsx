@@ -32,11 +32,17 @@ export function CardFacts({ s }: { s: EngineSummary }) {
         <span className="status" data-status={s.stock}>
           {allOnRequest ? t("allOnRequest") : t(`stock.${s.stock}`)}
         </span>
-        {!allOnRequest && (
-          <span className={`card__price${s.priceEur != null || s.startingFromEur != null ? " data" : ""}`}>
-            {s.priceEur != null ? formatEur(s.priceEur, locale) : s.startingFromEur != null ? tp("from", { price: formatEur(s.startingFromEur, locale) }) : t("priceOnRequest")}
-          </span>
-        )}
+        {!allOnRequest &&
+          (s.priceEur != null ? (
+            <span className="card__price data">{formatEur(s.priceEur, locale)}</span>
+          ) : s.startingFromEur != null ? (
+            <span className="card__price data card__price--from">
+              <span className="card__from">{tp("startingFrom")}</span>
+              {formatEur(s.startingFromEur, locale)}
+            </span>
+          ) : (
+            <span className="card__price">{t("priceOnRequest")}</span>
+          ))}
       </div>
     </>
   );

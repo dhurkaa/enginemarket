@@ -431,17 +431,10 @@ img {
   flex-shrink: 0;
   min-height: 44px;
 }
-.brand__word {
-  font-size: 1.0625rem;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-.brand__word b {
-  font-weight: 600;
-}
-.brand__word span {
-  font-weight: 400;
-  opacity: 0.78;
+.brand__lockup {
+  display: block;
+  height: 20px;
+  width: auto;
 }
 .nav {
   display: none;
@@ -2980,14 +2973,10 @@ a.photo-frame:hover img,
 }
 /* Compact operational overview and navigation for the staff workspace. */
 .admin-side .brand {
-  font:
-    800 1.24rem/1.1 var(--font-manrope),
-    sans-serif;
-  letter-spacing: -0.045em;
   gap: 10px;
 }
-.admin-side .brand svg {
-  width: 29px;
+.admin-side .brand .brand__lockup {
+  height: 22px;
 }
 .admin-side {
   overflow-y: auto;

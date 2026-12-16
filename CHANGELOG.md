@@ -9,6 +9,30 @@ shop. `package.json` stays at 0.1.0 until the first deployment.
 
 ## Unreleased
 
+### Phase 10: commercial quality control (2026-12-16)
+
+Added
+
+- **The approved wordmark, everywhere.** The owner's approved logo — red E and M, the piston-and-conrod
+  in place of the i's dot — replaced the old slashes mark across the site header, footer, phone menu,
+  admin and sign-in, the favicon, mail headers and invoice headers (the last two as red-E/M type runs,
+  since mails and the PDF writer set type, not artwork). The artwork was vector-traced from the approved
+  file into `public/brand/` as on-light, on-dark and transparent SVG and PNG versions plus the piston
+  mark alone; `components/brand.tsx` serves it.
+- **Prices with real presence.** The advertised amount now leads its surface: ~46 px with the "Starting
+  from" label above and the confirmation note below on listing pages, ~28 px on catalogue, search, saved
+  and quick-view cards — strong typography in the data face, no promotional dressing.
+- **"Ask about this engine."** Every listing now carries a third action beside the quote and
+  compatibility requests: a question form (name, email, question) on the existing question-lead
+  machinery, in all four languages — stored, numbered, mailed and answered like every other enquiry.
+
+Verified
+
+- A new end-to-end journey test: anonymous visitor asks from the listing page, receives a reference,
+  the enquiry appears in the admin inbox tied to the listing, the team replies from the dashboard (the
+  reply joins the timeline and the enquiry moves to contacted), then the status is moved by hand. Full
+  sweep at desktop and phone widths; two mail tests updated for the new brand header.
+
 ### Phase 9: public starting prices and flexible commercial pricing (2026-12-15)
 
 Added

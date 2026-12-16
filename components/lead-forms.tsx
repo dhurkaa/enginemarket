@@ -7,12 +7,13 @@ import { site, type CountryCode } from "@/config/site";
 import { leadSchemas } from "@/lib/validation";
 import { Checkbox, Field, Segmented, SubmitButton, Trap, useApiForm } from "@/components/form-kit";
 
-type Kind = "quote" | "compatibility" | "sourcing" | "trade" | "delivery";
+type Kind = "quote" | "question" | "compatibility" | "sourcing" | "trade" | "delivery";
 type Result = { ref: string; duplicate?: boolean };
 export type FormEngine = { id: string; label: string };
 
 const INITIAL: Record<Kind, Record<string, string>> = {
   quote: { customerType: "private", name: "", email: "", phone: "", country: "", company: "", vin: "", vehicle: "", message: "" },
+  question: { name: "", email: "", phone: "", message: "" },
   compatibility: { vin: "", make: "", model: "", year: "", engineCode: "", name: "", email: "", phone: "", country: "", message: "" },
   sourcing: { customerType: "private", engineCode: "", vin: "", vehicle: "", partType: "unsure", name: "", email: "", phone: "", country: "", message: "" },
   trade: { company: "", vatId: "", businessType: "workshop", volume: "1-5", name: "", email: "", phone: "", country: "", message: "" },
@@ -256,6 +257,13 @@ export function LeadForm({
           {contact("required", "required")}
           <Field form={form} idPrefix={idPrefix} as="textarea" name="message" label={t("tradeMessage")} optional={t("optional")} />
           <p className="form-note">{t("tradeNote")}</p>
+        </>
+      )}
+
+      {kind === "question" && (
+        <>
+          {contact("optional", "none")}
+          <Field form={form} idPrefix={idPrefix} as="textarea" name="message" label={t("questionMessage")} placeholder={t("questionMessageHint")} required />
         </>
       )}
 

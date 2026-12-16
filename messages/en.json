@@ -270,6 +270,9 @@
     "note": "Share your vehicle details or VIN so we can confirm fitment, condition and what’s included in your quote.",
     "quote": "Request a quote",
     "compatibility": "Check compatibility",
+    "ask": "Ask about this engine",
+    "askTitle": "Ask about this engine",
+    "askLine": "About {engine}. We reply by email, usually within one working day.",
     "metaDescription": "{maker} {code} {kind}: real photographs from the EngineMarket archive. Request a quote or check compatibility with your vehicle.",
     "closeForm": "Close",
     "quoteTitle": "Request a quote",
@@ -741,6 +744,7 @@
     "consent": "I agree that EngineMarket stores these details to answer my request, as described in the <link>privacy policy</link>.",
     "submit": {
       "quote": "Request a quote",
+      "question": "Send question",
       "compatibility": "Check compatibility",
       "sourcing": "Send sourcing request",
       "trade": "Apply for a trade account",
@@ -753,6 +757,7 @@
     "sentLabel": "Received",
     "sentTitle": {
       "quote": "Your quote request is with us.",
+      "question": "Your question is with us.",
       "compatibility": "Your compatibility check is with us.",
       "sourcing": "Your sourcing request is with us.",
       "trade": "Your trade account application is with us.",
@@ -761,7 +766,9 @@
     "refLine": "Your reference:",
     "sentLine": "A member of our team replies by email. Keep the reference to hand if you write again.",
     "sentClose": "Close",
-    "sentBrowse": "Back to the engine list"
+    "sentBrowse": "Back to the engine list",
+    "questionMessage": "Your question",
+    "questionMessageHint": "Condition, what is included, lead time — whatever you need to know."
   },
   "specs": {
     "fuelLabel": "Fuel",

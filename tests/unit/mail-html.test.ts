@@ -96,7 +96,9 @@ describe("the HTML part of a mail", () => {
     expect(htmlWords(out)).not.toContain("se-cr_et");
     // The heading is the subject without the shop's name; the band carries the name; the signature is below.
     expect(out).toContain(">Your order EM-1A2B3C4D</h1>");
-    expect(out).toMatch(/aria-hidden="true">\/\/\/<\/span>&nbsp;&nbsp;EngineMarket<\/td>/);
+    // The band writes the approved wordmark's colours: red E and M around plain letters.
+    expect(out).toMatch(/<span style="color:#[0-9a-fA-F]{6};">E<\/span>ngine<span style="color:#[0-9a-fA-F]{6};">M<\/span>arket<\/td>/);
+    expect(out).not.toContain("///");
     expect(out).toMatch(/EngineMarket · <a href="https?:\/\/[^"]+"[^>]*>[^<]+<\/a><\/td>/);
     expect(out).toContain('<html lang="en">');
   });

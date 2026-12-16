@@ -1,6 +1,6 @@
 import { demoMode } from "@/lib/demo";
 import { requireAdmin } from "@/lib/auth";
-import { Mark, Wordmark } from "@/components/brand";
+import { Wordmark } from "@/components/brand";
 import { can, ROLE_LABEL, type Permission } from "@/lib/permissions";
 import { getQueue } from "@/lib/admin/overview";
 import { missingPriceCount, pendingOfferCount } from "@/lib/inventory/pricing";
@@ -68,8 +68,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="admin">
       <aside className="admin-side">
         <a className="brand" href="/admin" style={{ color: "var(--d-ink)" }}>
-          <Mark size={26} />
-          <Wordmark />
+          <Wordmark height={24} />
         </a>
         <CommandPalette commands={commands} />
         <AdminNav groups={nav} />

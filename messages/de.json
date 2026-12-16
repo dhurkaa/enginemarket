@@ -270,6 +270,9 @@
     "note": "Nennen Sie uns Ihre Fahrzeugdaten oder die FIN, damit wir Passung, Zustand und Lieferumfang in Ihrem Angebot bestätigen können.",
     "quote": "Angebot anfragen",
     "compatibility": "Kompatibilität prüfen",
+    "ask": "Frage zu diesem Motor",
+    "askTitle": "Frage zu diesem Motor",
+    "askLine": "Zu {engine}. Wir antworten per E-Mail, in der Regel innerhalb eines Werktags.",
     "metaDescription": "{maker} {code} {kind}: echte Fotos aus dem EngineMarket-Archiv. Fragen Sie ein Angebot an oder prüfen Sie die Kompatibilität mit Ihrem Fahrzeug.",
     "closeForm": "Schließen",
     "quoteTitle": "Angebot anfragen",
@@ -741,6 +744,7 @@
     "consent": "Ich bin einverstanden, dass EngineMarket diese Angaben speichert, um meine Anfrage zu beantworten, wie in der <link>Datenschutzerklärung</link> beschrieben.",
     "submit": {
       "quote": "Angebot anfragen",
+      "question": "Frage senden",
       "compatibility": "Kompatibilität prüfen",
       "sourcing": "Beschaffungsanfrage senden",
       "trade": "Händlerkonto beantragen",
@@ -753,6 +757,7 @@
     "sentLabel": "Eingegangen",
     "sentTitle": {
       "quote": "Ihre Angebotsanfrage ist bei uns.",
+      "question": "Ihre Frage ist bei uns.",
       "compatibility": "Ihre Kompatibilitätsprüfung ist bei uns.",
       "sourcing": "Ihre Beschaffungsanfrage ist bei uns.",
       "trade": "Ihr Antrag auf ein Händlerkonto ist bei uns.",
@@ -761,7 +766,9 @@
     "refLine": "Ihre Referenznummer:",
     "sentLine": "Ein Mitglied unseres Teams antwortet per E-Mail. Halten Sie die Referenznummer bereit, wenn Sie uns erneut schreiben.",
     "sentClose": "Schließen",
-    "sentBrowse": "Zurück zur Motorenliste"
+    "sentBrowse": "Zurück zur Motorenliste",
+    "questionMessage": "Ihre Frage",
+    "questionMessageHint": "Zustand, Lieferumfang, Lieferzeit — was immer Sie wissen möchten."
   },
   "specs": {
     "fuelLabel": "Kraftstoff",
