@@ -40,14 +40,29 @@ export function productLd(e: PublicEngine, c: ProductContext): Record<string, un
   };
   // The condition is stated only when the listing shows one.
   const condition = e.condition.value ? (CONDITION[e.condition.value] ?? null) : null;
-  // No verified price, no offer: an offer without a price says nothing, and one with an unverified price lies.
+  const availability = `https://schema.org/${c.orderable ? "InStock" : e.stockStatus === "sold" ? "SoldOut" : "LimitedAvailability"}`;
+  // No approved amount, no offer: an offer without a price says nothing, and one with an unverified price
+  // lies. A verified exact price is an Offer; an advertised starting price is an AggregateOffer whose
+  // lowPrice is that amount — the page beside it says the final price is confirmed by quotation. Supplier
+  // costs and identities never appear here or anywhere public.
   if (e.price) {
     out.offers = {
       "@type": "Offer",
       url,
       priceCurrency: c.currency,
       price: e.price.amountEur.toFixed(2),
-      availability: `https://schema.org/${c.orderable ? "InStock" : e.stockStatus === "sold" ? "SoldOut" : "LimitedAvailability"}`,
+      availability,
+      ...(condition ? { itemCondition: `https://schema.org/${condition}` } : {}),
+      seller: { "@type": "Organization", name: c.seller },
+    };
+  } else if (e.startingPriceCents != null) {
+    out.offers = {
+      "@type": "AggregateOffer",
+      url,
+      priceCurrency: c.currency,
+      lowPrice: (e.startingPriceCents / 100).toFixed(2),
+      offerCount: 1,
+      availability,
       ...(condition ? { itemCondition: `https://schema.org/${condition}` } : {}),
       seller: { "@type": "Organization", name: c.seller },
     };

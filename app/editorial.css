@@ -3,6 +3,10 @@
   background:
     radial-gradient(ellipse 46% 12% at 73% 76%, #53545440, transparent), radial-gradient(ellipse 55% 74% at 78% 36%, #464848, #26282a 49%, transparent 97%),
     linear-gradient(110deg, #101112, #151718 64%, #191a1c);
+  /* The photo lens deliberately bleeds past its stage (negative insets). The section is full-bleed, so
+     clipping here only stops that empty box from widening the page by a pixel or two — nothing visible
+     is designed to leave the section. */
+  overflow: clip;
 }
 .home-hero__grid {
   display: grid;
@@ -162,6 +166,13 @@
 .featured-tag span {
   font-size: 0.875rem;
   color: #c9cbcc;
+}
+.featured-tag .featured-tag__price {
+  grid-column: 1/-1;
+  color: #f2f4f5;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .featured-tag:hover strong {
   text-decoration: underline;
@@ -489,7 +500,9 @@
 }
 .profile__copy dl {
   display: flex;
-  gap: 12%;
+  /* Three facts since the price joined displacement and fuel: wrap rather than overflow on phones. */
+  flex-wrap: wrap;
+  gap: 12px 12%;
   margin: 24px 0 32px;
   padding: 22px 0;
   border-block: 1px solid #15171840;

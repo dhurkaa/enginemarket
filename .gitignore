@@ -64,3 +64,5 @@ next-env.d.ts
 
 # Local cache of an editor design-check plugin
 .impeccable/
+/shots-pricing/
+/e2e-full.log

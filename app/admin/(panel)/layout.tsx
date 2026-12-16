@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { Mark, Wordmark } from "@/components/brand";
 import { can, ROLE_LABEL, type Permission } from "@/lib/permissions";
 import { getQueue } from "@/lib/admin/overview";
+import { missingPriceCount, pendingOfferCount } from "@/lib/inventory/pricing";
 import { logoutAction } from "../actions";
 import { AdminNav, type NavGroup, type NavItem } from "./admin-nav";
 import { CommandPalette, type Command } from "./command-palette";
@@ -16,6 +17,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const may = (p: Permission | null) => p == null || can(user.role, p);
   const q = await getQueue();
   const orders = q.toConfirm + q.transfers + q.toShip + q.attention;
+  const missingPrices = can(user.role, "inventory.read") ? await missingPriceCount() : 0;
+  const pendingOffers = can(user.role, "inventory.read") ? await pendingOfferCount() : 0;
 
   const groups: { label: string | null; items: Entry[] }[] = [
     { label: null, items: [{ href: "/admin", label: "Overview", exact: true, needs: null }] },
@@ -28,7 +31,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         { href: "/admin/templates", label: "Reply templates", needs: "leads.read" },
       ],
     },
-    { label: "Stock", items: [{ href: "/admin/inventory", label: "Inventory", needs: "inventory.read" }] },
+    {
+      label: "Stock",
+      items: [
+        { href: "/admin/inventory", label: "Inventory", needs: "inventory.read" },
+        { href: "/admin/pricing", label: "Pricing", needs: "inventory.read", badge: missingPrices + pendingOffers, urgent: missingPrices > 0 },
+      ],
+    },
     {
       label: "Business",
       items: [
@@ -50,6 +59,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ...(may("orders.read") ? [{ label: "Orders that need attention", href: "/admin/orders?attention=1", hint: "Orders" }] : []),
     ...(may("leads.read") ? [{ label: "New enquiries", href: "/admin/leads?status=new", hint: "Enquiries" }] : []),
     ...(may("inventory.read") ? [{ label: "Listings with open questions", href: "/admin/inventory?flagged=1", hint: "Inventory" }] : []),
+    ...(may("inventory.read") ? [{ label: "Listings without a public price", href: "/admin/pricing?missing=1", hint: "Pricing" }] : []),
+    ...(may("inventory.read") ? [{ label: "Supplier offers awaiting review", href: "/admin/pricing/offers?status=pending_review", hint: "Pricing" }] : []),
     { label: "View the site", href: "/" },
   ];
 

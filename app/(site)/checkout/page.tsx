@@ -1,4 +1,5 @@
-import { linker } from "@/i18n/server";
+import { linker, pageLocale } from "@/i18n/server";
+import { pricingNotes } from "@/lib/pricing-text";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -19,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CheckoutPage() {
   const lp = await linker();
   const t = await getTranslations("checkout");
+  const notes = await pricingNotes(await pageLocale());
   const ids = await readCartIds();
   if (!ids.length) redirect(lp("/cart"));
   const s = await getSettings();
@@ -49,6 +51,8 @@ export default async function CheckoutPage() {
           unavailable={q.unavailable.length}
           homeCountry={s.ordering.homeCountry}
           foreignConsumersConfirmed={s.ordering.foreignConsumerVat === "confirm"}
+          deliveryNote={notes.deliveryNote}
+          disclaimer={notes.disclaimer}
         />
       </div>
     </main>

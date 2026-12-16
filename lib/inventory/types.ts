@@ -51,6 +51,59 @@ export interface Price {
   vatRate: number | null;
 }
 
+/** Offer statuses a supplier's price can be in. Approving one is the admin's act, never automatic. */
+export type OfferStatus = "pending_review" | "approved" | "rejected" | "superseded";
+export const OFFER_STATUSES: OfferStatus[] = ["pending_review", "approved", "rejected", "superseded"];
+
+export type OfferConfiguration = "bare" | "complete" | "short_block" | "long_block" | "unspecified";
+export const OFFER_CONFIGURATIONS: OfferConfiguration[] = ["bare", "complete", "short_block", "long_block", "unspecified"];
+
+/** One supplier's price for one listing. Private: costs and supplier identities never reach the public site. */
+export interface SupplierOffer {
+  id: number;
+  engineId: string;
+  supplierId: number;
+  supplierName: string;
+  configuration: OfferConfiguration;
+  condition: Condition;
+  costCents: number | null;
+  availability: string | null;
+  status: OfferStatus;
+  ambiguous: boolean;
+  reviewNote: string | null;
+  source: string | null;
+  sourceRef: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  updatedBy: string | null;
+}
+
+export interface Supplier {
+  id: number;
+  name: string;
+  contact: string | null;
+  notes: string | null;
+  active: boolean;
+}
+
+/**
+ * The advertised "Starting from" amount and its private stewardship. The amount set means the administrator
+ * approved it (startingUpdatedBy says who). It is indicative: the cart still charges only a verified fixed
+ * price, and a quotation confirms the final amount.
+ */
+export interface Stewardship {
+  startingPriceCents: number | null;
+  startingSource: string | null;
+  startingUpdatedAt: string | null;
+  startingUpdatedBy: string | null;
+  /** The acquisition cost the team currently reckons with. Private, never public. */
+  supplierCostCents: number | null;
+  preferredSupplierId: number | null;
+  /** Internal pricing notes. Private, never public. */
+  notes: string | null;
+}
+
 export interface Donor {
   make: string | null;
   model: string | null;
@@ -123,6 +176,7 @@ export interface Engine {
   grade: Grade | null;
   stockStatus: StockStatus;
   price: Price;
+  pricing: Stewardship;
   donor: Donor | null;
   included: string[];
   inspection: Inspection | null;
@@ -168,6 +222,8 @@ export interface PublicEngine {
   grade: Shown<Grade>;
   stockStatus: StockStatus;
   price: { amountEur: number; vatIncluded: boolean | null; vatRate: number | null; vatShown: boolean } | null;
+  /** The advertised "Starting from" amount in whole cents; null when there is none (or an exact price is shown). */
+  startingPriceCents: number | null;
   donor: Shown<Donor>;
   included: Shown<string[]>;
   inspection: Shown<Inspection>;

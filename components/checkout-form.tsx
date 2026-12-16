@@ -21,6 +21,8 @@ export function CheckoutForm({
   unavailable,
   homeCountry,
   foreignConsumersConfirmed,
+  deliveryNote,
+  disclaimer,
 }: {
   lines: Line[];
   rates: Record<string, number>;
@@ -31,6 +33,8 @@ export function CheckoutForm({
   unavailable: number;
   homeCountry: string;
   foreignConsumersConfirmed: boolean;
+  deliveryNote: string;
+  disclaimer: string;
 }) {
   const lp = useLinker();
   const t = useTranslations("checkout");
@@ -189,6 +193,8 @@ export function CheckoutForm({
           </div>
         </dl>
         {waits && <p className="form-note">{crossBorderVat ? t("waitVat") : rate == null && country ? t("waitDelivery") : confirmFirst ? t("waitFit") : null}</p>}
+        {shipGross == null && <p className="form-note">{deliveryNote}</p>}
+        <p className="form-note">{disclaimer}</p>
         {unavailable > 0 && <p className="line__warn">{t("someGone", { count: unavailable })}</p>}
         {!gone.length && (
           <a className="summary__back" href={lp("/cart")}>

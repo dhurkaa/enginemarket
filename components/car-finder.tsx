@@ -12,10 +12,10 @@ export function CarFinder({ makes, stock = [] }: { makes: CarMake[]; stock?: Pub
     if (!engine.photos[0] || engine.photos[0].url.startsWith("/demo/")) continue;
     const reference = engineReference(engine.manufacturer, engine.code);
     if (!reference) continue;
-    const { photo, code, maker, kind, href } = summarise(engine);
+    const { photo, code, maker, kind, href, priceEur, startingFromEur } = summarise(engine);
     const current = previews[reference.name];
     if (current && (current.kind === "complete_engine" || kind !== "complete_engine")) continue;
-    previews[reference.name] = { photo, code, maker, kind, href };
+    previews[reference.name] = { photo, code, maker, kind, href, priceEur, startingFromEur };
   }
   return <CarPicker makes={makes} previews={previews} />;
 }

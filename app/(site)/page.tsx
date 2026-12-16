@@ -11,7 +11,7 @@ import type { Verification } from "@/lib/inventory/types";
 import { cutoutFor } from "@/lib/cutouts";
 import { countryName } from "@/lib/documents/model";
 import { brandPhoto } from "@/lib/brand-photos";
-import { displayCode, enginePath, formatCc, formatKm, splitFamily } from "@/lib/format";
+import { displayCode, enginePath, formatCc, formatEur, formatKm, splitFamily } from "@/lib/format";
 import { EngineProfiles } from "@/components/engine-profiles";
 import { JsonLd } from "@/components/json-ld";
 import { Arrow, Check, Chevron } from "@/components/icons";
@@ -47,6 +47,7 @@ export default async function HomePage() {
   const tr = await getTranslations("reviews");
   const tk = await getTranslations("kind");
   const tp = await getTranslations("pdp");
+  const tpr = await getTranslations("pricing");
   const ts = await getTranslations("specs");
   const tst = await getTranslations("standards");
   const [[lead], stock, reviews, stats, makes] = await Promise.all([featured(1), catalogue({ sort: "code" }), publicReviews(3), publicReviewStats(), carTree()]);
@@ -123,7 +124,20 @@ export default async function HomePage() {
             </div>
           </div>
           {lead && views.length > 0 && (
-            <HeroViews views={views} href={lp(enginePath(lead))} label={t("featured")} name={lead.manufacturer + " " + displayCode(lead.code)} detail={leadFamily?.detail ?? ""} />
+            <HeroViews
+              views={views}
+              href={lp(enginePath(lead))}
+              label={t("featured")}
+              name={lead.manufacturer + " " + displayCode(lead.code)}
+              detail={leadFamily?.detail ?? ""}
+              price={
+                lead.price
+                  ? formatEur(lead.price.amountEur, locale)
+                  : lead.startingPriceCents != null
+                    ? tpr("from", { price: formatEur(lead.startingPriceCents / 100, locale) })
+                    : null
+              }
+            />
           )}
           <div className="hero-search">
             <Finder id="hero-q" variant="dark" />

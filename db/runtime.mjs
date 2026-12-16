@@ -303,5 +303,43 @@ export async function seed(db, root = process.cwd()) {
     });
     if (did) inserted++;
   }
+  await seedSupplierOffers(db, root);
   return inserted;
+}
+
+/**
+ * Supplier offers from data/supplier-prices.seed.json: the figures the business already holds on paper,
+ * filed as offers awaiting review. Idempotent — a supplier, listing, configuration and condition that
+ * already has any offer is left alone — and it never writes a public price: adopting an offer is the
+ * administrator's act, in the admin, every time.
+ */
+export async function seedSupplierOffers(db, root = process.cwd()) {
+  const file = path.join(root, "data", "supplier-prices.seed.json");
+  if (!fs.existsSync(file)) return 0;
+  const { supplier, source, offers } = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (!supplier?.name || !Array.isArray(offers) || !offers.length) return 0;
+  return db.transaction(async (tx) => {
+    const sup = await tx.query(`insert into suppliers (name, notes) values ($1, $2) on conflict (name) do update set name = excluded.name returning id`, [
+      supplier.name,
+      supplier.notes ?? null,
+    ]);
+    const supplierId = sup.rows[0].id;
+    let created = 0;
+    for (const o of offers) {
+      if (!o.engineId || !(o.costEur > 0)) continue;
+      const exists = await tx.query(
+        `select 1 from engines e where e.id = $1
+           and (exists (select 1 from supplier_offers so where so.engine_id = $1 and so.supplier_id = $2 and so.configuration = $3 and so.condition = $4)) = false`,
+        [o.engineId, supplierId, o.configuration ?? "unspecified", o.condition ?? "unknown"],
+      );
+      if (!exists.rows.length) continue;
+      await tx.query(
+        `insert into supplier_offers (engine_id, supplier_id, configuration, condition, cost_cents, status, source, source_ref, notes)
+         values ($1,$2,$3,$4,$5,'pending_review',$6,$7,$8)`,
+        [o.engineId, supplierId, o.configuration ?? "unspecified", o.condition ?? "unknown", Math.round(o.costEur * 100), source ?? null, o.code ?? null, o.notes ?? null],
+      );
+      created++;
+    }
+    return created;
+  });
 }

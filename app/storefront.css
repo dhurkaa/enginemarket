@@ -685,6 +685,16 @@
   font-weight: 800;
   letter-spacing: -0.02em;
 }
+/* "Starting from" above the advertised amount; the confirmation note sits beside it in small type. */
+.offer__from {
+  align-self: center;
+  color: var(--muted);
+}
+.offer__disclaimer {
+  margin: 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
 .offer .pdp__note {
   margin-top: 0;
 }
@@ -1149,6 +1159,13 @@
   margin-top: 12px;
   padding-top: 10px;
   font-weight: 750;
+}
+.car-finder__price {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 @media (min-width: 961px) {
   .car-finder__models a[data-selected="true"] {

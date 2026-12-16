@@ -1,0 +1,22 @@
+{
+  "comment": "Supplier amounts quoted verbatim in the pricing brief from 'Engines_Price_List ENG16.09.2026.pdf'. They are filed as offers AWAITING REVIEW: nothing becomes a public price until an administrator adopts or sets it. The full PDF has not been imported yet — bring it in under /admin/pricing/import. Amounts here are euros exactly as the document states them; no margin, rounding or guess is added.",
+  "supplier": {
+    "name": "Primary supplier",
+    "notes": "First price list, excerpted in the owner's pricing brief (Engines_Price_List ENG16.09.2026.pdf). A second supplier with generally lower prices is expected; add it under /admin/pricing/suppliers and import its list separately."
+  },
+  "source": "Engines_Price_List ENG16.09.2026 (excerpt quoted in the pricing brief)",
+  "offers": [
+    { "engineId": "em-0001", "code": "B58B30B", "configuration": "bare", "condition": "new", "costEur": 9200 },
+    { "engineId": "em-0001", "code": "B58B30B", "configuration": "complete", "condition": "new", "costEur": 10200 },
+    { "engineId": "em-0024", "code": "S58B30A", "configuration": "bare", "condition": "new", "costEur": 15200 },
+    { "engineId": "em-0024", "code": "S58B30A", "configuration": "complete", "condition": "new", "costEur": 17200 },
+    { "engineId": "em-0022", "code": "N63B44D", "configuration": "bare", "condition": "new", "costEur": 18200 },
+    { "engineId": "em-0022", "code": "N63B44D", "configuration": "complete", "condition": "new", "costEur": 21200 }
+  ],
+  "unmatched": [
+    { "code": "N20/N26", "configuration": "bare", "condition": "remanufactured", "costEur": 4400, "why": "no listing with this code yet" },
+    { "code": "N20/N26", "configuration": "bare", "condition": "new", "costEur": 7700, "why": "no listing with this code yet" },
+    { "code": "B57D30A", "configuration": "bare", "condition": "new", "costEur": 6700, "why": "no listing with this code yet" },
+    { "code": "B57D30A", "configuration": "complete", "condition": "new", "costEur": 7200, "why": "no listing with this code yet" }
+  ]
+}

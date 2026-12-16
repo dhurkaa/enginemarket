@@ -1,4 +1,5 @@
 import { linker, pageLocale } from "@/i18n/server";
+import { pricingNotes } from "@/lib/pricing-text";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -36,6 +37,7 @@ export default async function CartPage({ searchParams }: Props) {
   const q = okIds.length ? await quote(okIds, "", "private", "") : null;
   const tc = await getTranslations("common");
   const contact = await getTranslations("contact");
+  const notes = await pricingNotes(locale);
   const photo = brandPhoto("block-stacks");
 
   return (
@@ -140,6 +142,7 @@ export default async function CartPage({ searchParams }: Props) {
                 </dl>
               )}
               {s.ordering.confirmBeforePayment && <p className="form-note">{t("confirmFirst")}</p>}
+              <p className="form-note">{notes.deliveryNote}</p>
               {okIds.length > 0 ? (
                 <a className="btn btn--red btn--block arrow-nudge" href={lp("/checkout")}>
                   {t("checkout")}

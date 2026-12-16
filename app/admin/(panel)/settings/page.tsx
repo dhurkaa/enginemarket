@@ -8,6 +8,15 @@ import { can } from "@/lib/permissions";
 import { formatIban } from "@/lib/format";
 import { site } from "@/config/site";
 import { StepUp } from "../step-up";
+import en from "@/messages/en.json";
+import de from "@/messages/de.json";
+import cs from "@/messages/cs.json";
+import sk from "@/messages/sk.json";
+
+/** The built-in wording, shown as each field's placeholder so the team sees what "empty" means. */
+const defaultPricingTexts = Object.fromEntries(
+  Object.entries({ en, de, cs, sk }).map(([l, m]) => [l, { disclaimer: m.pricing.disclaimer, deliveryNote: m.pricing.deliveryNote }]),
+) as Record<"en" | "de" | "cs" | "sk", { disclaimer: string; deliveryNote: string }>;
 
 export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -202,6 +211,43 @@ export default async function SettingsPage({ searchParams }: Props) {
         </div>
         <button className="btn" type="submit" disabled={!mayWrite}>
           Save company
+        </button>
+      </form>
+
+      <form action={settingsAction} className="admin-card grid gap-4" id="pricing-wording">
+        <input type="hidden" name="section" value="pricing" />
+        <h2 className="h4">Pricing wording</h2>
+        <p className="prose-sm">
+          Shown beside advertised amounts: the price disclaimer on listing, quotation and ordering pages, and the delivery note. Leave a field empty to use the built-in wording in
+          that language. Starting prices themselves are managed under{" "}
+          <a className="link" href="/admin/pricing">
+            Pricing
+          </a>
+          .
+        </p>
+        {(["disclaimer", "deliveryNote"] as const).map((name) => (
+          <fieldset key={name} className="grid gap-3" style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend className="label" style={{ padding: 0 }}>
+              {name === "disclaimer" ? "Price disclaimer" : "Delivery note"}
+            </legend>
+            {(["en", "de", "cs", "sk"] as const).map((l) => (
+              <div className="field" key={l}>
+                <label htmlFor={`${name}_${l}`}>{l.toUpperCase()}</label>
+                <textarea
+                  id={`${name}_${l}`}
+                  name={`${name}_${l}`}
+                  className="input"
+                  rows={2}
+                  maxLength={name === "disclaimer" ? 600 : 300}
+                  defaultValue={s.pricing[name][l]}
+                  placeholder={defaultPricingTexts[l][name]}
+                />
+              </div>
+            ))}
+          </fieldset>
+        ))}
+        <button className="btn" type="submit" disabled={!mayWrite}>
+          Save pricing wording
         </button>
       </form>
     </div>

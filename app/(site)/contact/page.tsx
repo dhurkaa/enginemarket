@@ -9,6 +9,8 @@ import { engineById } from "@/lib/inventory/public";
 import { displayCode, enginePath } from "@/lib/format";
 import { CONTACT_TOPICS, type ContactTopic } from "@/lib/validation";
 import { EnquiryForm } from "@/components/enquiry-form";
+import { pageLocale } from "@/i18n/server";
+import { pricingNotes } from "@/lib/pricing-text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("contact");
@@ -33,6 +35,7 @@ export default async function ContactPage({ searchParams }: Props) {
   const detail = brandPhoto("pistons");
   const settings = await getPublicSettings();
   const email = settings.contact.email;
+  const notes = await pricingNotes(await pageLocale());
   const { phone, hours, address } = settings.contact;
 
   return (
@@ -97,6 +100,11 @@ export default async function ContactPage({ searchParams }: Props) {
           <div className="form-card__head">
             <h2 id="enquiry-h">{t("formTitle")}</h2>
             <p>{t("formLine")}</p>
+            {(topic === "quote" || topic === "delivery") && (
+              <p className="prose-sm muted">
+                {notes.deliveryNote} {notes.disclaimer}
+              </p>
+            )}
           </div>
           <EnquiryForm topic={topic} engine={engine} defaults={{ engineCode: one("code").slice(0, 40), vehicle: one("vehicle").slice(0, 200) }} email={email || "us"} />
         </section>

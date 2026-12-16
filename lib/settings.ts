@@ -7,6 +7,7 @@ import { getDb, type Queryable } from "@/lib/db";
 import { log } from "@/lib/log";
 
 const str = (max: number) => z.string().trim().max(max).default("");
+const perLocale = (max: number) => z.object({ en: str(max), de: str(max), cs: str(max), sk: str(max) }).default({ en: "", de: "", cs: "", sk: "" });
 
 export const settingsSchema = z.object({
   contact: z
@@ -45,6 +46,14 @@ export const settingsSchema = z.object({
       foreignConsumerVat: z.enum(["origin", "confirm"]).default("origin"),
     })
     .default({ enabled: false, confirmBeforePayment: true, holdHours: 72, shippingVatRate: 0.23, rates: {}, homeCountry: "SK", foreignConsumerVat: "origin" }),
+  // Price and delivery wording the storefront shows beside advertised amounts. Empty fields fall back to
+  // the translated defaults in messages/<locale>.json (the "pricing" block). Edited under /admin/settings.
+  pricing: z
+    .object({
+      disclaimer: perLocale(600),
+      deliveryNote: perLocale(300),
+    })
+    .default({ disclaimer: { en: "", de: "", cs: "", sk: "" }, deliveryNote: { en: "", de: "", cs: "", sk: "" } }),
 });
 export type Settings = z.output<typeof settingsSchema>;
 export type SettingsSection = keyof Settings;

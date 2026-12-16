@@ -59,6 +59,15 @@ function rowToEngine(r: EngineRow, fitments: Fitment[], photos: Photo[]): Engine
       vatIncluded: (r.vat_included as boolean) ?? null,
       vatRate: r.vat_rate == null ? null : Number(r.vat_rate),
     },
+    pricing: {
+      startingPriceCents: r.starting_price_cents == null ? null : Number(r.starting_price_cents),
+      startingSource: (r.starting_price_source as string) ?? null,
+      startingUpdatedAt: iso(r.starting_price_updated_at),
+      startingUpdatedBy: (r.starting_price_updated_by as string) ?? null,
+      supplierCostCents: r.supplier_cost_cents == null ? null : Number(r.supplier_cost_cents),
+      preferredSupplierId: r.preferred_supplier_id == null ? null : Number(r.preferred_supplier_id),
+      notes: (r.pricing_notes as string) ?? null,
+    },
     donor: json(r.donor, null),
     included: (r.included as string[]) ?? [],
     inspection: json(r.inspection, null),
@@ -199,6 +208,8 @@ function buildWhere(q: StockQuery, params: unknown[]): string {
 }
 
 const VERIFIED_PRICE = "(price_mode = 'fixed' and price_eur is not null and field_status->>'price' = 'verified')";
+/** What the storefront can order a listing by: the exact verified price, else the advertised starting price. */
+const EFFECTIVE_PRICE = `coalesce(case when ${VERIFIED_PRICE} then price_eur end, starting_price_cents / 100.0)`;
 
 export async function queryPublicStock(q: StockQuery): Promise<StockPage> {
   const db = await getDb();
@@ -209,8 +220,8 @@ export async function queryPublicStock(q: StockQuery): Promise<StockPage> {
   let order = "coalesce(featured, 1000), updated_at desc";
   if (q.sort === "newest") order = "coalesce(published_at, created_at) desc";
   else if (q.sort === "code") order = "engine_code asc";
-  else if (q.sort === "price-asc") order = `${VERIFIED_PRICE} desc, price_eur asc nulls last`;
-  else if (q.sort === "price-desc") order = `${VERIFIED_PRICE} desc, price_eur desc nulls last`;
+  else if (q.sort === "price-asc") order = `(${EFFECTIVE_PRICE} is not null) desc, ${EFFECTIVE_PRICE} asc nulls last`;
+  else if (q.sort === "price-desc") order = `(${EFFECTIVE_PRICE} is not null) desc, ${EFFECTIVE_PRICE} desc nulls last`;
   else if (exact) {
     params.push(exact);
     order = `(upper(regexp_replace(engine_code, '[^A-Za-z0-9]', '', 'g')) = $${params.length}) desc, ${order}`;
@@ -235,7 +246,7 @@ export async function getFacets(): Promise<Facets> {
       `select listing_kind as value, count(*)::int as count ${base} and listing_kind <> 'unknown' and field_status->>'listingKind' in ('verified','client_stated','reference') group by 1 order by 2 desc`,
     ),
     db.query<{ value: string; count: number }>(`select ${FAMILY_NAME} as value, count(*)::int as count ${base} and ${FAMILY_NAME} <> '' group by 1 order by 2 desc, 1 limit 40`),
-    db.query<{ n: number }>(`select count(*)::int as n ${base} and ${VERIFIED_PRICE}`),
+    db.query<{ n: number }>(`select count(*)::int as n ${base} and ${EFFECTIVE_PRICE} is not null`),
     db.query<{ n: number }>(`select count(*)::int as n ${base}`),
     db.query<{ n: number }>(`select count(*)::int as n ${base} and stock_status = 'available'`),
   ]);
@@ -425,7 +436,9 @@ export async function nextEngineId(): Promise<string> {
   return `em-${String((rows[0].n ?? 0) + 1).padStart(4, "0")}`;
 }
 
-export type EngineInput = Omit<Engine, "id" | "sku" | "slug" | "photos" | "createdAt" | "updatedAt" | "publishedAt" | "reviewFlags"> & {
+// `pricing` is not part of the editor's save: the stewardship columns change only through
+// lib/inventory/pricing.ts, which writes the audit entry beside every amount.
+export type EngineInput = Omit<Engine, "id" | "sku" | "slug" | "photos" | "createdAt" | "updatedAt" | "publishedAt" | "reviewFlags" | "pricing"> & {
   id?: string;
   sku?: string;
   reviewFlags: Engine["reviewFlags"];

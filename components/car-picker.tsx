@@ -3,12 +3,13 @@
 import Image from "next/image";
 import { useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
-import { useLinker } from "@/i18n/link";
+import { useLinker, usePageLocale } from "@/i18n/link";
+import { formatEur } from "@/lib/format";
 import { Arrow, Chevron } from "@/components/icons";
 import type { CarMake } from "@/lib/inventory/car-tree";
 import type { EngineSummary } from "@/lib/inventory/summary";
 
-export type Preview = Pick<EngineSummary, "code" | "photo" | "href" | "kind" | "maker">;
+export type Preview = Pick<EngineSummary, "code" | "photo" | "href" | "kind" | "maker" | "priceEur" | "startingFromEur">;
 
 /** Arrow keys select within a column. Tab and the model links still work as usual. */
 function moveSelection(event: KeyboardEvent<HTMLUListElement>) {
@@ -28,9 +29,11 @@ function moveSelection(event: KeyboardEvent<HTMLUListElement>) {
 
 export function CarPicker({ makes, previews }: { makes: CarMake[]; previews: Record<string, Preview> }) {
   const lp = useLinker();
+  const locale = usePageLocale();
   const t = useTranslations("home.finder");
   const tk = useTranslations("kind");
   const tl = useTranslations("shortlist");
+  const tpr = useTranslations("pricing");
   const [make, setMake] = useState(makes[0]?.make ?? "");
   const [group, setGroup] = useState<string | null>(null);
   const [model, setModel] = useState("");
@@ -129,6 +132,11 @@ export function CarPicker({ makes, previews }: { makes: CarMake[]; previews: Rec
             {sample.kind && " · " + tk(sample.kind)}
           </span>
           <strong className="data">{sample.code}</strong>
+          {(sample.priceEur != null || sample.startingFromEur != null) && (
+            <span className="car-finder__price data">
+              {sample.priceEur != null ? formatEur(sample.priceEur, locale) : tpr("from", { price: formatEur(sample.startingFromEur!, locale) })}
+            </span>
+          )}
           <span className="car-finder__open">
             {tl("openListing")}
             <Arrow size={20} />

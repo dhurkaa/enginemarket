@@ -24,7 +24,14 @@ export default async function EngineShareImage({ params }: { params: Params | Pr
   const kind = e.listingKind.value ? tk(e.listingKind.value) : null;
   const { series, detail } = splitFamily(e.family);
   const picture = await shareImageSource(e.photos[0]?.url ?? null);
-  const price = e.price ? (e.price.vatShown && e.price.vatIncluded ? tp("priceVat", { price: formatEur(e.price.amountEur, locale) }) : formatEur(e.price.amountEur, locale)) : null;
+  const tpr = await getTranslations("pricing");
+  const price = e.price
+    ? e.price.vatShown && e.price.vatIncluded
+      ? tp("priceVat", { price: formatEur(e.price.amountEur, locale) })
+      : formatEur(e.price.amountEur, locale)
+    : e.startingPriceCents != null
+      ? tpr("from", { price: formatEur(e.startingPriceCents / 100, locale) })
+      : null;
   const code = displayCode(e.code);
 
   return new ImageResponse(

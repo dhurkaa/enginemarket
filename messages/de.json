@@ -242,6 +242,14 @@
     "familyTitle": "Motorbaureihe",
     "quick": "Schnellansicht"
   },
+  "pricing": {
+    "startingFrom": "Preis ab",
+    "from": "Ab {price}",
+    "subject": "Vorbehaltlich endgültiger Bestätigung.",
+    "finalNote": "Endpreis vorbehaltlich Bestätigung.",
+    "deliveryNote": "Versandkosten auf Anfrage, abhängig von der Lieferadresse.",
+    "disclaimer": "Preise können sich ändern und sollten vor der Bestellung bestätigt werden. Wir überarbeiten und aktualisieren die Preisangaben laufend und möchten sicherstellen, dass alle Preise vor der endgültigen Bestätigung geprüft sind."
+  },
   "pdp": {
     "engines": "Motoren",
     "breadcrumb": "Navigationspfad",

@@ -28,6 +28,7 @@ import { ShortlistButtons } from "@/components/shortlist-buttons";
 import { RecordView, ShortlistStrip } from "@/components/shortlist";
 import { PrintButton } from "@/components/print-button";
 import { engineReference } from "@/content/engines.en";
+import { pricingNotes } from "@/lib/pricing-text";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -69,6 +70,9 @@ export default async function EnginePage({ params }: Props) {
   const tk = await getTranslations("kind");
   const tc = await getTranslations("catalog");
   const ts = await getTranslations("specs");
+  const tp = await getTranslations("pricing");
+  const { deliveryNote, disclaimer } = await pricingNotes(locale);
+  const startingFrom = e.price == null && e.startingPriceCents != null ? formatEur(e.startingPriceCents / 100, locale) : null;
   const kind = e.listingKind.value ? tk(e.listingKind.value) : null;
   const code = displayCode(e.code);
   const title = `${e.manufacturer} ${code}`;
@@ -112,7 +116,9 @@ export default async function EnginePage({ params }: Props) {
         ? e.price.vatShown && e.price.vatIncluded
           ? t("priceVat", { price: formatEur(e.price.amountEur, locale) })
           : formatEur(e.price.amountEur, locale)
-        : t("priceOnRequest"),
+        : startingFrom
+          ? `${tp("startingFrom")} ${startingFrom} · ${tp("subject")}`
+          : t("priceOnRequest"),
     },
   ];
   const ask = (type: string) => `/contact?type=${type}&engine=${encodeURIComponent(e.id)}`;
@@ -173,15 +179,22 @@ export default async function EnginePage({ params }: Props) {
                       <span className="data">{formatEur(e.price.amountEur, locale)}</span>
                       {e.price.vatShown && e.price.vatIncluded && <small>{t("inclVat")}</small>}
                     </>
+                  ) : startingFrom ? (
+                    <>
+                      <span className="offer__from label">{tp("startingFrom")}</span>
+                      <span className="data">{startingFrom}</span>
+                      <small>{tp("finalNote")}</small>
+                    </>
                   ) : (
                     <span className="offer__ask">{t("priceOnRequest")}</span>
                   )}
                 </p>
               </div>
               <p className="pdp__note">{order.ok ? t("noteOrder") : t("note")}</p>
+              {(startingFrom || !e.price) && <p className="pdp__note muted">{deliveryNote}</p>}
               <EngineActions
                 engine={{ id: e.id, label }}
-                summary={e.price ? formatEur(e.price.amountEur, locale) : t(`status.${stock}`)}
+                summary={e.price ? formatEur(e.price.amountEur, locale) : startingFrom ? tp("from", { price: startingFrom }) : t(`status.${stock}`)}
                 quoteHref={ask("quote")}
                 fitHref={ask("fitment")}
                 buy={order.ok ? <AddToCart engineId={e.id} inCart={order.inCart} /> : undefined}
@@ -203,6 +216,7 @@ export default async function EnginePage({ params }: Props) {
                 <ShortlistButtons item={{ id: e.id, label }} labelled />
                 <PrintButton label={t("print")} />
               </div>
+              <p className="offer__disclaimer prose-sm muted">{disclaimer}</p>
             </div>
 
             <details className="unit-specs" open>

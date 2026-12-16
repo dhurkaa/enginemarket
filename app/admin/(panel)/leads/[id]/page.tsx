@@ -4,10 +4,11 @@ import { getLead, LEAD_STATUSES } from "@/lib/leads/service";
 import { auditFor } from "@/lib/admin/audit";
 import { fillTemplate, listStaff, listTemplates } from "@/lib/admin/team";
 import { leadTimeline } from "@/lib/admin/timeline";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatEur } from "@/lib/format";
 import { mailerMode } from "@/lib/mailer";
 import { can } from "@/lib/permissions";
-import { addLeadNoteAction, setLeadStatusAction } from "../../../actions";
+import { listSuppliers } from "@/lib/inventory/pricing";
+import { addLeadNoteAction, saveQuotationAction, setLeadStatusAction } from "../../../actions";
 import { MessageForm } from "../../message-form";
 import { AssignCard, Timeline } from "../../team-ui";
 
@@ -41,8 +42,20 @@ export default async function LeadPage({ params, searchParams }: Props) {
     ["VAT ID", l.vatId],
     ["VIN", l.vin],
     ["Vehicle", l.vehicle],
-    ...Object.entries(l.details ?? {}).map(([k, v]) => [k, String(v)] as [string, string]),
   ];
+  // What the site advertised when the customer asked, and the quotation the team prepared, live apart from
+  // the free-form details: both are amounts, shown as amounts.
+  const { advertised, quote, ...plainDetails } = (l.details ?? {}) as Record<string, unknown> & {
+    advertised?: { kind?: string; cents?: number; at?: string };
+    quote?: { priceCents?: number; deliveryCents?: number | null; vatNote?: string; validUntil?: string; by?: string; at?: string };
+  };
+  rows.push(...Object.entries(plainDetails).map(([k, v]) => [k, String(v)] as [string, string]));
+  if (advertised?.cents != null)
+    rows.push([
+      "Advertised at enquiry",
+      `${advertised.kind === "starting" ? "Starting from " : ""}${formatEur(advertised.cents / 100)}${advertised.at ? `, on ${formatDateTime(advertised.at)}` : ""}${advertised.kind === "starting" ? " (subject to confirmation)" : ""}`,
+    ]);
+  const suppliers = mayWrite && !removed && l.kind === "quote" ? await listSuppliers(false) : [];
   return (
     <div className="grid gap-6">
       <div className="admin-head">
@@ -120,6 +133,94 @@ export default async function LeadPage({ params, searchParams }: Props) {
               </div>
             )}
           </section>
+
+          {(quote || (mayWrite && !removed && l.kind === "quote")) && (
+            <section className="admin-card grid gap-4" id="quotation" aria-labelledby="quotation-h">
+              <h2 className="h4" id="quotation-h">
+                Quotation
+              </h2>
+              {quote?.priceCents != null && (
+                <p role="status" data-testid="lead-quote">
+                  <strong>Final offer: {formatEur(quote.priceCents / 100)}</strong>
+                  {quote.deliveryCents != null ? `, delivery ${formatEur(quote.deliveryCents / 100)}` : ", delivery to be confirmed"}
+                  {quote.vatNote ? ` · ${quote.vatNote}` : ""}
+                  {quote.validUntil ? ` · valid until ${quote.validUntil}` : ""}
+                  {quote.by ? ` · prepared by ${quote.by}` : ""}
+                </p>
+              )}
+              {advertised?.cents != null && quote?.priceCents != null && quote.priceCents !== advertised.cents && (
+                <p className="muted prose-sm">
+                  Differs from the advertised {advertised.kind === "starting" ? "starting price" : "price"} ({formatEur(advertised.cents / 100)}) — advertised amounts are
+                  indicative; this confirmed offer is what counts.
+                </p>
+              )}
+              {mayWrite && !removed && l.kind === "quote" && (
+                <form action={saveQuotationAction} className="grid gap-3">
+                  <input type="hidden" name="id" value={l.id} />
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div className="field">
+                      <label htmlFor="q-price">Final product price (€)</label>
+                      <input
+                        id="q-price"
+                        name="price_eur"
+                        className="input"
+                        inputMode="decimal"
+                        required
+                        defaultValue={quote?.priceCents != null ? (quote.priceCents / 100).toFixed(2) : ""}
+                      />
+                      <p className="field__hint">After checking supplier availability and cost. The customer is only ever charged a confirmed amount.</p>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="q-delivery">Delivery cost (€)</label>
+                      <input
+                        id="q-delivery"
+                        name="delivery_eur"
+                        className="input"
+                        inputMode="decimal"
+                        defaultValue={quote?.deliveryCents != null ? (quote.deliveryCents / 100).toFixed(2) : ""}
+                      />
+                      <p className="field__hint">From the carrier, for this address. Empty while it is still being priced.</p>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="q-supplier">Supplier for this quotation</label>
+                      <select id="q-supplier" name="supplier" className="select" defaultValue="">
+                        <option value="">Not recorded</option>
+                        {suppliers.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="q-vat">VAT treatment</label>
+                      <input
+                        id="q-vat"
+                        name="vat_note"
+                        className="input"
+                        maxLength={120}
+                        placeholder="e.g. incl. 23 % VAT, or reverse charge"
+                        defaultValue={quote?.vatNote ?? ""}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="q-valid">Valid until</label>
+                      <input id="q-valid" name="valid_until" type="date" className="input" defaultValue={quote?.validUntil ?? ""} />
+                    </div>
+                  </div>
+                  <div>
+                    <button className="btn" type="submit">
+                      Save quotation
+                    </button>
+                  </div>
+                  <p className="muted prose-sm">
+                    Saving records the offer here and marks the enquiry “quoted”; it sends nothing. Send the quotation with “Write to {l.name.split(" ")[0]}” on the right, and
+                    record payment and dispatch through Orders as usual.
+                  </p>
+                </form>
+              )}
+            </section>
+          )}
 
           <section className="admin-card grid gap-4" id="timeline" aria-labelledby="timeline-h">
             <h2 className="h4" id="timeline-h">

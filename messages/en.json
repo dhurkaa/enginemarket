@@ -242,6 +242,14 @@
     "familyTitle": "Engine family",
     "quick": "Quick view"
   },
+  "pricing": {
+    "startingFrom": "Starting from",
+    "from": "From {price}",
+    "subject": "Subject to final confirmation.",
+    "finalNote": "Final price subject to confirmation.",
+    "deliveryNote": "Delivery cost available on request, depending on the delivery address.",
+    "disclaimer": "Prices are subject to change and should be confirmed before placing an order. We are still refining and updating the pricing information and want to ensure that all prices are verified before final confirmation."
+  },
   "pdp": {
     "engines": "Engines",
     "breadcrumb": "Breadcrumb",

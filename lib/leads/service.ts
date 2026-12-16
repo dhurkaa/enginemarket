@@ -7,7 +7,7 @@ import { getDb } from "@/lib/db";
 import { getEngineForAdmin } from "@/lib/inventory/repo";
 import { lines, salesInbox, type MailOutcome } from "@/lib/mailer";
 import { deliverOutbox, enqueueMail } from "@/lib/outbox";
-import { canReserve } from "@/lib/inventory/rules";
+import { canReserve, startingPrice, verifiedPrice } from "@/lib/inventory/rules";
 import { newRef, ReservationConflict, reserveIn } from "@/lib/reservations";
 import { LEAD_KINDS, type LeadInput, type LeadKind } from "@/lib/validation";
 import { formatDateTime } from "@/lib/format";
@@ -79,6 +79,14 @@ export async function intakeLead(input: LeadInput, meta: RequestMeta): Promise<I
   const details: Record<string, unknown> = {};
   for (const k of ["topic", "volume", "businessType", "partType", "engineCode", "destination", "tailLift", "make", "model", "year"] as const) {
     if (k in input && (input as Record<string, unknown>)[k]) details[k] = (input as Record<string, unknown>)[k];
+  }
+  // What the site advertised for this listing at the moment of the enquiry, read on the server, never from
+  // the form. The final quotation may differ; this records what the customer saw when they asked.
+  if (engine) {
+    const exact = verifiedPrice(engine);
+    const from = startingPrice(engine);
+    if (exact) details.advertised = { kind: "exact", cents: Math.round(exact.amountEur * 100), vatIncluded: exact.vatIncluded, at: new Date().toISOString() };
+    else if (from != null) details.advertised = { kind: "starting", cents: from, at: new Date().toISOString() };
   }
   const wantsHold = input.kind === "quote" && input.reserve && engine != null && canReserve(engine, null);
   const holdRefusedUpfront = input.kind === "quote" && input.reserve && engine != null && !wantsHold ? "not_reservable" : null;

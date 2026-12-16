@@ -37,6 +37,7 @@ export default async function ComparePage({ searchParams }: Props) {
   const tp = await getTranslations("pdp");
   const ts = await getTranslations("specs");
   const tk = await getTranslations("kind");
+  const tpr = await getTranslations("pricing");
 
   if (engines.length < 2) {
     return (
@@ -69,7 +70,16 @@ export default async function ComparePage({ searchParams }: Props) {
     [ts("tested"), (e) => shown(e.testStatus, (v) => ts(`tests.${v}`)), false],
     [ts("included"), (e) => shown(e.included, (v) => v.join(", ")), false],
     [tp("availability"), (e) => ({ value: tp(`status.${e.reservedUntil ? "reserved" : e.stockStatus}`) }), false],
-    [tp("price"), (e) => (e.price ? { value: formatEur(e.price.amountEur, locale) } : { value: tp("priceOnRequest"), plain: true }), true],
+    [
+      tp("price"),
+      (e) =>
+        e.price
+          ? { value: formatEur(e.price.amountEur, locale) }
+          : e.startingPriceCents != null
+            ? { value: tpr("from", { price: formatEur(e.startingPriceCents / 100, locale) }), note: tpr("subject") }
+            : { value: tp("priceOnRequest"), plain: true },
+      true,
+    ],
   ];
   const unitRows = unit.map(([label, get, mono]) => ({ label, mono, cells: engines.map(get) })).filter((r) => r.cells.some((c) => c.value != null));
 

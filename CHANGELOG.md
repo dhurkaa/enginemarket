@@ -9,6 +9,40 @@ shop. `package.json` stays at 0.1.0 until the first deployment.
 
 ## Unreleased
 
+### Phase 9: public starting prices and flexible commercial pricing (2026-12-15)
+
+Added
+
+- **Public starting prices.** Every visitor sees an administrator-approved "Starting from €X" on every
+  surface a priced listing appears — homepage featured engine and profiles, catalogue, search and finder
+  results, listing pages, quick view, comparison, saved engines, the printable sheet, share images and
+  structured data (as an AggregateOffer `lowPrice`) — with no account, quotation or contact. Where no
+  amount is approved the site still says "price on request"; nothing is invented, and the exact verified
+  price, where one exists, replaces the starting price and remains the only amount checkout charges.
+- **Pricing stewardship in the admin** (`/admin/pricing`): the pricing table with inline editing, search
+  by code and part number, manufacturer, configuration, condition and supplier filters, price and
+  recency sorting, a missing-price filter with a dashboard warning and navigation badge, and CSV export.
+  Bulk changes (percent or euro amounts up or down, set exact, copy supplier cost plus a chosen markup)
+  always preview before a confirmation applies them, recomputed under lock. Migration 0012.
+- **Suppliers and offers.** Supplier records, CSV price-list import that files each row as an offer
+  awaiting review (ambiguous code matches flagged, configurations never merged, new figures supersede the
+  same supplier's earlier offer), side-by-side cost comparison, preferred supplier per listing, and an
+  adopt step that copies a reviewed offer's amount — unchanged, no automatic margin — into the public
+  starting price. Supplier identities, costs and notes never reach a public page, feed or export. The
+  figures quoted from `Engines_Price_List ENG16.09.2026` seed as offers awaiting review.
+- **Quotations.** A quote enquiry stores what the site advertised at that moment; the admin records the
+  confirmed final price, delivery cost, VAT treatment, supplier and validity on the enquiry, which is
+  marked quoted. Accepted orders, quotations and invoices are never rewritten by a price change.
+- **Wording, in all four languages:** "Starting from" with "Final price subject to confirmation.", the
+  delivery line "Delivery cost available on request, depending on the delivery address." on listing,
+  cart, checkout and quote pages, and the standing price disclaimer on listing and ordering pages — both
+  sentences editable per language under Settings → Pricing wording.
+- **Records.** Every price change lands in the audit log with the amount before and after, who, when and
+  the source; the listing editor shows the trail. New listings cannot be published without a starting or
+  verified exact price. `docs/PRICING_GUIDE.md` (how the team runs prices) and
+  `docs/LEGAL_REVIEW_REQUIREMENTS.md` (the open questions for the owner's lawyer; no terms were
+  published) are new.
+
 ### Phase 7: handover (2026-12-10)
 
 Added

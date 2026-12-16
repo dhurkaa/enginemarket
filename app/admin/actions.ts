@@ -26,6 +26,8 @@ import {
 } from "@/lib/inventory/types";
 import { GRADES } from "@/config/site";
 import { addLeadNote, LEAD_STATUSES, setLeadStatus, type LeadStatus } from "@/lib/leads/service";
+import { PricingError, updateStewardship, type StewardshipPatch } from "@/lib/inventory/pricing";
+import { parseEuros } from "@/lib/orders/pricing";
 import { storeUpload, UploadError } from "@/lib/media";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -92,6 +94,44 @@ export async function setLeadStatusAction(fd: FormData) {
   await audit(user.email, "lead.status", "lead", id, { status });
   revalidatePath(`/admin/leads/${id}`);
   revalidatePath("/admin/leads");
+}
+
+/**
+ * The team's prepared quotation on a quote enquiry: final product price, delivery once the carrier has
+ * priced it, VAT treatment and validity. Stored on the lead and audited; sending it to the customer stays
+ * with the message form, and nothing here charges anyone — payment still runs through orders.
+ */
+export async function saveQuotationAction(fd: FormData) {
+  const user = await requirePermission("leads.write");
+  const id = str(fd, "id");
+  const where = (params: Record<string, string>) => redirect(back(`/admin/leads/${id}`, params));
+  const priceCents = parseEuros(str(fd, "price_eur"));
+  if (priceCents == null || priceCents <= 0) where({ error: "The final product price must be an amount above zero." });
+  const deliveryRaw = str(fd, "delivery_eur");
+  const deliveryCents = deliveryRaw ? parseEuros(deliveryRaw) : null;
+  if (deliveryRaw && (deliveryCents == null || deliveryCents < 0)) where({ error: `The delivery cost "${deliveryRaw}" is not an amount.` });
+  const validUntil = str(fd, "valid_until");
+  if (validUntil && !/^\d{4}-\d{2}-\d{2}$/.test(validUntil)) where({ error: "The validity date must be a date." });
+  const quote = {
+    priceCents,
+    deliveryCents,
+    supplierId: /^\d+$/.test(str(fd, "supplier")) ? Number(str(fd, "supplier")) : null,
+    vatNote: str(fd, "vat_note").slice(0, 120) || null,
+    validUntil: validUntil || null,
+    by: user.email,
+    at: new Date().toISOString(),
+  };
+  const db = await getDb();
+  const { rows } = await db.query<{ details: unknown; status: string }>(
+    `update leads set details = details || jsonb_build_object('quote', $2::jsonb), updated_at = now() where id = $1
+      returning details, status`,
+    [id, JSON.stringify(quote)],
+  );
+  if (!rows.length) redirect("/admin/leads");
+  if (["new", "contacted"].includes(rows[0].status)) await setLeadStatus(id, "quoted", user.email);
+  await audit(user.email, "lead.quote", "lead", id, { priceCents, deliveryCents, validUntil: quote.validUntil });
+  revalidatePath(`/admin/leads/${id}`);
+  redirect(`/admin/leads/${id}#quotation`);
 }
 
 export async function addLeadNoteAction(fd: FormData) {
@@ -256,18 +296,68 @@ export async function saveEngineAction(fd: FormData) {
   if (intent === "publish") input.publication = "published";
   if (intent === "draft") input.publication = "draft";
   if (input.publication === "published") {
-    const problems = publishProblems({ ...(prev ?? ({} as Engine)), ...input, photos: prev?.photos ?? [] } as Engine);
+    // The publish rule sees the pricing as this save leaves it: the starting price typed into this very
+    // form counts (it is written right after the listing is saved), not only the stored one.
+    const typedStarting = can(user.role, "inventory.publish") ? (str(fd, "starting_price_eur") ? parseEuros(str(fd, "starting_price_eur")) : null) : undefined;
+    const pricingPreview: Engine["pricing"] = {
+      startingPriceCents: null,
+      startingSource: null,
+      startingUpdatedAt: null,
+      startingUpdatedBy: null,
+      supplierCostCents: null,
+      preferredSupplierId: null,
+      notes: null,
+      ...(prev?.pricing ?? {}),
+      ...(typedStarting === undefined ? {} : { startingPriceCents: typedStarting }),
+    };
+    const problems = publishProblems({ ...(prev ?? ({} as Engine)), ...input, pricing: pricingPreview, photos: prev?.photos ?? [] } as Engine);
     if (problems.length) {
       input.publication = prev?.publication === "published" || !prev ? "review" : prev.publication;
       const saved = await saveEngine(input);
       await audit(user.email, "engine.save", "engine", saved.id, { publication: saved.publication, blocked: problems });
+      await savePricingFields(fd, saved, user);
       redirect(back(`/admin/inventory/${saved.id}`, { error: `Saved, but not published: ${problems.join(" ")}` }));
     }
   }
   const saved = await saveEngine(input);
   await audit(user.email, prev ? "engine.update" : "engine.create", "engine", saved.id, { publication: saved.publication });
+  const priceError = await savePricingFields(fd, saved, user);
   revalidatePath("/", "layout");
-  redirect(back(`/admin/inventory/${saved.id}`, { saved: "1" }));
+  redirect(back(`/admin/inventory/${saved.id}`, priceError ? { error: priceError } : { saved: "1" }));
+}
+
+/**
+ * The stewardship fields of the editor (public starting price, supplier cost, preferred supplier, notes).
+ * They change through lib/inventory/pricing.ts so every amount lands in the audit log, and only for roles
+ * that may publish: prices are commercial decisions, like the fixed price above.
+ */
+async function savePricingFields(fd: FormData, saved: Engine, user: { email: string; role: string }): Promise<string | null> {
+  if (!can(user.role, "inventory.publish")) return null;
+  const amount = (k: string): { cents: number | null; bad?: string } => {
+    const raw = str(fd, k);
+    if (!raw) return { cents: null };
+    const cents = parseEuros(raw);
+    return cents == null || cents <= 0 ? { cents: null, bad: raw } : { cents };
+  };
+  const starting = amount("starting_price_eur");
+  const cost = amount("supplier_cost_eur");
+  if (starting.bad) return `The starting price "${starting.bad}" is not an amount above zero. The other fields were saved.`;
+  if (cost.bad) return `The supplier cost "${cost.bad}" is not an amount above zero. The other fields were saved.`;
+  const supplierRaw = str(fd, "preferred_supplier");
+  const patch: StewardshipPatch = {};
+  if (starting.cents !== saved.pricing.startingPriceCents) patch.startingPriceCents = starting.cents;
+  if (cost.cents !== saved.pricing.supplierCostCents) patch.supplierCostCents = cost.cents;
+  const supplierId = /^\d+$/.test(supplierRaw) ? Number(supplierRaw) : null;
+  if (supplierId !== saved.pricing.preferredSupplierId) patch.preferredSupplierId = supplierId;
+  const notes = optStr(fd, "pricing_notes");
+  if ((notes ?? null) !== (saved.pricing.notes ?? null)) patch.notes = notes;
+  if (!Object.keys(patch).length) return null;
+  try {
+    const r = await updateStewardship(saved.id, patch, user.email, "editor");
+    return r.error ?? null;
+  } catch (err) {
+    return err instanceof PricingError ? err.message : "The pricing fields could not be saved.";
+  }
 }
 
 export async function quickStatusAction(fd: FormData) {

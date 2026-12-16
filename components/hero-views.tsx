@@ -6,10 +6,10 @@ import { useTranslations } from "next-intl";
 import { Arrow, ArrowLeft } from "./icons";
 
 type View = { src: string; alt: string };
-type Props = { views: View[]; href: string; label: string; name: string; detail: string };
+type Props = { views: View[]; href: string; label: string; name: string; detail: string; price?: string | null };
 const number = (n: number) => String(n).padStart(2, "0");
 
-export function HeroViews({ views, href, label, name, detail }: Props) {
+export function HeroViews({ views, href, label, name, detail, price }: Props) {
   const t = useTranslations("gallery");
   const [current, setCurrent] = useState(0);
   const [requested, setRequested] = useState(0);
@@ -92,6 +92,7 @@ export function HeroViews({ views, href, label, name, detail }: Props) {
           <small>{label}</small>
           <strong>{name}</strong>
           {detail && <span>{detail}</span>}
+          {price && <span className="data featured-tag__price">{price}</span>}
         </a>
         {views.length > 1 && (
           <div className="view-switch">

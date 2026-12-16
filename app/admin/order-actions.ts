@@ -176,6 +176,13 @@ export async function settingsAction(fd: FormData) {
     });
     if (!parsed.success) redirect(back(path, { error: "Hold time must be 1–336 hours, the VAT rate between 0 and 99 %, and the home country a two-letter code." }));
     await saveSettings("ordering", parsed.data, user.email);
+  } else if (section === "pricing") {
+    // The sentences shown beside advertised amounts. Empty fields fall back to the translated defaults.
+    const perLocale = (name: string) =>
+      Object.fromEntries((["en", "de", "cs", "sk"] as const).map((l) => [l, str(fd, `${name}_${l}`).slice(0, name === "disclaimer" ? 600 : 300)]));
+    const parsed = settingsSchema.shape.pricing.safeParse({ disclaimer: perLocale("disclaimer"), deliveryNote: perLocale("deliveryNote") });
+    if (!parsed.success) redirect(back(path, { error: "The pricing texts could not be saved. Keep each under 600 characters." }));
+    await saveSettings("pricing", parsed.data, user.email);
   } else {
     redirect(back(path, { error: "Unknown section." }));
   }

@@ -242,6 +242,14 @@
     "familyTitle": "Řada motorů",
     "quick": "Rychlý náhled"
   },
+  "pricing": {
+    "startingFrom": "Cena od",
+    "from": "Od {price}",
+    "subject": "Podléhá konečnému potvrzení.",
+    "finalNote": "Konečná cena podléhá potvrzení.",
+    "deliveryNote": "Cena dopravy na vyžádání, v závislosti na doručovací adrese.",
+    "disclaimer": "Ceny se mohou měnit a před objednávkou je třeba je potvrdit. Cenové údaje stále upřesňujeme a aktualizujeme a chceme zajistit, aby byly všechny ceny před konečným potvrzením ověřeny."
+  },
   "pdp": {
     "engines": "Motory",
     "breadcrumb": "Navigační cesta",

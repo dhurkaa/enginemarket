@@ -242,6 +242,14 @@
     "familyTitle": "Rad motorov",
     "quick": "Rýchly náhľad"
   },
+  "pricing": {
+    "startingFrom": "Cena od",
+    "from": "Od {price}",
+    "subject": "Podlieha konečnému potvrdeniu.",
+    "finalNote": "Konečná cena podlieha potvrdeniu.",
+    "deliveryNote": "Cena dopravy na vyžiadanie, v závislosti od adresy doručenia.",
+    "disclaimer": "Ceny sa môžu meniť a pred objednávkou ich treba potvrdiť. Cenové údaje stále spresňujeme a aktualizujeme a chceme zabezpečiť, aby boli všetky ceny pred konečným potvrdením overené."
+  },
   "pdp": {
     "engines": "Motory",
     "breadcrumb": "Navigačná cesta",

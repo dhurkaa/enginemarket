@@ -1,8 +1,46 @@
 import Image from "next/image";
 import { GRADES, site } from "@/config/site";
-import { CONDITIONS, FUELS, LISTING_KINDS, PUBLICATIONS, STOCK_STATUSES, TEST_STATUSES, VERIFICATIONS, type Engine, type VerifiableField } from "@/lib/inventory/types";
+import {
+  CONDITIONS,
+  FUELS,
+  LISTING_KINDS,
+  PUBLICATIONS,
+  STOCK_STATUSES,
+  TEST_STATUSES,
+  VERIFICATIONS,
+  type Engine,
+  type Supplier,
+  type SupplierOffer,
+  type VerifiableField,
+} from "@/lib/inventory/types";
 import { publishProblems, statusOf } from "@/lib/inventory/rules";
+import type { PriceHistoryEntry } from "@/lib/inventory/pricing";
+import { formatEur } from "@/lib/format";
 import { deleteEngineAction, photoAction, quickStatusAction, saveEngineAction, uploadPhotosAction } from "../../actions";
+
+const eurOf = (cents: number | null | undefined) => (cents == null ? "" : (cents / 100).toFixed(2).replace(/\.00$/, ""));
+
+/** One audit entry as a sentence: what changed, from what to what. */
+function historyLine(h: PriceHistoryEntry): string {
+  const d = h.data as {
+    before?: Record<string, number | null>;
+    after?: Record<string, number | null>;
+    source?: string;
+    op?: string;
+    supplier?: string;
+    costCents?: number;
+    status?: string;
+  };
+  const fmt = (v: unknown) => (typeof v === "number" ? formatEur(v / 100) : "—");
+  if (h.action === "offer.import") return `offer imported from ${d.supplier ?? "a supplier"} at ${fmt(d.costCents)}`;
+  if (h.action === "offer.status") return `offer ${d.status}`;
+  if (h.action === "engine.price_import") return "fixed price set from the price sheet";
+  const bits: string[] = [];
+  for (const k of ["startingPriceCents", "supplierCostCents"] as const) {
+    if (d.after && k in d.after) bits.push(`${k === "startingPriceCents" ? "starting price" : "supplier cost"} ${fmt(d.before?.[k])} → ${fmt(d.after[k])}`);
+  }
+  return bits.join(", ") || `changed (${d.source ?? h.action})`;
+}
 
 const label = (s: string) => s.replace(/_/g, " ");
 
@@ -50,7 +88,21 @@ function Row({
   );
 }
 
-export function EngineEditor({ e, nextId, notice }: { e: Engine | null; nextId?: string; notice?: { saved?: string; error?: string; tab?: string } }) {
+export function EngineEditor({
+  e,
+  nextId,
+  notice,
+  suppliers = [],
+  offers = [],
+  history = [],
+}: {
+  e: Engine | null;
+  nextId?: string;
+  notice?: { saved?: string; error?: string; tab?: string };
+  suppliers?: Supplier[];
+  offers?: SupplierOffer[];
+  history?: PriceHistoryEntry[];
+}) {
   const problems = e ? publishProblems(e) : [];
   const fits = [...(e?.fitments ?? []), ...Array.from({ length: 3 }, () => null)];
   return (
@@ -262,6 +314,76 @@ export function EngineEditor({ e, nextId, notice }: { e: Engine | null; nextId?:
           <Row label="Featured order" htmlFor="featured" e={e} hint="1 = first on the homepage; empty = not featured">
             <input id="featured" name="featured" className="input" inputMode="numeric" defaultValue={e?.featured ?? ""} />
           </Row>
+        </section>
+
+        <section className="admin-card" id="pricing">
+          <h2 className="h4">Public starting price</h2>
+          <p className="muted prose-sm">
+            Shown to every visitor as “Starting from …” wherever this listing appears, unless a verified fixed price replaces it. Saving an amount here approves it. The supplier
+            cost and notes are private and never leave the admin. Bulk changes and imports live under{" "}
+            <a className="link" href="/admin/pricing">
+              Pricing
+            </a>
+            .
+          </p>
+          <Row label="Public starting price (€)" htmlFor="starting_price_eur" e={e} hint="Empty = not advertised; visitors then see “price on request”">
+            <input id="starting_price_eur" name="starting_price_eur" className="input" inputMode="decimal" defaultValue={eurOf(e?.pricing.startingPriceCents)} />
+          </Row>
+          <Row label="Supplier cost (€)" htmlFor="supplier_cost_eur" e={e} hint="Private: what the supplier asks us">
+            <input id="supplier_cost_eur" name="supplier_cost_eur" className="input" inputMode="decimal" defaultValue={eurOf(e?.pricing.supplierCostCents)} />
+          </Row>
+          <Row label="Preferred supplier" htmlFor="preferred_supplier" e={e}>
+            <select id="preferred_supplier" name="preferred_supplier" className="select" defaultValue={e?.pricing.preferredSupplierId ?? ""}>
+              <option value="">None</option>
+              {suppliers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                  {s.active ? "" : " (inactive)"}
+                </option>
+              ))}
+            </select>
+          </Row>
+          <Row label="Pricing notes" htmlFor="pricing_notes" e={e} hint="Private">
+            <textarea id="pricing_notes" name="pricing_notes" className="input" rows={2} defaultValue={e?.pricing.notes ?? ""} />
+          </Row>
+          {e?.pricing.startingUpdatedAt && (
+            <p className="muted prose-sm">
+              Starting price last set {e.pricing.startingUpdatedAt.slice(0, 10)} by {e.pricing.startingUpdatedBy ?? "—"}
+              {e.pricing.startingSource ? ` (${e.pricing.startingSource})` : ""}.
+            </p>
+          )}
+          {offers.length > 0 && (
+            <div className="grid gap-2">
+              <h3 className="label">Supplier offers</h3>
+              <ul className="grid gap-1 prose-sm">
+                {offers.map((o) => (
+                  <li key={o.id}>
+                    {o.supplierName}: {o.configuration !== "unspecified" ? `${label(o.configuration)}, ` : ""}
+                    {label(o.condition)} — {o.costCents != null ? formatEur(o.costCents / 100) : "no amount"} · {label(o.status)}
+                    {o.ambiguous ? " · check match" : ""}
+                    {o.availability ? ` · ${o.availability}` : ""}
+                  </li>
+                ))}
+              </ul>
+              <p className="prose-sm">
+                <a className="link" href={`/admin/pricing/offers?engine=${e?.id ?? ""}`}>
+                  Review these offers
+                </a>
+              </p>
+            </div>
+          )}
+          {history.length > 0 && (
+            <details>
+              <summary className="label">Price history ({history.length})</summary>
+              <ul className="grid gap-1 prose-sm" style={{ marginTop: 8 }}>
+                {history.map((h, i) => (
+                  <li key={i}>
+                    <span className="tnum">{h.at.slice(0, 16).replace("T", " ")}</span> · {h.actor} · {historyLine(h)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
 
         <section className="admin-card">

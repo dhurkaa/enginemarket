@@ -15,6 +15,8 @@ export interface EngineSummary {
   photo: { src: string; alt: string; cut: boolean } | null;
   stock: StockStatus | "reserved";
   priceEur: number | null;
+  /** The advertised "Starting from" amount in euros; null when an exact price is shown or none is set. */
+  startingFromEur: number | null;
   displacementCc: number | null;
   condition: Condition | null;
   mileageKm: number | null;
@@ -37,6 +39,7 @@ export function summarise(e: PublicEngine): EngineSummary {
     photo: photo ? { src: cut?.url ?? photo.url, alt: photo.alt, cut: Boolean(cut) } : null,
     stock: e.reservedUntil ? "reserved" : e.stockStatus,
     priceEur: e.price?.amountEur ?? null,
+    startingFromEur: e.startingPriceCents != null ? e.startingPriceCents / 100 : null,
     displacementCc: e.displacementCc.value,
     condition: e.condition.value,
     mileageKm: e.mileageKm.value,

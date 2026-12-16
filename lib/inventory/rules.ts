@@ -26,6 +26,18 @@ export function verifiedPrice(e: Engine): PublicEngine["price"] {
   };
 }
 
+/**
+ * The advertised "Starting from" amount, in cents. Public only when the listing has no exact verified
+ * price (an exact price *is* the price) and an administrator has set the amount. Never derived, never
+ * invented: null means the storefront says "price on request".
+ */
+export function startingPrice(e: Engine): number | null {
+  if (verifiedPrice(e) !== null) return null;
+  // publishProblems is also reached with editor input spread over a new record, which has no pricing yet.
+  const cents = e.pricing?.startingPriceCents;
+  return cents != null && Number.isInteger(cents) && cents > 0 ? cents : null;
+}
+
 export function canReserve(e: Engine, reservedUntil: string | null): boolean {
   return site.features.reservations && e.publication === "published" && e.reservable && e.stockStatus === "available" && reservedUntil == null && verifiedPrice(e) !== null;
 }
@@ -54,6 +66,7 @@ export function toPublic(e: Engine, reservedUntil: string | null = null): Public
     grade: site.features.gradesConfirmed ? shown(e, "grade", e.grade) : { value: null, status: "pending" },
     stockStatus: reservedUntil && e.stockStatus === "available" ? "reserved" : e.stockStatus,
     price: verifiedPrice(e),
+    startingPriceCents: startingPrice(e),
     donor: shown(e, "donor", e.donor),
     included: shown(e, "included", e.included.length ? e.included : null),
     inspection: shown(e, "inspection", e.inspection),
@@ -76,5 +89,11 @@ export function publishProblems(e: Engine): string[] {
   if (!isPublicStatus(statusOf(e, "code"))) out.push("The engine code is still pending verification.");
   if (e.listingKind === "unknown") out.push("Say what the listing is (complete engine, cylinder head, …).");
   if (e.price.mode === "fixed" && statusOf(e, "price") !== "verified") out.push("A fixed price must be marked verified, or set the price to 'on request'.");
+  // Every NEWLY published listing carries a genuine, administrator-approved amount: either the exact
+  // verified price or a public starting price. A listing that has been published before keeps its state —
+  // unpublishing to fix a photo must not strand it — and the missing-price filter on /admin/pricing names
+  // every published listing without an amount until the team resolves each one.
+  if (e.publication !== "published" && !e.publishedAt && verifiedPrice(e) === null && startingPrice(e) === null)
+    out.push("Set a public starting price (or a verified fixed price) under Pricing before publishing.");
   return out;
 }

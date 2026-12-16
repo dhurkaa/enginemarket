@@ -87,8 +87,26 @@ export async function cards(page: Page) {
 export const resultCount = (page: Page) => page.getByRole("status").filter({ hasText: /\d+ results?/ });
 
 export async function expectNoSidewaysScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  // On failure, name what sticks out: elements whose right edge passes the viewport without sitting in a
+  // horizontal scroller of their own.
+  const { overflow, offenders } = await page.evaluate(() => {
+    const doc = document.documentElement;
+    const overflow = doc.scrollWidth - doc.clientWidth;
+    const offenders: string[] = [];
+    if (overflow > 0) {
+      const inScroller = (el: Element) => {
+        for (let n = el.parentElement; n; n = n.parentElement) if (/(auto|scroll|hidden)/.test(getComputedStyle(n).overflowX)) return true;
+        return false;
+      };
+      for (const el of document.querySelectorAll("*")) {
+        const r = el.getBoundingClientRect();
+        if (r.right > doc.clientWidth + 0.5 && r.width > 0 && !inScroller(el))
+          offenders.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 80)} right=${Math.round(r.right)}`);
+      }
+    }
+    return { overflow, offenders: offenders.slice(0, 10) };
+  });
+  expect(overflow, offenders.join("\n")).toBeLessThanOrEqual(0);
 }
 
 export const leadBody = (tag: string, extra: Record<string, unknown> = {}) => ({

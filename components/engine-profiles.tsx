@@ -2,7 +2,7 @@ import { ProfileSequence } from "./profile-sequence";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { linker, pageLocale } from "@/i18n/server";
-import { displayCode, enginePath, formatCc, splitFamily } from "@/lib/format";
+import { displayCode, enginePath, formatCc, formatEur, splitFamily } from "@/lib/format";
 import { cutoutFor } from "@/lib/cutouts";
 import type { PublicEngine } from "@/lib/inventory/types";
 import { Arrow } from "./icons";
@@ -16,6 +16,7 @@ const sequence = [
 
 export async function EngineProfiles({ items }: { items: PublicEngine[] }) {
   const [t, s, lp, locale] = await Promise.all([getTranslations("home.studio"), getTranslations("specs"), linker(), pageLocale()]);
+  const [tp, tpr] = await Promise.all([getTranslations("pdp"), getTranslations("pricing")]);
   const profiles = sequence.flatMap(([id, wide, detail]) => {
     const engine = items.find((e) => e.id === id);
     const full = engine?.photos.find((p) => p.url === "/engines/" + id + "/" + wide + ".jpg");
@@ -59,6 +60,12 @@ export async function EngineProfiles({ items }: { items: PublicEngine[] }) {
                     <div>
                       <dt>{s("fuelLabel")}</dt>
                       <dd>{s("fuel." + e.fuel.value)}</dd>
+                    </div>
+                  )}
+                  {(e.price || e.startingPriceCents != null) && (
+                    <div>
+                      <dt>{e.price ? tp("price") : tpr("startingFrom")}</dt>
+                      <dd className="data">{formatEur(e.price ? e.price.amountEur : e.startingPriceCents! / 100, locale)}</dd>
                     </div>
                   )}
                 </dl>
